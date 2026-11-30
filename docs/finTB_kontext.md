@@ -1,11 +1,11 @@
-# finTB — referenčný kontext (stav v162, august 2026)
+# finTB — referenčný kontext (stav v165, november 2026)
 
 > Tento súbor sa **nenačítava automaticky**. Otvor ho, len keď je téma relevantná.
 > Trvalé pravidlá sú v `/CLAUDE.md`.
 
 ---
 
-## 1. História v134 → v162
+## 1. História v134 → v165
 
 **v134–v137 (Balík 8 — multibank):** `_anBank` scope ('tatra' default), párové presuny,
 Revolut poplatky, Slsp `bankCat`, `_accClearTxs`, Slsp stávková kniha.
@@ -139,6 +139,56 @@ nebola k dispozícii**, po prvom reálnom importe overiť mená a dátumy.
 Testy: 16 nových asercií (41 celkovo), golden pivot nedotknutý. Overené aj end-to-end
 v prehliadači: prvý import 3 nové, re-import 0 nových, import nad XLS dátami 0 nových
 a nulový posun zostatku.
+
+**v163 (čisté čerpanie kreditky):** dlaždica cyklu ukazuje čisté čerpanie (debety mínus
+vrátky), hrubá suma ostáva v podriadku; v rolldowne transakcií sú vrátky zelené.
+Limit zostáva zámerne na hrubom čerpaní — banka ho tak počíta.
+
+**v164 (obnova zálohy ticho strácala dáta):** `importBackup()` aj `_gdApplyData()`
+priraďovali `reconciliations`, `syncCfg` a limit kreditky do pamäte a DOMu, ale
+**neukladali** ich. Prežili len do najbližšieho `saveD()` — kto po obnove reloadol skôr,
+než čokoľvek zmenil, prišiel o rekonciliácie aj o limit. Doplnené tri `Store.set()`.
+Testy: 4 nové asercie (45 celkovo); proti `HEAD~1` padajú presne tri „v úložisku",
+kým „v pamäti" prechádza — presný podpis tejto chyby.
+
+**v165 (spotreba vs. odložené — fáza 1 UX auditu):** sporenie a investície prestali byť
+výdavkom. Nový príznak kategórie **`notSpend`** (predvolene zapnutý pre `sporenie` a pre
+každú kategóriu s `isInvestment`, podkategórie dedia; prepínateľný v editore kategórie)
+a tri helpery: `isNotSpendCat()`, `txSpendParts()`, `sumSpendParts()`.
+
+*Invariant, ktorý to celé drží:* `spotreba + odložené === pôvodné „výdavky"`. Nič sa
+nestráca ani nepribúda, len sa delí na dve veci s rôznym významom. Je to **zmena čítania
+dát, nie dát** — vypnutím príznaku sa appka správa ako predtým.
+
+*Kde to vidno:*
+- **Dashboard** — dlaždica „Výdavky / mesiac" klesla o odložené a dostala podriadok
+  „+ odložené"; kliknutie otvorí mesačný pivot. Koláč Kategórie ukazuje spotrebu.
+- **Analýza** — mesačný aj ročný pivot majú nový blok **„Odložené — nie je spotreba"**
+  (fialový) pod ∑ Výdavky. Riadok „Čistý zostatok" sa pri odloženom premenuje na
+  **„Príjem − spotreba"**, aby netvrdil, že tie peniaze sú ešte na účte.
+  Koláč aj stohovaný graf výdavkov kreslia spotrebu; nezaradené už nekončia v „ostatne",
+  ale majú vlastnú pseudo-kategóriu.
+- **Prehľady** — porovnanie období, cashflow aj miera úspor počítajú spotrebu.
+  **Miera úspor stúpla o ~15 b.b.** (august na mocku: −5,2 % → +9,7 %) — appka predtým
+  tvrdila, že si prerobil, hoci si odložil.
+- **Budget** — nepredstiera, že je súčet transakcií. Priznáva pokrytie:
+  *„Rozpočtom pokryté X z Y spotreby · mimo rozpočtu · nezaradené · odložené"*, plus nový
+  blok **„Mimo rozpočtu"** so zoznamom kategórií bez limitu (klik otvorí ich transakcie).
+
+*Prečo to bolo treba:* appka na **77 miestach v 24 funkciách** samostatne rozhodovala, čo
+je výdavok (`amount<0`), takže každá obrazovka mohla odpovedať inak — a odpovedala.
+Časť plôch sporenie vynechávala (stohovaný graf, graf porovnania), iná nie (dlaždice,
+pivoty, miera úspor). Detaily a merania: `docs/finTB_ux_audit.md`, rozsah a rozhodnutia:
+`docs/finTB_faza1_spec.md`.
+
+Testy: 15 nových asercií (60 celkovo) vrátane invariantu. **Golden pivot ostal
+byte-identický** — seed nemá sporiacu transakciu, takže zásah nikam nevytiekol.
+Overené na mock dátach (676 tx / 14 mesiacov): rozdiel invariantu 0,00 € vo všetkých
+mesiacoch a súčty naprieč Dashboardom, pivotom aj Budgetom sedia na jedno číslo.
+
+*Zámerne mimo rozsahu (fáza 2):* tagy, ostatné grafy Dashboardu, prerobenie Budgetu
+na súčet transakcií a celá vizuálna vrstva (dizajnové tokeny, typografická škála,
+presun monospace len na čísla).
 
 ---
 

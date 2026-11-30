@@ -243,6 +243,90 @@ if (E('typeof parseAccCSV') === 'function') {
      `added=${cfNoIban.added}, crossFmt=${cfNoIban.crossFmt}`);
 }
 
+// --- 15. v165: spotreba vs. odložené ---
+// Sporenie a investície nie sú spotreba. Invariant: spotreba + odložené === pôvodné výdavky.
+{
+  const pom = (expr) => E(`JSON.stringify(${expr})`);
+
+  ok('helper txSpendParts() existuje', E('typeof txSpendParts') === 'function');
+  ok('helper sumSpendParts() existuje', E('typeof sumSpendParts') === 'function');
+
+  // predvoľby príznaku
+  ok('Sporenie je predvolene „nie spotreba"', E('isNotSpendCat("sporenie")') === true);
+  ok('bežná kategória je spotreba', E('isNotSpendCat("tst_jedlo")') === false);
+  ok('kategória bez ID nie je nikdy odložené', E('isNotSpendCat("")') === false);
+
+  // isInvestment zapína príznak automaticky
+  const inv = E(`(()=>{
+    customCats.push({id:'tst_etf', l:'TEST ETF', c:'#888', builtin:false, isInvestment:true});
+    customCats.push({id:'tst_etf_sub', l:'TEST ETF detské', c:'#888', builtin:false, parentId:'tst_etf'});
+    _notSpendSet=null;
+    return isNotSpendCat('tst_etf') && isNotSpendCat('tst_etf_sub');
+  })()`);
+  ok('isInvestment zapne príznak aj podkategórii', inv === true);
+
+  // výslovné vypnutie prebije predvoľbu
+  const vyp = E(`(()=>{
+    const c=customCats.find(c=>c.id==='tst_etf'); c.notSpend=false; _notSpendSet=null;
+    const r=isNotSpendCat('tst_etf'); delete c.notSpend; _notSpendSet=null; return r;
+  })()`);
+  ok('výslovné notSpend:false prebije predvoľbu', vyp === false);
+
+  // INVARIANT — nič sa nestratí ani nepribudne
+  const invar = JSON.parse(pom(`(()=>{
+    TX.push({id:'t_spor', date:new Date(${Y},${M},14), amount:-350, desc:'Prevod na sporenie', category:'sporenie', account:'tatra'});
+    TX.push({id:'t_etf',  date:new Date(${Y},${M},16), amount:-120, desc:'ETF',               category:'tst_etf',  account:'tatra'});
+    _returnMap=null; _selfRefundMap=null; _notSpendSet=null;
+    const vyd = TX.filter(t=>t.amount<0 && !t.excluded && !isCCRepayment(t));
+    const stare = vyd.reduce((s,t)=>s+Math.abs(txMyAmount(t)),0);
+    const p = sumSpendParts(vyd);
+    return {stare, spend:p.spend, saved:p.saved};
+  })()`));
+  ok('invariant: spotreba + odložené === pôvodné výdavky',
+     Math.abs(invar.spend + invar.saved - invar.stare) < 0.005,
+     `spotreba=${invar.spend} odložené=${invar.saved} pôvodne=${invar.stare}`);
+  ok('odložené = 350 (sporenie) + 120 (ETF)', Math.abs(invar.saved - 470) < 0.005,
+     `dostal: ${invar.saved}`);
+  ok('spotreba je o odložené nižšia než pôvodné výdavky', invar.spend < invar.stare - 469);
+
+  // split: polovica do sporenia, polovica do jedla
+  const splitP = JSON.parse(pom(`(()=>{
+    const t={id:'t_mix', date:new Date(${Y},${M},17), amount:-200, desc:'Zmiešané', account:'tatra',
+             splits:[{category:'sporenie',amount:-150},{category:'tst_jedlo',amount:-50}]};
+    return txSpendParts(t);
+  })()`));
+  ok('split sa rozdelí na spotrebu aj odložené',
+     Math.abs(splitP.spend - 50) < 0.005 && Math.abs(splitP.saved - 150) < 0.005,
+     `spotreba=${splitP.spend} odložené=${splitP.saved}`);
+
+  // pivot: sporenie a ETF už nie sú medzi výdavkami, ale majú vlastný blok
+  const piv = JSON.parse(pom(`(()=>{
+    const P = buildPivotData(anTx({year:${Y}, month:${M}}), 1, ()=>0, {});
+    return {
+      vydavky: P.activeExpCats.map(c=>c.id),
+      odlozene: P.notSpendCats.map(c=>c.id).sort()
+    };
+  })()`));
+  ok('pivot: sporenie/ETF nie sú medzi výdavkami',
+     !piv.vydavky.includes('sporenie') && !piv.vydavky.includes('tst_etf'),
+     `výdavky: ${piv.vydavky.join(',')}`);
+  ok('pivot: sporenie/ETF majú vlastný blok Odložené',
+     piv.odlozene.join(',') === 'sporenie,tst_etf',
+     `odložené: ${piv.odlozene.join(',')}`);
+
+  // Dashboard: dlaždica Výdavky ukazuje spotrebu a priznáva odložené
+  const dash = E(`(()=>{ try{ rDash(); }catch(e){ return 'CHYBA: '+e.message; }
+    return document.getElementById('sr').textContent; })()`);
+  ok('Dashboard sa vyrenderoval bez výnimky', !/^CHYBA/.test(dash), dash);
+  ok('Dashboard priznáva odložené pod dlaždicou Výdavky', /odložené/.test(dash),
+     dash.slice(0, 160));
+
+  // upratanie, nech ďalšie testy nedostanú cudzie dáta
+  E(`(()=>{ TX=TX.filter(t=>t.id!=='t_spor'&&t.id!=='t_etf');
+            customCats=customCats.filter(c=>c.id!=='tst_etf'&&c.id!=='tst_etf_sub');
+            _returnMap=null; _selfRefundMap=null; _notSpendSet=null; return 1; })()`);
+}
+
 // --- 14. v164: obnova zálohy musí ULOŽIŤ všetko, nielen priradiť do pamäte ---
 // importBackup() priradil reconciliations, syncCfg a ccLimit, ale nezavolal na ne
 // Store.set. Prežili len do najbližšieho saveD() — kto po obnove reloadol skôr, než

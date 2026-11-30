@@ -51,6 +51,8 @@ Ak sa golden snapshot zmenil **zámerne** (zmena výpočtu), regeneruj ho
 | `getDebtLinks(tx)` | kompatibilita starý `debtLink` ↔ nový `debtLinks[]`. |
 | `anMonth` | **0-indexovaný** (jún = 5). Nikdy nepridávať `-1`. |
 | `_returnMap` | cache → nastaviť `null` v `saveD()` a všade, kde sa menia debtLinks. |
+| `isNotSpendCat(cid)` | kategória s príznakom `notSpend` (sporenie/investície) **nie je spotreba**. |
+| `txSpendParts` / `sumSpendParts` | **jediný** zdroj delenia výdavku na spotrebu a odložené. Invariant: `spend + saved === |txMyAmount|` pre `amount<0`. Nové agregovanie výdavkov v UI musí ísť cezeň, nie cez `amount<0`. |
 | sTx/dTx | pass-through spread → nové polia tx sa perzistujú automaticky. |
 
 **BUILTIN kategórie:** potraviny, doprava, restauracie, nakupy, byvanie, zdravie,
