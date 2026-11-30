@@ -285,10 +285,10 @@ a s ním aj stav účtu v čase, cyklus kreditky a pohľadávky. Pri plánovaní
 chybne vyhodnotil (z čísel riadkov), že cyklus a pohľadávky už sú v Transakciách.
 Teraz: Transakcie majú podzáložky **Zoznam · Kontrola s bankou · Pohľadávky**; dlaždice
 Stav účtu a Kreditka v páse čísel vedú na Kontrolu. Nový smoke test stráži, že tieto
-sekcie nie sú v .
+sekcie nie sú v `pg-dashboard`.
 
 **Ďalší krok: detail transakcie** — návrh s rozhodovacími bodmi v
-. Poradie: **pred fázou 5** (formulár sa používa
+`docs/finTB_detail_tx_navrh.md`. Poradie: **pred fázou 5** (formulár sa používa
 denne, grafy skoro vôbec).
 
 ---
