@@ -1,11 +1,11 @@
-# finTB — referenčný kontext (stav v169, november 2026)
+# finTB — referenčný kontext (stav v170, november 2026)
 
 > Tento súbor sa **nenačítava automaticky**. Otvor ho, len keď je téma relevantná.
 > Trvalé pravidlá sú v `/CLAUDE.md`.
 
 ---
 
-## 1. História v134 → v169
+## 1. História v134 → v170
 
 **v134–v137 (Balík 8 — multibank):** `_anBank` scope ('tatra' default), párové presuny,
 Revolut poplatky, Slsp `bankCat`, `_accClearTxs`, Slsp stávková kniha.
@@ -279,6 +279,17 @@ platby · Prehľady ako tab „Trendy".
 *Overené:* 69/69 testov (9 nových vrátane „obnova zálohy uloží moduly" — presne trieda
 chyby z v164), golden byte-identický, štart na Analýze po reloade, zapnutie/vypnutie
 modulu sa prejaví v navigácii aj v úložisku, na 375 px bez pretoku.
+
+**v170 (regresia z v169 — kontrola s bankou a pohľadávky späť):** v169 skryl Dashboard
+a s ním aj stav účtu v čase, cyklus kreditky a pohľadávky. Pri plánovaní fázy 4 som
+chybne vyhodnotil (z čísel riadkov), že cyklus a pohľadávky už sú v Transakciách.
+Teraz: Transakcie majú podzáložky **Zoznam · Kontrola s bankou · Pohľadávky**; dlaždice
+Stav účtu a Kreditka v páse čísel vedú na Kontrolu. Nový smoke test stráži, že tieto
+sekcie nie sú v .
+
+**Ďalší krok: detail transakcie** — návrh s rozhodovacími bodmi v
+. Poradie: **pred fázou 5** (formulár sa používa
+denne, grafy skoro vôbec).
 
 ---
 
