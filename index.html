@@ -4053,7 +4053,7 @@ function rDash() {
       <div class="sc-l">Výdavky / mesiac</div>
       <div class="sc-v neg">${fabs(Math.abs(exp))}</div>
       <div class="sc-s">vs minulý ${diff>=0?'+':''}${diff.toFixed(0)}%</div>
-      ${expSaved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené ${fabs(expSaved)}</div>`:''}
+      ${expSaved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(expSaved)}</span></div>`:''}
     </div>
     <div class="sc ${accB>=0?'g':'r'}">
       <div class="sc-l">Stav účtu</div>
@@ -10112,9 +10112,9 @@ function renderComparison(){
   const diff=expA-expB;
   const diffPct=expB?((diff/expB)*100):0;
   document.getElementById('cmp-stats').innerHTML=`
-    <div class="sc r" style="margin:0"><div class="sc-l">Výdavky ${ma}</div><div class="sc-v neg">${fabs(expA)}</div><div class="sc-s">${txA.filter(t=>t.amount<0).length} txn</div>${pA.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené ${fabs(pA.saved)}</div>`:''}</div>
+    <div class="sc r" style="margin:0"><div class="sc-l">Výdavky ${ma}</div><div class="sc-v neg">${fabs(expA)}</div><div class="sc-s">${txA.filter(t=>t.amount<0).length} txn</div>${pA.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(pA.saved)}</span></div>`:''}</div>
     <div class="sc ${diff<=0?'g':'r'}" style="margin:0"><div class="sc-l">Rozdiel</div><div class="sc-v ${diff<=0?'pos':'neg'}">${diff<=0?'−':'+'} ${fabs(Math.abs(diff))}</div><div class="sc-s">${diffPct>=0?'+':''}${diffPct.toFixed(0)}%</div></div>
-    <div class="sc r" style="margin:0"><div class="sc-l">Výdavky ${mb}</div><div class="sc-v neg">${fabs(expB)}</div><div class="sc-s">${txB.filter(t=>t.amount<0).length} txn</div>${pB.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené ${fabs(pB.saved)}</div>`:''}</div>`;
+    <div class="sc r" style="margin:0"><div class="sc-l">Výdavky ${mb}</div><div class="sc-v neg">${fabs(expB)}</div><div class="sc-s">${txB.filter(t=>t.amount<0).length} txn</div>${pB.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(pB.saved)}</span></div>`:''}</div>`;
   // v165: + pseudo-kategória Nezaradené, nech sa výdavky bez kategórie neschovajú
   const catd=getCatD().filter(c=>!isNotSpendCat(c.id)).concat([{id:'__none',l:'Nezaradené',c:'#8a97a5'}]);
   const bcA={},bcB={};
@@ -10239,8 +10239,8 @@ function renderSavings(){
   const period=useDaily?data.length+' dní':data.length+' mes.';
   document.getElementById('sv-stats').innerHTML=`
     <div class="sc g" style="margin:0"><div class="sc-l">Celkové príjmy</div><div class="sc-v pos">${fabs(totalInc)}</div></div>
-    <div class="sc r" style="margin:0"><div class="sc-l">Celková spotreba</div><div class="sc-v neg">${fabs(totalExp)}</div>${totalOdl>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené ${fabs(totalOdl)}</div>`:''}</div>
-    <div class="sc ${totalSaved>=0?'g':'r'}" style="margin:0"><div class="sc-l">Celková úspora</div><div class="sc-v ${totalSaved>=0?'pos':'neg'}">${totalSaved>=0?'+':''}${fabs(Math.abs(totalSaved))}</div><div class="sc-s">za ${period}</div>${totalOdl>0.005?`<div class="sc-s" style="color:var(--pur)">z toho odložené ${fabs(totalOdl)}</div>`:''}</div>
+    <div class="sc r" style="margin:0"><div class="sc-l">Celková spotreba</div><div class="sc-v neg">${fabs(totalExp)}</div>${totalOdl>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(totalOdl)}</span></div>`:''}</div>
+    <div class="sc ${totalSaved>=0?'g':'r'}" style="margin:0"><div class="sc-l">Celková úspora</div><div class="sc-v ${totalSaved>=0?'pos':'neg'}">${totalSaved>=0?'+':''}${fabs(Math.abs(totalSaved))}</div><div class="sc-s">za ${period}</div>${totalOdl>0.005?`<div class="sc-s" style="color:var(--pur)">z toho <span style="white-space:nowrap">odložené ${fabs(totalOdl)}</span></div>`:''}</div>
     <div class="sc ${avgRate>=0?'g':'r'}" style="margin:0"><div class="sc-l">Priem. úspora / mes.</div><div class="sc-v ${avgRate>=0?'pos':'neg'}">${fe(avgSaved)}</div><div class="sc-s">${avgRate.toFixed(1)}% savings rate</div></div>`;
   const cv=document.getElementById('sv-chart');if(!cv)return;
   const tip=document.getElementById('sv-tip');
