@@ -1817,6 +1817,35 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     </div>
 
     <!-- Panely pokročilých funkcií — všetky rovnaký vzor: titulok · popis · ovládanie -->
+    <!-- ZDIEĽANÁ PLATBA -->
+    <div id="md-shared-wrap" class="det-panel" data-panel-body="shared" style="display:none">
+      <div class="det-box det-box-hd">
+        <label class="det-check">
+          <input type="checkbox" id="md-shared-on" onchange="onSharedToggle()">
+          <span><strong>Zdieľaná platba</strong>
+            <span class="det-sub" id="md-shared-desc">Rozdeľ výdavok medzi viacerých ľudí. Zadaj ich sumy — tvoj podiel sa dopočíta automaticky.</span></span>
+        </label>
+      </div>
+      <div id="md-shared-body" class="det-box det-box-body" style="display:none" onclick="event.stopPropagation()">
+        <div id="md-people-rows" style="display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-2)"></div>
+        <button class="btn" onclick="sharedAddPerson()" style="width:100%">+ Pridať osobu</button>
+        <div class="det-sum">
+          <span>Môj podiel</span>
+          <strong id="md-my-share-lbl" class="det-num">—</strong>
+        </div>
+      </div>
+    </div>
+    <!-- VRÁTKY POHĽADÁVOK (len pre príjmové tx) -->
+    <div id="md-debtlink-wrap" class="det-panel det-box" data-panel-body="debt" style="display:none">
+      <div class="det-ptitle">↩ Vrátky pohľadávok</div>
+      <div id="md-dl-rows" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px"></div>
+      <div style="display:flex;gap:var(--sp-1)">
+        <button class="btn" onclick="debtLinkAddRow()" style="flex:1">+ Pridať pohľadávku</button>
+        <button class="btn" onclick="openBulkLink()" style="flex:1;color:var(--acc2);border-color:var(--acc2)" title="Hromadne priradiť viacero pohľadávok k tejto platbe">⚡ Hromadne</button>
+      </div>
+      <div id="md-dl-rem-info" style="font-size:var(--fs-sm);margin-top:var(--sp-2);min-height:16px"></div>
+    </div>
+
     <div id="md-split-panel" class="det-panel det-box" data-panel-body="split" style="display:none">
       <div class="det-ptitle">✂ Rozdeliť medzi kategórie</div>
       <div class="det-sub" style="margin:0 0 var(--sp-3)">Na rozdelenie: <strong id="md-split-total-lbl" class="det-num" style="color:var(--txt)"></strong></div>
@@ -1840,6 +1869,13 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
         <input type="checkbox" id="md-excl" onchange="toggleExcluded()">
         <span><strong>Vylúčiť z analýz</strong>
           <span class="det-sub">Transakcia sa nezapočíta do analýz, grafov ani štatistík. V zozname a zostatkoch účtu ostáva.</span></span>
+      </label>
+    </div>
+    <div id="md-splatka-row" class="det-panel det-box" data-panel-body="splatka" style="display:none">
+      <label class="det-check">
+        <input type="checkbox" id="md-splatka" onchange="autoSaveDet();_detSyncChips()">
+        <span><strong>Zaradiť ako splátku</strong>
+          <span class="det-sub">Zobrazí sa v cykle kreditky pod Splátky, nie Čerpanie.</span></span>
       </label>
     </div>
     <div id="md-rule-panel" class="det-panel det-box" data-panel-body="rule" style="display:none">
@@ -1877,51 +1913,15 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
         <button class="btn prim" onclick="detSaveRule()">Uložiť pravidlo</button>
       </div>
     </div>
+    <div id="md-goal-row" class="det-panel det-box" data-panel-body="goal" style="display:none">
+      <div class="det-ptitle">🎯 Sporiaci cieľ</div>
+      <div id="md-goal-body"></div>
+    </div>
     <div id="md-recur-panel" class="det-panel det-box" data-panel-body="recur" style="display:none">
       <div class="det-ptitle">🔁 Pravidelná platba</div>
       <div class="det-sub" style="margin:0 0 var(--sp-3)">Vytvorí definíciu pravidelnej platby predvyplnenú z tejto transakcie (názov, kľúčové slovo, suma, deň). Otvorí sa formulár na kontrolu.</div>
       <div class="det-actions"><button class="btn prim" onclick="markRecurringFromTx()">Vytvoriť pravidelnú platbu</button></div>
     </div>
-    <div id="md-splatka-row" class="det-panel det-box" data-panel-body="splatka" style="display:none">
-      <label class="det-check">
-        <input type="checkbox" id="md-splatka" onchange="autoSaveDet();_detSyncChips()">
-        <span><strong>Zaradiť ako splátku</strong>
-          <span class="det-sub">Zobrazí sa v cykle kreditky pod Splátky, nie Čerpanie.</span></span>
-      </label>
-    </div>
-    <div id="md-goal-row" class="det-panel det-box" data-panel-body="goal" style="display:none">
-      <div class="det-ptitle">🎯 Sporiaci cieľ</div>
-      <div id="md-goal-body"></div>
-    </div>
-    <!-- ZDIEĽANÁ PLATBA -->
-    <div id="md-shared-wrap" class="det-panel" data-panel-body="shared" style="display:none">
-      <div class="det-box det-box-hd">
-        <label class="det-check">
-          <input type="checkbox" id="md-shared-on" onchange="onSharedToggle()">
-          <span><strong>Zdieľaná platba</strong>
-            <span class="det-sub" id="md-shared-desc">Rozdeľ výdavok medzi viacerých ľudí. Zadaj ich sumy — tvoj podiel sa dopočíta automaticky.</span></span>
-        </label>
-      </div>
-      <div id="md-shared-body" class="det-box det-box-body" style="display:none" onclick="event.stopPropagation()">
-        <div id="md-people-rows" style="display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-2)"></div>
-        <button class="btn" onclick="sharedAddPerson()" style="width:100%">+ Pridať osobu</button>
-        <div class="det-sum">
-          <span>Môj podiel</span>
-          <strong id="md-my-share-lbl" class="det-num">—</strong>
-        </div>
-      </div>
-    </div>
-    <!-- VRÁTKY POHĽADÁVOK (len pre príjmové tx) -->
-    <div id="md-debtlink-wrap" class="det-panel det-box" data-panel-body="debt" style="display:none">
-      <div class="det-ptitle">↩ Vrátky pohľadávok</div>
-      <div id="md-dl-rows" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px"></div>
-      <div style="display:flex;gap:var(--sp-1)">
-        <button class="btn" onclick="debtLinkAddRow()" style="flex:1">+ Pridať pohľadávku</button>
-        <button class="btn" onclick="openBulkLink()" style="flex:1;color:var(--acc2);border-color:var(--acc2)" title="Hromadne priradiť viacero pohľadávok k tejto platbe">⚡ Hromadne</button>
-      </div>
-      <div id="md-dl-rem-info" style="font-size:var(--fs-sm);margin-top:var(--sp-2);min-height:16px"></div>
-    </div>
-
     <!-- SÚVISIACE PLATBY (len ak existujú) -->
     <div id="md-linked-wrap" class="det-linked" style="display:none">
       <div class="det-cap" id="md-linked-title"></div>
@@ -6753,18 +6753,18 @@ function openDet(id){
   }
   // Pokročilé čipy: dostupnosť + otvorené panely (aktívny stav = panel otvorený)
   _detInitPanels(tx);
-  // Zbalené sekcie: „Upraviť zobrazenie" ukáže príznak, ak je niečo prepísané
-  const vf=document.getElementById('md-view-flag');
-  if(vf) vf.textContent=(tx.merchantOverride||tx.dateOverride)?'✎ upravené':'';
-  // Position indicator
-  const idx = fTx.findIndex(t=>t.id===id);
+  _detPos();
+  document.getElementById('m-det').classList.add('on');
+}
+// Ukazovateľ pozície + šípky ←/→ — prepočíta sa aj po úprave (zmena dátumu presunie tx v zozname)
+function _detPos(){
+  const idx = fTx.findIndex(t=>t.id===detId);
   const posEl = document.getElementById('det-pos');
-  if (posEl && idx>=0) posEl.textContent = `${idx+1} / ${fTx.length}`;
+  if (posEl) posEl.textContent = idx>=0 ? `${idx+1} / ${fTx.length}` : '';
   const prevBtn = document.getElementById('det-prev');
   const nextBtn = document.getElementById('det-next');
   if (prevBtn) prevBtn.disabled = idx<=0;
-  if (nextBtn) nextBtn.disabled = idx>=fTx.length-1;
-  document.getElementById('m-det').classList.add('on');
+  if (nextBtn) nextBtn.disabled = idx<0 || idx>=fTx.length-1;
 }
 function logEdit(tx, field, oldVal, newVal){
   if(String(oldVal??'')===String(newVal??'')) return;
@@ -6868,7 +6868,7 @@ function autoSaveDet(){
 
   const cyEl=document.getElementById('cy-txlist');
   if(cyEl&&cyEl.style.display!=='none') toggleCyTxList(true);
-  _renderDetHead(tx); _detSyncChips(); // hlavička + stav čipov (kategória, zdieľanie…)
+  _renderDetHead(tx); _detSyncChips(); _detPos(); // hlavička + stav čipov + pozícia v zozname
 }
 function saveDet(){ autoSaveDet(); }
 
@@ -6909,6 +6909,9 @@ function _renderDetHead(tx){
   if(tx.monthSplitPart) parts.push(`<span class="det-badge" title="Rozdelená medzi mesiace — zlúčenie cez čip Medzi mesiace">📅 časť <span class="det-num">${esc(String(tx.monthSplitPart))}</span></span>`);
   if(tx.excluded) parts.push('<span class="det-badge warn">⊘ mimo analýz</span>');
   document.getElementById('md-meta').innerHTML=parts.join('<span class="det-dot">·</span>');
+  // Zbalená sekcia „Upraviť zobrazenie" ukáže príznak, ak je niečo prepísané (aj počas písania)
+  const vf=document.getElementById('md-view-flag');
+  if(vf) vf.textContent=(tx.merchantOverride||tx.dateOverride)?'✎ upravené':'';
 }
 
 // Otvorené panely pokročilých funkcií pre aktuálne otvorenú transakciu.
@@ -12846,6 +12849,11 @@ function splitClearSplits() {
   if (!tx) return;
   // v detaile je to výslovné tlačidlo v paneli a split sa dá hneď zadať znova → bez confirm
   if (!_splitInDet && !confirm('Zrušiť split a vrátiť sa na jednu kategóriu?')) return;
+  // splitSave vynuloval kategóriu → vráť kategóriu najväčšej časti, nech tx neostane Nezaradená
+  if (!tx.category && tx.splits?.length) {
+    const top = tx.splits.reduce((a, b) => Math.abs(b.amount) > Math.abs(a.amount) ? b : a);
+    if (top.category) tx.category = top.category;
+  }
   delete tx.splits;
   _returnMap = null; _selfRefundMap = null; _notSpendSet = null;
   saveD(); renderTx(); updateBadges();
