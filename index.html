@@ -397,17 +397,52 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
 .det-badge.warn{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,transparent)}
 .det-sec{display:flex;flex-direction:column;gap:var(--sp-3);margin-bottom:var(--sp-3)}
 .det-row{display:grid;grid-template-columns:84px 1fr;gap:var(--sp-3);align-items:start}
-.det-lbl{font-size:var(--fs-sm);color:var(--mu);padding-top:var(--sp-2)}
+.det-lbl{font-size:var(--fs-sm);color:var(--mu);line-height:36px}
 .det-ctl{min-width:0}
-.det-ctl .mi{margin-bottom:0;font-size:var(--fs-md)}
-.det-cat{display:flex;gap:var(--sp-1);align-items:center}
+/* jednotná výška ovládacích prvkov v detaile: 36px, jemný okraj, r-2 */
+#m-det .mi{height:36px;margin-bottom:0;font-size:var(--fs-md);border-color:var(--bd-soft);border-radius:var(--r-2);padding:0 var(--sp-3);transition:border-color .15s}
+#m-det .mi:hover{border-color:var(--bd)}
+#m-det .mi:focus{border-color:var(--acc)}
+#m-det .ml{margin-top:var(--sp-3)}
+.det-sel{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27 viewBox=%270 0 10 6%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 fill=%27none%27 stroke=%27%237a9ab5%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+#m-det .btn{border-radius:var(--r-2);font-size:var(--fs-sm)}
+.det-cat{display:flex;gap:var(--sp-2);align-items:center}
 .det-cat .mi{flex:1;min-width:0}
-.det-ib{padding:6px 10px;flex-shrink:0}
+.det-ib{width:36px;height:36px;padding:0;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-color:var(--bd-soft)}
 .det-ib-acc{color:var(--acc2)}
 .det-hint{display:block;font-size:var(--fs-xs);color:var(--mu);margin-top:var(--sp-1)}
-.det-splits{margin-top:var(--sp-2)}
+.det-splits{margin:0}
+.det-split-box{background:var(--s2);border:1px solid var(--bd-soft);border-radius:var(--r-2);padding:var(--sp-2) var(--sp-3);cursor:pointer;transition:border-color .15s}
+.det-split-box:hover{border-color:var(--acc)}
+.det-split-box.bad{border-color:color-mix(in srgb,var(--red) 55%,transparent)}
+.det-split-li{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-md);padding:3px 0}
+.det-split-li i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.det-split-li span:first-of-type{flex:1;min-width:0}
+.det-split-li .det-num{color:var(--mu)}
+.det-split-ft{display:flex;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-1);padding-top:var(--sp-2);border-top:1px solid var(--bd-soft);font-size:var(--fs-xs);color:var(--mu)}
+.det-link{color:var(--acc2)}
+.det-intro{margin:0 0 var(--sp-3)}
+.det-mu{color:var(--mu);font-size:var(--fs-sm)}
+.det-rows{display:flex;flex-direction:column;gap:var(--sp-2)}
+.det-rows .split-row{gap:var(--sp-2)!important;margin:0!important}
+.det-rows .split-amt{width:110px!important}
+.det-rows .btn{width:36px;height:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.det-btns{display:flex;gap:var(--sp-2);margin-top:var(--sp-3)}
+.det-btns .btn{flex:1}
+.det-rem{font-size:var(--fs-sm);text-align:right;margin-top:var(--sp-2);min-height:18px}
+.det-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
+.det-actions .btn:first-child:not(:last-child){margin-right:auto}
+.det-grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.det-grid2 .ml{margin-top:0!important}
+.det-list{display:flex;flex-direction:column;margin-top:var(--sp-3);border:1px solid var(--bd-soft);border-radius:var(--r-2);overflow:hidden}
+.det-li{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-md);border-top:1px solid var(--bd-soft)}
+.det-li:first-child{border-top:none}
+.det-li[onclick]{cursor:pointer}.det-li[onclick]:hover{background:var(--s3)}
+.det-li.cur{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.det-li.tot{font-weight:600}
+.det-li-r{margin-left:auto}
 .det-tags-host{position:relative}
-.det-tags{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r-1);padding:var(--sp-1) var(--sp-2);min-height:34px;cursor:text;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1)}
+.det-tags{background:var(--s2);border:1px solid var(--bd-soft);border-radius:var(--r-2);padding:var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3);min-height:36px;cursor:text;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1)}
 .det-tag-inp{border:none;background:transparent;color:var(--txt);font-size:var(--fs-md);font-family:var(--S);outline:none;padding:2px;min-width:90px;flex:1}
 .det-tag-add{border:none;background:transparent;color:var(--acc2);font-size:var(--fs-lg);cursor:pointer;padding:0 var(--sp-1);flex-shrink:0}
 .det-tag-ac{position:absolute;left:0;right:0;top:100%;background:var(--s1);border:1px solid var(--bd);border-top:none;border-radius:0 0 var(--r-1) var(--r-1);z-index:50;max-height:120px;overflow-y:auto}
@@ -446,9 +481,11 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
   #m-det .det-modal{width:100vw;max-width:100vw;height:calc(100dvh - var(--sp-5));max-height:calc(100dvh - var(--sp-5));margin:0;border-radius:var(--r-3) var(--r-3) 0 0;border-bottom:none;padding-left:var(--sp-4);padding-right:var(--sp-4);padding-bottom:calc(var(--sp-5) + env(safe-area-inset-bottom,0px))}
   #m-det .det-head{margin-left:calc(-1*var(--sp-4));margin-right:calc(-1*var(--sp-4));padding-left:var(--sp-4);padding-right:var(--sp-4)}
   .det-row{grid-template-columns:1fr;gap:var(--sp-1)}
-  .det-lbl{padding-top:0}
+  .det-lbl{line-height:1.4}
+  .det-grid2{grid-template-columns:1fr}
   .dchip{padding:9px 12px}
-  .det-ib{min-width:40px;min-height:36px}
+  .det-ib{width:40px;height:40px}
+  #m-det .mi{height:40px}
 }
 /* FÁZA 4: pás kľúčových čísel nad Analýzou a zoznam modulov */
 .home-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-5)}
@@ -1739,10 +1776,10 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
       <div class="det-row">
         <label class="det-lbl" for="md-cat">Kategória</label>
         <div class="det-ctl">
-          <div class="det-cat">
-            <select class="mi" id="md-cat" onchange="autoSaveDet();_setCatLocked()"></select>
+          <div class="det-cat" id="md-cat-row">
+            <select class="mi det-sel" id="md-cat" onchange="autoSaveDet();_setCatLocked()"></select>
             <button class="btn det-ib" onclick="openCatEditModal(detId)" title="Nová kategória">＋</button>
-            <button class="btn det-ib det-ib-acc" onclick="openSplitModal(detId)" title="Rozdeliť medzi kategórie">✂</button>
+            <button class="btn det-ib det-ib-acc" onclick="detOpenPanel('split')" title="Rozdeliť medzi kategórie">✂</button>
           </div>
           <span id="md-cat-lock" class="det-hint"></span>
           <div id="md-splits" class="det-splits" style="display:none"></div>
@@ -1770,16 +1807,67 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <div class="det-chips" id="md-chips">
       <button class="dchip" data-panel="shared" onclick="detTogglePanel('shared')">👥 Zdieľať</button>
       <button class="dchip" data-panel="debt" onclick="detTogglePanel('debt')">↩ Vrátky pohľadávok</button>
-      <button class="dchip" id="md-chip-split" onclick="openSplitModal(detId)" title="Rozdeliť sumu medzi viac kategórií">✂ Rozdeliť</button>
-      <button class="dchip" id="md-chip-months" onclick="splitTxAcrossMonths()" title="Platba za viac mesiacov naraz? Rozdelí sa rovnomerne s účtovným dátumom v predošlých mesiacoch.">📅 Medzi mesiace</button>
-      <button class="dchip" id="md-excl-btn" onclick="toggleExcluded()" title="Vylúči transakciu zo všetkých analýz, grafov a štatistík">⊘ Vylúčiť</button>
+      <button class="dchip" data-panel="split" onclick="detTogglePanel('split')">✂ Rozdeliť</button>
+      <button class="dchip" data-panel="months" onclick="detTogglePanel('months')">📅 Medzi mesiace</button>
+      <button class="dchip" data-panel="excl" id="md-excl-btn" onclick="detTogglePanel('excl')">⊘ Vylúčiť</button>
       <button class="dchip" data-panel="splatka" onclick="detTogglePanel('splatka')">💳 Splátka</button>
-      <button class="dchip" onclick="addRuleFromTx()" title="Vytvoriť kategorizačné pravidlo z tejto transakcie">＋ Pravidlo</button>
+      <button class="dchip" data-panel="rule" onclick="detTogglePanel('rule')">＋ Pravidlo</button>
       <button class="dchip" data-panel="goal" onclick="detTogglePanel('goal')">🎯 Cieľ</button>
-      <button class="dchip" id="md-chip-recur" onclick="markRecurringFromTx()" title="Vytvoriť pravidelnú platbu predvyplnenú z tejto transakcie">🔁 Pravidelná</button>
+      <button class="dchip" data-panel="recur" id="md-chip-recur" onclick="detTogglePanel('recur')">🔁 Pravidelná</button>
     </div>
 
-    <!-- Panely pokročilých funkcií -->
+    <!-- Panely pokročilých funkcií — všetky rovnaký vzor: titulok · popis · ovládanie -->
+    <div id="md-split-panel" class="det-panel det-box" data-panel-body="split" style="display:none">
+      <div class="det-ptitle">✂ Rozdeliť medzi kategórie</div>
+      <div class="det-sub" style="margin:0 0 var(--sp-3)">Na rozdelenie: <strong id="md-split-total-lbl" class="det-num" style="color:var(--txt)"></strong></div>
+      <div id="md-split-rows" class="det-rows"></div>
+      <div class="det-btns">
+        <button class="btn" onclick="splitAddRow()">+ Pridať riadok</button>
+        <button class="btn" onclick="splitDivideEqually()" style="color:var(--acc2)" title="Rozdeliť sumu rovnomerne medzi všetky riadky">÷ Rovnomerne</button>
+      </div>
+      <div id="md-split-remainder" class="det-rem"></div>
+      <div class="det-actions">
+        <button class="btn" id="md-split-clear-btn" onclick="splitClearSplits()">× Zrušiť rozdelenie</button>
+        <button class="btn prim" id="md-split-save-btn" onclick="splitSave()" disabled>Uložiť</button>
+      </div>
+    </div>
+    <div id="md-months-panel" class="det-panel det-box" data-panel-body="months" style="display:none">
+      <div class="det-ptitle">📅 Rozdeliť medzi mesiace</div>
+      <div id="md-months-body"></div>
+    </div>
+    <div id="md-excl-panel" class="det-panel det-box" data-panel-body="excl" style="display:none">
+      <label class="det-check">
+        <input type="checkbox" id="md-excl" onchange="toggleExcluded()">
+        <span><strong>Vylúčiť z analýz</strong>
+          <span class="det-sub">Transakcia sa nezapočíta do analýz, grafov ani štatistík. V zozname a zostatkoch účtu ostáva.</span></span>
+      </label>
+    </div>
+    <div id="md-rule-panel" class="det-panel det-box" data-panel-body="rule" style="display:none">
+      <div class="det-ptitle">＋ Pravidlo z transakcie</div>
+      <div class="det-sub" style="margin:0 0 var(--sp-3)">Transakcie, ktoré obsahujú kľúčové slovo, dostanú pri importe túto kategóriu.</div>
+      <div class="det-grid2">
+        <div><div class="ml">Kľúčové slovo</div><input type="text" class="mi" id="md-rule-kw"></div>
+        <div><div class="ml">Hľadať v</div>
+          <select class="mi det-sel" id="md-rule-field">
+            <option value="any">kdekoľvek</option><option value="merchant">obchodník</option>
+            <option value="description">popis</option><option value="place">miesto</option>
+            <option value="info">info príjemcu</option><option value="iban">IBAN</option>
+            <option value="vs">variabilný symbol</option>
+          </select></div>
+      </div>
+      <div class="ml">Kategória</div>
+      <select class="mi det-sel" id="md-rule-cat"></select>
+      <div id="md-rule-msg" class="det-rem" style="text-align:left"></div>
+      <div class="det-actions">
+        <button class="btn" onclick="cm('m-det');go('data');dataSub('catrules')">Spravovať pravidlá</button>
+        <button class="btn prim" onclick="detSaveRule()">Uložiť pravidlo</button>
+      </div>
+    </div>
+    <div id="md-recur-panel" class="det-panel det-box" data-panel-body="recur" style="display:none">
+      <div class="det-ptitle">🔁 Pravidelná platba</div>
+      <div class="det-sub" style="margin:0 0 var(--sp-3)">Vytvorí definíciu pravidelnej platby predvyplnenú z tejto transakcie (názov, kľúčové slovo, suma, deň). Otvorí sa formulár na kontrolu.</div>
+      <div class="det-actions"><button class="btn prim" onclick="markRecurringFromTx()">Vytvoriť pravidelnú platbu</button></div>
+    </div>
     <div id="md-splatka-row" class="det-panel det-box" data-panel-body="splatka" style="display:none">
       <label class="det-check">
         <input type="checkbox" id="md-splatka" onchange="autoSaveDet();_detSyncChips()">
@@ -6586,32 +6674,31 @@ function openDet(id){
     </div>`).join('');
   document.getElementById('md-cat').innerHTML=buildCatSelectHtml(tx.category);
   const lockHint=document.getElementById('md-cat-lock');
-  if(lockHint) lockHint.textContent=tx.categoryLocked?'🔒 ručne nastavená':'auto';
-  // Splits display
+  if(lockHint) lockHint.textContent=tx.categoryLocked?'🔒 ručne nastavená':'';
+  // Splits: riadok Kategória ukáže súhrn rozdelenia namiesto (nepoužiteľného) selectu
   const splitsEl = document.getElementById('md-splits');
   const catSel = document.getElementById('md-cat');
+  const catRow = document.getElementById('md-cat-row');
+  catSel.disabled = false; catSel.style.opacity = '';
   if (tx.splits?.length) {
     const CAT = getCAT();
     const splitsSum = tx.splits.reduce((s,sp)=>s+Math.abs(sp.amount),0);
     const effAmt = splittableTotal(tx);
     const inconsistent = splitsSum > effAmt + 0.01;
+    catRow.style.display = 'none';
+    if (lockHint) lockHint.textContent = '';
     splitsEl.style.display = 'block';
-    splitsEl.innerHTML = tx.splits.map(s => {
-      const cat = CAT[s.category] || {l:'Nezaradené', c:'var(--mu)'};
-      return `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;font-size:11px">` +
-        `<span style="width:8px;height:8px;border-radius:50%;background:${cat.c};flex-shrink:0;display:inline-block"></span>` +
-        `<span style="flex:1;color:var(--txt)">${cat.l}</span>` +
-        `<span style="color:var(--mu);font-family:var(--M)">${fe(s.amount)}</span>` +
-        `</div>`;
-    }).join('') +
-    (inconsistent ? `<div style="font-size:10px;color:var(--red);margin-top:4px">⚠ Splits (${fabs(splitsSum)}) presahujú dostupnú sumu (${fabs(effAmt)}). Uprav rozdelenie.</div>` : '') +
-    `<div style="margin-top:4px"><button class="btn" style="font-size:10px;padding:3px 8px;color:${inconsistent?'var(--red)':'var(--acc2)'}" onclick="openSplitModal(detId)">${inconsistent?'⚠ ':''}✎ Upraviť split</button></div>`;
-    catSel.style.opacity = '0.4';
-    catSel.disabled = true;
+    splitsEl.innerHTML = `<div class="det-split-box${inconsistent?' bad':''}" onclick="detOpenPanel('split')" title="Upraviť rozdelenie">` +
+      tx.splits.map(s => {
+        const cat = CAT[s.category] || {l:'Nezaradené', c:'var(--mu)'};
+        return `<div class="det-split-li"><i style="background:${cat.c}"></i><span>${esc(cat.l)}</span><span class="det-num">${fe(s.amount)}</span></div>`;
+      }).join('') +
+      `<div class="det-split-ft"><span>✂ rozdelená medzi <span class="det-num">${tx.splits.length}</span> kategórie</span><span class="det-link">${inconsistent?'⚠ ':''}Upraviť</span></div></div>` +
+      (inconsistent ? `<div class="det-hint" style="color:var(--red)">⚠ Rozdelenie (${fabs(splitsSum)}) presahuje dostupnú sumu (${fabs(effAmt)}).</div>` : '');
   } else {
+    catRow.style.display = '';
     splitsEl.style.display = 'none';
-    catSel.disabled = false;
-    catSel.style.opacity = '';
+    splitsEl.innerHTML = '';
   }
   // Disable category for full debtLink (no remainder)
   if (isDebtLink(tx)) {
@@ -6777,7 +6864,7 @@ function _setCatLocked(){
   tx.categoryLocked=v?true:undefined;
   saveD();
   const hint=document.getElementById('md-cat-lock');
-  if(hint) hint.textContent=tx.categoryLocked?'🔒 ručne nastavená':'auto';
+  if(hint) hint.textContent=tx.categoryLocked?'🔒 ručne nastavená':'';
 }
 
 function toggleExcluded(){
@@ -6810,33 +6897,56 @@ function _renderDetHead(tx){
   document.getElementById('md-meta').innerHTML=parts.join('<span class="det-dot">·</span>');
 }
 
-// Otvorené panely pokročilých funkcií pre aktuálne otvorenú transakciu
+// Otvorené panely pokročilých funkcií pre aktuálne otvorenú transakciu.
+// Všetky čipy majú rovnaký vzor: klik = rozbaliť/zbaliť panel pod čipmi.
 let _detOpen=new Set();
 function _detAvail(tx){
   // Moduly (rozhodnutie 3): vypnutý modul skryje ovládanie — okrem tx, ktorá už je priradená
   return {
     shared: tx.amount<0,
     debt:   tx.amount>0,
+    split:  true,
+    months: true,
+    excl:   true,
     splatka:tx.source==='credit_card',
+    rule:   true,
     goal:   !!modules.goals || !!_txGoal(tx.id),
+    recur:  !!modules.recurring,
   };
 }
 function _detActive(tx){
   return {
     shared: !!tx.shared?.people?.length,
     debt:   getDebtLinks(tx).length>0,
+    split:  !!tx.splits?.length,
+    months: !!tx.monthSplitGroup,
+    excl:   !!tx.excluded,
     splatka:!!tx.isSplatka,
     goal:   !!_txGoal(tx.id),
   };
 }
+// Panely, ktorých obsah sa skladá pri otvorení (editor nesmie prepisovať rozpísaný stav pri každej zmene)
+function _detRenderPanel(key, tx){
+  if(key==='split') openSplitModal(tx.id, true);
+  else if(key==='months') _renderDetMonths(tx);
+  else if(key==='rule') _renderDetRule(tx);
+}
 function _detInitPanels(tx){
   const act=_detActive(tx), av=_detAvail(tx);
-  _detOpen=new Set(Object.keys(act).filter(k=>act[k]&&av[k]));
+  // aktívny stav = panel otvorený; split má súhrn priamo v riadku Kategória, preto ostáva zbalený
+  _detOpen=new Set(Object.keys(act).filter(k=>act[k]&&av[k]&&k!=='split'));
+  _detOpen.forEach(k=>_detRenderPanel(k,tx));
   _detSyncChips();
 }
 function detTogglePanel(key){
-  if(_detOpen.has(key)) _detOpen.delete(key); else _detOpen.add(key);
+  if(_detOpen.has(key)) _detOpen.delete(key);
+  else { _detOpen.add(key); const tx=TX.find(t=>t.id===detId); if(tx) _detRenderPanel(key,tx); }
   _detSyncChips();
+}
+function detOpenPanel(key){
+  if(!_detOpen.has(key)) detTogglePanel(key);
+  const p=document.querySelector(`#m-det [data-panel-body="${key}"]`);
+  if(p&&p.scrollIntoView) p.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function _detSyncChips(){
   const tx=TX.find(t=>t.id===detId); if(!tx) return;
@@ -6851,15 +6961,9 @@ function _detSyncChips(){
     const k=p.dataset.panelBody;
     p.style.display=(av[k]&&_detOpen.has(k))?'block':'none';
   });
-  // Akčné čipy (bez panelu): stav + moduly
-  const sp=document.getElementById('md-chip-split');
-  if(sp) sp.classList.toggle('act',!!tx.splits?.length);
-  const mo=document.getElementById('md-chip-months');
-  if(mo){ mo.classList.toggle('act',!!tx.monthSplitGroup); mo.textContent=tx.monthSplitGroup?'📅 Zlúčiť mesiace':'📅 Medzi mesiace'; }
-  const rc=document.getElementById('md-chip-recur');
-  if(rc) rc.style.display=modules.recurring?'':'none';
   const ex=document.getElementById('md-excl-btn');
-  if(ex){ ex.classList.toggle('act',!!tx.excluded); ex.classList.toggle('warn',!!tx.excluded); ex.textContent=tx.excluded?'✓ Vylúčená z analýz':'⊘ Vylúčiť'; }
+  if(ex){ ex.classList.toggle('warn',!!tx.excluded); ex.textContent=tx.excluded?'⊘ Vylúčená':'⊘ Vylúčiť'; }
+  const exc=document.getElementById('md-excl'); if(exc) exc.checked=!!tx.excluded;
 }
 
 function openEditedModal(){
@@ -6889,47 +6993,113 @@ function clearEditLog(){
 
 // Rozdelenie platby medzi mesiace (napr. zabudnutá mesačná platba zaplatená 2× naraz).
 // Využíva existujúci dateOverride — analýza, rozpočet aj reporty ho už všade rešpektujú.
-function splitTxAcrossMonths(){
-  const tx=TX.find(t=>t.id===detId); if(!tx)return;
-  // Už rozdelená → ponúkni zlúčenie späť
-  if(tx.monthSplitGroup){
-    const grp=TX.filter(t=>t.monthSplitGroup===tx.monthSplitGroup);
-    if(!confirm('Táto platba je rozdelená na '+grp.length+' mesiacov ('+grp.map(t=>fabs(t.amount)).join(' + ')+').\n\nZlúčiť späť do jednej transakcie?')) return;
-    const total=grp.reduce((s,t)=>s+(t.amount||0),0);
-    const keep=grp.find(t=>String(t.monthSplitPart||'').indexOf('1/')===0)||tx;
-    keep.amount=Math.round(total*100)/100;
-    delete keep.monthSplitGroup; delete keep.monthSplitPart;
-    const rm=new Set(grp.filter(t=>t!==keep).map(t=>t.id));
-    TX=TX.filter(t=>!rm.has(t.id));
-    saveD(); cm('m-det'); renderTx(); try{updateBadges();}catch(e){}
-    return;
-  }
-  if(tx.transferPair){ alert('Presun medzi účtami sa nedá rozdeliť medzi mesiace.'); return; }
-  if((tx.splits&&tx.splits.length)||(tx.shared&&tx.shared.people&&tx.shared.people.length)||getDebtLinks(tx).length){
-    alert('Transakcia so splitmi, zdieľaním alebo väzbou na pohľadávku sa medzi mesiace rozdeliť nedá — absolútne sumy väzieb by sa museli deliť tiež. Rozdeľ ju radšej ručne.');
-    return;
-  }
-  const raw=prompt('Na koľko mesiacov rozdeliť platbu „'+(tx.merchantOverride||tx.merchant||'?')+'" ('+fe(tx.amount)+')?\n\nSuma sa rozdelí rovnomerne; ďalšie časti dostanú účtovný dátum v predchádzajúcich mesiacoch.','2');
-  if(raw===null) return;
-  const n=parseInt(raw,10);
-  if(isNaN(n)||n<2||n>12){ alert('Zadaj počet mesiacov 2–12.'); return; }
+// v171: rozdelenie medzi mesiace — inline panel v detaile (namiesto prompt/alert)
+function _monthsBlockReason(tx){
+  if(tx.transferPair) return 'Presun medzi účtami sa nedá rozdeliť medzi mesiace.';
+  if((tx.splits&&tx.splits.length)||(tx.shared&&tx.shared.people&&tx.shared.people.length)||getDebtLinks(tx).length)
+    return 'Transakcia so splitom, zdieľaním alebo väzbou na pohľadávku sa medzi mesiace rozdeliť nedá — sumy väzieb by sa museli deliť tiež. Najprv ich zruš alebo rozdeľ ručne.';
+  return '';
+}
+// Plán častí: [{date, cents, self}] — prvá časť ostáva na pôvodnej transakcii (jej dátum)
+function _monthsPlan(tx, n, dir){
   const totalC=Math.round((tx.amount||0)*100);
-  const baseC=Math.trunc(totalC/n);           // centy na časť
+  const baseC=Math.trunc(totalC/n);
   const firstC=totalC-baseC*(n-1);            // zvyšok do prvej časti → súčet sedí presne
-  const d0=eDate(tx), day=d0.getDate();
-  const gid='ms_'+Math.random().toString(36).slice(2);
-  const parts=[];
+  const d0=eDate(tx), day=d0.getDate(), sgn=dir==='next'?1:-1;
+  const out=[{date:d0, cents:firstC, self:true}];
   for(let k=1;k<n;k++){
-    const t2=new Date(d0.getFullYear(), d0.getMonth()-k, 1);
+    const t2=new Date(d0.getFullYear(), d0.getMonth()+sgn*k, 1);
     const dim=new Date(t2.getFullYear(), t2.getMonth()+1, 0).getDate();
     t2.setDate(Math.min(day, dim));            // 31. → posledný deň kratšieho mesiaca
-    parts.push({...tx, id:'tx_'+Math.random().toString(36).slice(2), amount:baseC/100, dateOverride:t2, monthSplitGroup:gid, monthSplitPart:(k+1)+'/'+n});
+    t2.setHours(12,0,0,0);
+    out.push({date:t2, cents:baseC, self:false});
   }
-  tx.amount=firstC/100; tx.monthSplitGroup=gid; tx.monthSplitPart='1/'+n;
-  TX.push(...parts);
-  saveD(); cm('m-det'); renderTx(); try{updateBadges();}catch(e){}
-  alert('Rozdelené na '+n+' mesiacov. Každý mesiac teraz vidí svoju časť v analýze aj rozpočte.\n(Zlúčiť späť: detail ktorejkoľvek časti → 📅.)');
+  return out;
 }
+const _MS_MN=['jan','feb','mar','apr','máj','jún','júl','aug','sep','okt','nov','dec'];
+const _msMonth=d=>`<span class="det-num">${_MS_MN[d.getMonth()]} ${d.getFullYear()}</span>`;
+function _renderDetMonths(tx){
+  const body=document.getElementById('md-months-body'); if(!body) return;
+  if(tx.monthSplitGroup){
+    const grp=TX.filter(t=>t.monthSplitGroup===tx.monthSplitGroup).sort((a,b)=>eDate(a)-eDate(b));
+    const tot=grp.reduce((s,t)=>s+(t.amount||0),0);
+    const rows=grp.map(t=>{
+      const cur=t.id===tx.id;
+      const click=cur?'':` onclick="openDet('${escA(t.id)}')" title="Otvoriť túto časť"`;
+      return `<div class="det-li${cur?' cur':''}"${click}>${_msMonth(eDate(t))}
+        <span class="det-mu">časť <span class="det-num">${esc(String(t.monthSplitPart||''))}</span></span>
+        <span class="det-num det-li-r">${fe(t.amount)}</span></div>`;
+    }).join('');
+    body.innerHTML=`<div class="det-sub det-intro">Platba je rozdelená na <span class="det-num">${grp.length}</span> mesiace/-ov. Každý mesiac vidí svoju časť v analýze aj rozpočte.</div>
+      <div class="det-list">${rows}<div class="det-li tot"><span>Spolu</span><span class="det-num det-li-r">${fe(tot)}</span></div></div>
+      <div class="det-actions"><button class="btn" onclick="detMergeMonths()">Zlúčiť späť do jednej transakcie</button></div>`;
+    return;
+  }
+  const why=_monthsBlockReason(tx);
+  if(why){ body.innerHTML=`<div class="det-sub">${why}</div>`; return; }
+  const opts=[2,3,4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}">${n} ${n<5?'mesiace':'mesiacov'}</option>`).join('');
+  body.innerHTML=`<div class="det-sub det-intro">Platba za viac mesiacov naraz (poistka, predplatné)? Suma sa rozdelí rovnomerne a ďalšie časti dostanú účtovný dátum v susedných mesiacoch.</div>
+    <div class="det-grid2">
+      <div><div class="ml">Počet mesiacov</div><select class="mi det-sel" id="md-ms-n" onchange="detMonthsPreview()">${opts}</select></div>
+      <div><div class="ml">Ďalšie časti do</div><select class="mi det-sel" id="md-ms-dir" onchange="detMonthsPreview()">
+        <option value="prev">predchádzajúcich mesiacov</option><option value="next">nasledujúcich mesiacov</option></select></div>
+    </div>
+    <div class="det-list" id="md-ms-prev"></div>
+    <div class="det-actions"><button class="btn prim" onclick="detDoSplitMonths()">Rozdeliť</button></div>`;
+  detMonthsPreview();
+}
+function detMonthsPreview(){
+  const tx=TX.find(t=>t.id===detId); const el=document.getElementById('md-ms-prev'); if(!tx||!el) return;
+  const n=parseInt(document.getElementById('md-ms-n').value,10)||2, dir=document.getElementById('md-ms-dir').value;
+  el.innerHTML=_monthsPlan(tx,n,dir).sort((a,b)=>a.date-b.date).map(p=>`<div class="det-li${p.self?' cur':''}">${_msMonth(p.date)}
+    <span class="det-mu">${p.self?'táto transakcia':'nová časť'}</span>
+    <span class="det-num det-li-r">${fe(p.cents/100)}</span></div>`).join('');
+}
+function detDoSplitMonths(){
+  const tx=TX.find(t=>t.id===detId); if(!tx||tx.monthSplitGroup||_monthsBlockReason(tx)) return;
+  const n=parseInt(document.getElementById('md-ms-n').value,10), dir=document.getElementById('md-ms-dir').value;
+  if(isNaN(n)||n<2||n>12) return;
+  const plan=_monthsPlan(tx,n,dir);
+  const gid='ms_'+Math.random().toString(36).slice(2);
+  const parts=plan.slice(1).map((p,i)=>({...tx, id:'tx_'+Math.random().toString(36).slice(2), amount:p.cents/100, dateOverride:p.date, monthSplitGroup:gid, monthSplitPart:(i+2)+'/'+n}));
+  tx.amount=plan[0].cents/100; tx.monthSplitGroup=gid; tx.monthSplitPart='1/'+n;
+  TX.push(...parts);
+  saveD(); renderTx(); try{updateBadges();}catch(e){}
+  openDet(tx.id);
+}
+function detMergeMonths(){
+  const tx=TX.find(t=>t.id===detId); if(!tx||!tx.monthSplitGroup) return;
+  const grp=TX.filter(t=>t.monthSplitGroup===tx.monthSplitGroup);
+  const total=grp.reduce((s,t)=>s+(t.amount||0),0);
+  const keep=grp.find(t=>String(t.monthSplitPart||'').indexOf('1/')===0)||tx;
+  keep.amount=Math.round(total*100)/100;
+  delete keep.monthSplitGroup; delete keep.monthSplitPart;
+  const rm=new Set(grp.filter(t=>t!==keep).map(t=>t.id));
+  TX=TX.filter(t=>!rm.has(t.id));
+  saveD(); renderTx(); try{updateBadges();}catch(e){}
+  openDet(keep.id);
+}
+
+// v171: pravidlo z transakcie — inline panel (pôvodne skok na formulár, ktorý už nemá r-kw → TypeError)
+function _renderDetRule(tx){
+  const kw=document.getElementById('md-rule-kw'); if(!kw) return;
+  kw.value=(tx.merchant||tx.place||tx.description||'').trim().toLowerCase();
+  document.getElementById('md-rule-field').value=tx.merchant?'merchant':'any';
+  document.getElementById('md-rule-cat').innerHTML=buildCatSelectHtml(tx.category||(tx.splits?.[0]?.category)||'ostatne',true);
+  document.getElementById('md-rule-msg').innerHTML='';
+}
+function detSaveRule(){
+  const msg=document.getElementById('md-rule-msg');
+  const kw=(document.getElementById('md-rule-kw').value||'').trim().toLowerCase();
+  if(!kw){ msg.innerHTML='<span style="color:var(--red)">Zadaj kľúčové slovo.</span>'; return; }
+  const category=document.getElementById('md-rule-cat').value;
+  // nové pravidlo na vrchol = najvyššia precedencia (rovnako ako addRule / saveRuleEdit)
+  rules.unshift({id:'r_'+Math.random().toString(36).slice(2), keyword:kw, field:document.getElementById('md-rule-field').value, category, source:'vlastné'});
+  saveD(); try{renderRules();}catch(e){}
+  const cn=getCAT()[category]?.l||category;
+  msg.innerHTML=`<span style="color:var(--grn)">✓ Pravidlo „${esc(kw)}" → ${esc(cn)} uložené.</span> <button class="btn" onclick="reapplyRules()" style="margin-left:var(--sp-2)">Použiť na existujúce transakcie</button>`;
+}
+
 function deleteTx(){
   const tx=TX.find(t=>t.id===detId); if(!tx)return;
   if(!confirm(`Zmazať transakciu "${tx.merchantOverride||tx.merchant||'?'}" (${fd(tx.date)}, ${fe(tx.amount)})?`))return;
@@ -6998,14 +7168,6 @@ function resetDetCfg(){
   detFieldsHidden = new Set();
   saveD(); cm('m-detcfg');
   if (detId && document.getElementById('m-det').classList.contains('on')) openDet(detId);
-}
-
-function addRuleFromTx(){
-  const tx=TX.find(t=>t.id===detId); if(!tx)return;
-  const kw=tx.merchant||tx.place||'';
-  document.getElementById('r-kw').value=kw;
-  document.getElementById('r-cat').value=tx.category||'ostatne';
-  cm('m-det'); go('data'); dataSub('catrules');
 }
 
 function filterByCat(catId){
@@ -12527,9 +12689,13 @@ function _cpPick(catId) {
 
 // ==================== SPLIT TRANSACTIONS ====================
 let _splitTxId = null;
+// v171: rovnaký editor beží v modáli (m-split, zo zoznamu) aj inline v detaile (md-split-*)
+let _splitInDet = false;
+const _spEl = n => document.getElementById((_splitInDet ? 'md-' : '') + n);
 
-function openSplitModal(txId) {
+function openSplitModal(txId, inDet) {
   _splitTxId = txId;
+  _splitInDet = !!inDet;
   const tx = TX.find(t => t.id === txId);
   if (!tx) return;
   const isExp = tx.amount < 0;
@@ -12537,7 +12703,7 @@ function openSplitModal(txId) {
   // If tx has debtLink, the splittable amount is only the remainder
   const effectiveTotal = splittableTotal(tx);
   const linkedAmt = fullTotal - effectiveTotal;
-  const lbl = document.getElementById('split-total-lbl');
+  const lbl = _spEl('split-total-lbl');
   lbl.textContent = (isExp ? '-' : '+') + effectiveTotal.toFixed(2) + ' €';
   if (linkedAmt > 0.01) {
     lbl.innerHTML += ` <span style="font-size:10px;color:var(--mu)">(${fabs(linkedAmt)} vrátky pohľadávok)</span>`;
@@ -12555,14 +12721,15 @@ function openSplitModal(txId) {
   ];
   splitRenderRows(existing.map(s => ({ category: s.category, amount: s.amount !== null ? Math.abs(s.amount) : '' })));
   splitUpdateRemainder();
-  document.getElementById('m-split').classList.add('on');
+  if (_splitInDet) { const cb = _spEl('split-clear-btn'); if (cb) cb.style.display = tx.splits?.length ? '' : 'none'; }
+  else document.getElementById('m-split').classList.add('on');
 }
 
 function splitRenderRows(rows) {
   const cats = getCatD();
-  document.getElementById('split-rows').innerHTML = rows.map((r, i) =>
+  _spEl('split-rows').innerHTML = rows.map((r, i) =>
     `<div class="split-row" style="display:flex;gap:6px;align-items:center;margin-bottom:2px">
-      <select class="mi split-cat" style="flex:1;margin-bottom:0" onchange="splitUpdateRemainder()">
+      <select class="mi det-sel split-cat" style="flex:1;min-width:0;margin-bottom:0" onchange="splitUpdateRemainder()">
         <option value=""${!r.category?' selected':''}>— Nezaradené</option>
         ${cats.map(c=>`<option value="${c.id}"${r.category===c.id?' selected':''}>${c.l}</option>`).join('')}
       </select>
@@ -12577,7 +12744,7 @@ function splitRenderRows(rows) {
 }
 
 function splitGetRows() {
-  return [...document.querySelectorAll('#split-rows .split-row')].map(row => ({
+  return [..._spEl('split-rows').querySelectorAll('.split-row')].map(row => ({
     category: row.querySelector('.split-cat').value || null,
     amount: parseFloat(row.querySelector('.split-amt').value) || 0
   }));
@@ -12590,8 +12757,8 @@ function splitUpdateRemainder() {
   const rows = splitGetRows();
   const used = rows.reduce((s, r) => s + (r.amount || 0), 0);
   const rem = Math.round((total - used) * 100) / 100;
-  const el = document.getElementById('split-remainder');
-  const btn = document.getElementById('split-save-btn');
+  const el = _spEl('split-remainder');
+  const btn = _spEl('split-save-btn');
   if (Math.abs(rem) < 0.01) {
     el.innerHTML = `<span style="color:var(--grn)">✓ Zostatok: 0.00 €</span>`;
     btn.disabled = rows.length < 2;
@@ -12643,18 +12810,19 @@ function splitSave() {
   tx.category = null;
   _returnMap = null; _selfRefundMap = null; _notSpendSet = null;
   saveD(); renderTx(); updateBadges();
-  cm('m-split');
+  if (!_splitInDet) cm('m-split');
   if(detId===_splitTxId && document.getElementById('m-det').classList.contains('on')) openDet(detId);
 }
 
 function splitClearSplits() {
   const tx = TX.find(t => t.id === _splitTxId);
   if (!tx) return;
-  if (!confirm('Zrušiť split a vrátiť sa na jednu kategóriu?')) return;
+  // v detaile je to výslovné tlačidlo v paneli a split sa dá hneď zadať znova → bez confirm
+  if (!_splitInDet && !confirm('Zrušiť split a vrátiť sa na jednu kategóriu?')) return;
   delete tx.splits;
   _returnMap = null; _selfRefundMap = null; _notSpendSet = null;
   saveD(); renderTx(); updateBadges();
-  cm('m-split');
+  if (!_splitInDet) cm('m-split');
   if(detId===_splitTxId && document.getElementById('m-det').classList.contains('on')) openDet(detId);
 }
 

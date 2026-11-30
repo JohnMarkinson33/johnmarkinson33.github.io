@@ -301,6 +301,18 @@ v `<details>`: Údaje z banky (`#md-f`, meno IBAN) a Upraviť zobrazenie (názov
 Suma a Zdroj vypadli z `DET_FIELDS_ALL` (sú v hlavičke). Mobil: bottom sheet na celú
 výšku. Všetky `md-*` id ostali; smoke test to stráži spolu s čipmi a modulmi.
 
+*v171 – druhé kolo (po Matovom teste):* **všetky čipy majú jeden vzor** — klik
+rozbalí inline panel (žiadne mini-modály, `prompt`/`alert`). Split editor beží
+inline cez `openSplitModal(id, true)` (`_spEl` prepína `split-*` ↔ `md-split-*`; zo
+zoznamu ostáva modál `m-split`). Medzi mesiace: panel s počtom, smerom
+(predchádzajúce / **nasledujúce** mesiace) a náhľadom častí (`_monthsPlan`), pri
+rozdelenej platbe zoznam častí a Zlúčiť späť. Pravidlo: inline formulár
+(`detSaveRule`) — **oprava** `TypeError` (starý `addRuleFromTx` písal do zmiznutého
+`r-kw`). Vylúčiť a Pravidelná sú tiež panely. Pri splite riadok Kategória namiesto
+vypnutého selectu ukáže súhrn rozdelenia (klik = panel). Ovládacie prvky v detaile
+majú jednotnú výšku 36 px (40 px na mobile), jemný okraj `--bd-soft`, vlastná šípka
+selectu (`.det-sel`); „auto" pri kategórii zmizlo, ostáva len 🔒 pri ručnej.
+
 **Ďalší krok: fáza 5 (grafy).**
 
 ---

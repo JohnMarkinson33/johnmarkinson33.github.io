@@ -401,6 +401,32 @@ if (txCount > 0) {
     ok('druhý klik panel zavrie', vis('md-shared-wrap') === false);
   }
 
+  // jednotné čipy: každý otvorí inline panel bez výnimky (v171 fix: Pravidlo padalo na r-kw)
+  if (plainId) {
+    E(`openDet(${JSON.stringify(plainId)})`);
+    for (const k of ['split', 'months', 'excl', 'rule']) {
+      let err = null;
+      try { E(`detTogglePanel('${k}')`); } catch (e) { err = String(e); }
+      ok(`čip ${k} otvorí panel bez chyby`, !err && E(`(function(){var p=document.querySelector('#m-det [data-panel-body="${k}"]');return !!p&&p.style.display!=='none';})()`) === true, err || '');
+    }
+    ok('split panel má editor s riadkami', E(`document.querySelectorAll('#md-split-rows .split-row').length`) >= 2);
+    ok('medzi mesiace ukáže náhľad častí', E(`document.querySelectorAll('#md-ms-prev .det-li').length`) === 2);
+    E(`document.getElementById('md-ms-dir').value='next';detMonthsPreview()`);
+    ok('náhľad nasledujúcich mesiacov ide dopredu', E(`(function(){var t=TX.find(function(x){return x.id===detId;});var r=document.querySelectorAll('#md-ms-prev .det-li');return r[0].classList.contains('cur');})()`) === true);
+    const before = E('rules.length');
+    E(`document.getElementById('md-rule-kw').value='zzz-test-kw';detSaveRule()`);
+    ok('pravidlo z detailu sa uloží', E('rules.length') === before + 1 && E('rules[0].keyword') === 'zzz-test-kw');
+    E(`rules.shift();saveD()`);
+    // medzi mesiace: rozdelenie a zlúčenie späť zachová sumu
+    const amt0 = E(`TX.find(function(t){return t.id===${JSON.stringify(plainId)};}).amount`);
+    const n0 = E('TX.length');
+    E(`document.getElementById('md-ms-n').value='3';document.getElementById('md-ms-dir').value='prev';detDoSplitMonths()`);
+    ok('rozdelenie na 3 mesiace pridá 2 časti', E('TX.length') === n0 + 2);
+    ok('panel ukazuje rozdelené časti', E(`document.querySelectorAll('#md-months-body .det-li:not(.tot)').length`) === 3);
+    E('detMergeMonths()');
+    ok('zlúčenie vráti pôvodnú sumu', E('TX.length') === n0 && Math.abs(E(`TX.find(function(t){return t.id===${JSON.stringify(plainId)};}).amount`) - amt0) < 0.005);
+  }
+
   // moduly: Ciele / Pravidelné vypnuté → ich ovládanie v detaile chýba
   E(`modules.goals=false;modules.recurring=false;openDet("t5")`);
   ok('vypnutý modul Ciele skryje čip Cieľ', chip('goal')?.shown === false);
