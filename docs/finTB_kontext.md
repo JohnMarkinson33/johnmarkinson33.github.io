@@ -1,11 +1,11 @@
-# finTB — referenčný kontext (stav v166, november 2026)
+# finTB — referenčný kontext (stav v168, november 2026)
 
 > Tento súbor sa **nenačítava automaticky**. Otvor ho, len keď je téma relevantná.
 > Trvalé pravidlá sú v `/CLAUDE.md`.
 
 ---
 
-## 1. História v134 → v166
+## 1. História v134 → v168
 
 **v134–v137 (Balík 8 — multibank):** `_anBank` scope ('tatra' default), párové presuny,
 Revolut poplatky, Slsp `bankCat`, `_accClearTxs`, Slsp stávková kniha.
@@ -219,6 +219,36 @@ sedela, takže sa nič neposunulo.
 ak sa pri dizajnovej zmene pohne, zásah vytiekol), 60/60 testov, žiadny vodorovný
 pretok ani orezaný text na 375 px ani 1 100 px na šiestich obrazovkách, svetlý
 aj tmavý režim.
+
+**v167 (hlavička pivotu):** posledný týždeň mesiaca sa vypisoval zle („30.11–6.11"
+namiesto „30.11–6.12") — `getWeeks()` chcel koniec orezať na mesiac, ale
+`Math.min(6,30)` nič neoreže a mesiac sa natvrdo nastavil na aktuálny. Popis je teraz
+skutočný rozsah týždňa. Golden zámerne regenerovaný — zmenila sa jedna bunka hlavičky.
+
+**v168 (Analýza na tokenoch — fáza 3, pilot):** prvá obrazovka prerobená naplno na
+token vrstve z v166. Overuje, že systém funguje na reálnej ploche, než sa rozlezie.
+
+- **Skutočná heatmapa.** Predtým mala každá bunka farbu svojej kategórie a rovnakú
+  intenzitu bez ohľadu na sumu — dúhová mriežka, z ktorej sa nedalo vyčítať, kde sú
+  veľké peniaze. Teraz `_pivotHeat()`: odtieň = sekcia, intenzita = suma / maximum
+  sekcie. Mimo výdavkov stlmená (×0,45), inak by osamotená bunka (jediný príjem,
+  rovnaké sporenie každý mesiac) bola najťažší prvok obrazovky. Počíta sa **po**
+  vykreslení z textu buniek — 13 generátorov buniek v oboch pivotoch sa nemenilo.
+- **Sekcie** (Výdavky / Odložené / Príjmy / Vyrovnané) sú text v priestore, nie
+  farebný pruh; pivot nie je karta v karte.
+- **Čitateľnosť:** kategórie 13 px (bolo 10,5), čísla 11 px mono (bolo 10–10,5),
+  hlavička 10 px (bolo 8,5), riadky na rastri 8 px.
+- **Poriadok na obrazovke:** taby (navigácia) pred filtrom, filter tagov ako tichý
+  riadok čipov namiesto kričiaceho „VYLÚČIŤ TAGY Z VÝPOČTU:", emoji preč z tabov
+  (mali ich tri z piatich), duplicitná nápoveda „klikni na riadok" preč.
+- **Mobil:** prepínač podkategórií sedí v ľavom žliabku (štvorčeky kategórií pod sebou,
+  všetky riadky 34 px), taby skrolujú namiesto lámania, hlavička sekcie vľavo aj
+  v kompaktnom režime.
+- **Inline štýly v markupe Analýzy: 39 → 17.** Päťkrát skopírovaný tooltip je `.ctip`.
+
+Golden pivot ostal byte-identický cez celý redizajn — text buniek sa nezmenil ani
+o znak. Zámerne mimo: obsah grafov (fáza 5) — napr. koláč „Podiel príjmov" s jediným
+zdrojom ukazuje 100 %, „Vývoj kategórií v čase" je stále 14 čiar v dennom rozlíšení.
 
 ---
 

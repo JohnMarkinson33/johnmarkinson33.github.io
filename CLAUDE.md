@@ -87,8 +87,14 @@ natvrdo písané px.
 `var(--M)`. Popisok, nadpis, tlačidlo, poznámka → zdedí `--S`, nepísať font-family.
 Keď číslo nedostane `--M` výslovne, vyjde v sanse — a stĺpce sa rozídu.
 
-**Zdedený dlh (fáza 3):** ~785 inline `font-size` deklarácií a paddingy mimo rastra
-ostali po starom. Prepisovať ich plošne je horšie než ich nechať — CSS by bežalo na
+**Komponenty (z pilotu Analýzy, v168)** — pri prerábaní ďalšej obrazovky použiť tieto,
+nie vymýšľať nové: `.pg-head/.pg-title/.pg-sub` (hlavička stránky), `.filter-row` +
+`.chip` (filtre), `.card-hd` (hlavička karty), `.grid-2` (dve karty vedľa seba),
+`.ctip` (tooltip grafu), `.cs` (karta). V pivote: `tr.psec` = hlavička sekcie,
+`td.cat-cell.sub` = podkategória, heatmapu počíta **`_pivotHeat()`** po vykreslení
+(odtieň = sekcia, intenzita = suma / max sekcie) — generátory buniek sa jej netýkajú.
+
+**Zdedený dlh:** inline `font-size` a paddingy mimo rastra mimo Analýzy ostali po starom. Prepisovať ich plošne je horšie než ich nechať — CSS by bežalo na
 škále a inline štýly na starých hodnotách. Preberajú sa **obrazovka po obrazovke**.
 
 ## Perzistencia
