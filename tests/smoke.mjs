@@ -327,6 +327,42 @@ if (E('typeof parseAccCSV') === 'function') {
             _returnMap=null; _selfRefundMap=null; _notSpendSet=null; return 1; })()`);
 }
 
+// --- 16. v169: moduly a domovská obrazovka ---
+{
+  ok('domovská obrazovka je Analýza', E('homePage()') === 'analyza');
+  const def = JSON.parse(E('JSON.stringify(modules)'));
+  ok('moduly sú predvolene vypnuté', !def.budget && !def.goals && !def.recurring && !def.dashboard,
+     JSON.stringify(def));
+  const skryte = E(`(()=>{ applyModules();
+    return [...document.querySelectorAll('.nav .nb[data-mod]')].every(b=>b.style.display==='none'); })()`);
+  ok('vypnuté moduly nie sú v navigácii', skryte === true);
+  const zap = E(`(()=>{ setModule('budget',true);
+    const b=document.querySelector('.nav .nb[data-mod="budget"]');
+    const r={vidno:b.style.display!=='none', stav:modules.budget};
+    setModule('budget',false); return JSON.stringify(r); })()`);
+  const z = JSON.parse(zap);
+  ok('zapnutý modul sa objaví v navigácii', z.vidno && z.stav === true, zap);
+
+  const strip = E(`(()=>{ try{ renderHomeStrip(); }catch(e){ return 'CHYBA: '+e.message; }
+    return document.getElementById('home-strip').textContent; })()`);
+  ok('pás čísel sa vyrenderoval bez výnimky', !/^CHYBA/.test(strip), strip);
+  ok('pás čísel ukazuje stav účtu aj spotrebu', /Stav účtu/.test(strip) && /Spotreba/.test(strip),
+     strip.slice(0, 120));
+
+  const tr = JSON.parse(E(`(()=>{
+    go('analyza');
+    const btn=document.querySelector('#pg-analyza .an-tab[onclick*="trends"]');
+    let err=null; try{ setAnView('trends',btn); }catch(e){ err=e.message; }
+    const r={ err,
+      trendy: document.getElementById('an-trends').style.display!=='none',
+      pivot:  document.getElementById('an-pivot-card').style.display==='none',
+      porovnanie: !!document.querySelector('#an-trends #cmp-stats') };
+    setAnView('monthly', document.querySelector('#pg-analyza .an-tab[onclick*="monthly"]'));
+    return JSON.stringify(r); })()`));
+  ok('tab Trendy sa otvorí bez výnimky', !tr.err, tr.err || '');
+  ok('Trendy zobrazia porovnanie a skryjú pivot', tr.trendy && tr.pivot && tr.porovnanie, JSON.stringify(tr));
+}
+
 // --- 14. v164: obnova zálohy musí ULOŽIŤ všetko, nielen priradiť do pamäte ---
 // importBackup() priradil reconciliations, syncCfg a ccLimit, ale nezavolal na ne
 // Store.set. Prežili len do najbližšieho saveD() — kto po obnove reloadol skôr, než
@@ -338,6 +374,7 @@ if (E('typeof parseAccCSV') === 'function') {
     reconciliations: { tatra: { balance: 123.45, date: '2026-11-01T10:00:00.000Z' } },
     syncCfg: { url: 'https://w.example', key: 'K', iban: 'SK00', last: null },
     ccLimit: '2750',
+    modules: { budget: true },
   };
   const res = JSON.parse(await E(`(async()=>{
     await importBackup({ files:[ new File([${JSON.stringify(JSON.stringify(zaloha))}],'z.json',{type:'application/json'}) ], value:'' });
@@ -345,6 +382,7 @@ if (E('typeof parseAccCSV') === 'function') {
       recon: await Store.get('reconciliations'),
       sync:  await Store.get('syncCfg'),
       cclim: await Store.get('cclim'),
+      mods:  await Store.get('modules'),
       reconVPamati: reconciliations
     });
   })()`));
@@ -355,6 +393,8 @@ if (E('typeof parseAccCSV') === 'function') {
   ok('obnova zálohy uloží limit kreditky', res.cclim === '2750',
      `v úložisku: ${JSON.stringify(res.cclim)}`);
   ok('rekonciliácie sú aj v pamäti', res.reconVPamati?.tatra?.balance === 123.45);
+  ok('obnova zálohy uloží moduly (v169)', res.mods?.budget === true && res.mods?.goals === false,
+     `v úložisku: ${JSON.stringify(res.mods)}`);
 }
 
 // --- 10. žiadne nezachytené chyby v konzole ---

@@ -375,6 +375,23 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
 .chip.off{opacity:.55}
 .chip-n{font-family:var(--M);opacity:.6}
 .chip-empty{color:var(--mu);font-size:var(--fs-sm)}
+/* FÁZA 4: pás kľúčových čísel nad Analýzou a zoznam modulov */
+.home-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-5)}
+.home-strip:empty{display:none}
+.home-strip .sc{cursor:pointer;margin:0}
+.home-strip .sc:hover{border-color:var(--mu)}
+.hs-up{cursor:default!important}
+.hs-up-row{display:flex;align-items:baseline;gap:var(--sp-2);font-size:var(--fs-sm);padding:2px 0}
+.hs-up-d{font-family:var(--M);color:var(--mu);min-width:38px}
+.hs-up-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-up-a{font-family:var(--M);white-space:nowrap}
+.mod-row{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid color-mix(in srgb,var(--bd) 30%,transparent)}
+.mod-row:last-child{border-bottom:none}
+.mod-row input{margin-top:3px;width:16px;height:16px;flex-shrink:0}
+.mod-row label{flex:1;cursor:pointer}
+.mod-n{font-weight:600;font-size:var(--fs-md)}
+.mod-d{color:var(--mu);font-size:var(--fs-sm);margin-top:2px;line-height:1.5}
+@media(max-width:700px){.home-strip{grid-template-columns:1fr 1fr}.home-strip .hs-up{grid-column:1/-1}}
 .card-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-4)}
 .grid-2>.cs{margin:0;position:relative}
@@ -710,16 +727,16 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v168</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v169</span></div>
   <nav class="nav">
-    <button class="nb on" onclick="go('data')">Dáta</button>
-    <button class="nb" onclick="go('dashboard')">Dashboard</button>
-    <button class="nb" onclick="go('transactions')">Transakcie <span id="badge-unreviewed" style="display:none;background:var(--acc);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700;margin-left:3px"></span></button>
     <button class="nb" onclick="go('analyza')">Analýza</button>
-    <button class="nb" onclick="go('budget')">Budget</button>
-    <button class="nb" onclick="go('goals')">Ciele</button>
+    <button class="nb" onclick="go('transactions')">Transakcie <span id="badge-unreviewed" style="display:none;background:var(--acc);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700;margin-left:3px"></span></button>
     <button class="nb" onclick="go('networth')">Majetok</button>
-    <button class="nb" onclick="go('prehlady')">Prehľady</button>
+    <button class="nb" data-mod="budget" onclick="go('budget')">Rozpočet</button>
+    <button class="nb" data-mod="goals" onclick="go('goals')">Ciele</button>
+    <button class="nb" data-mod="recurring" onclick="go('prehlady')">Pravidelné platby</button>
+    <button class="nb" data-mod="dashboard" onclick="go('dashboard')">Dashboard</button>
+    <button class="nb on" onclick="go('data')">Dáta</button>
   </nav>
   <div class="hdr-right">
     <button class="theme-btn" id="pwa-install-btn" onclick="pwaInstall()" title="Nainštalovať ako aplikáciu" style="display:none">⬇</button>
@@ -736,6 +753,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <button class="snb" data-sub="catrules" onclick="dataSub('catrules')">Kategórie &amp; pravidlá</button>
     <button class="snb" data-sub="tags" onclick="dataSub('tags')">🏷 Tagy</button>
     <button class="snb" data-sub="backup" onclick="dataSub('backup')">☁ Záloha</button>
+    <button class="snb" data-sub="modules" onclick="dataSub('modules')">⚙ Moduly</button>
   </div>
   <div class="data-sec on" id="ds-import">
   <div style="margin-bottom:14px">
@@ -852,6 +870,13 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <div class="bk-info">Drive: <span id="gd-stat" style="color:var(--mu)">—</span></div>
   </div>
   </div><!-- /ds-backup -->
+  <div class="data-sec" id="ds-modules">
+    <div class="pg-head">
+      <div class="pg-title">Moduly</div>
+      <div class="pg-sub">Vypnutý modul zmizne z navigácie. Dáta ani nastavenia sa nemažú — po zapnutí je všetko tak, ako si to nechal.</div>
+    </div>
+    <div class="cs" id="mod-list"></div>
+  </div>
 </div><!-- /pg-data -->
 
 <!-- DASHBOARD -->
@@ -1039,18 +1064,20 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <div class="pg-sub">Výdavky a príjmy podľa kategórií. Klikni na riadok pre transakcie.</div>
   </div>
   <div id="an-scope-tabs" style="display:none"></div>
+  <div id="home-strip" class="home-strip"></div>
   <div class="an-tabs">
     <button class="an-tab on" onclick="setAnView('monthly',this)">Mesačný prehľad</button>
     <button class="an-tab" onclick="setAnView('yearly',this)">Ročný prehľad</button>
     <button class="an-tab" onclick="setAnView('tags',this)">Tagy</button>
     <button class="an-tab" onclick="setAnView('period',this)">Za obdobie</button>
     <button class="an-tab" onclick="setAnView('sankey',this)">Tok</button>
+    <button class="an-tab" onclick="setAnView('trends',this)">Trendy</button>
   </div>
   <div id="an-excl-row" class="filter-row">
     <span class="filter-lbl" title="Transakcie s vylúčeným tagom sa do výpočtu nezarátajú. Klikni na tag pre prepnutie.">Vylúčiť tagy</span>
     <span id="an-excl-tags" class="filter-chips"></span>
   </div>
-  <div class="cs">
+  <div class="cs" id="an-pivot-card">
     <div class="card-hd">
       <div class="pivot-nav" id="pivot-nav" style="flex:1"></div>
       <button class="btn mob-only" id="pivot-compact-btn" onclick="togglePivotCompact()" style="padding:4px 10px;font-size:11px;gap:4px" title="Prepni medzi kompaktným (len súčet) a plným zobrazením">⇿ <span id="pivot-compact-lbl">Mesiace</span></button>
@@ -1061,6 +1088,84 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <div id="an-tag-report" style="display:none"></div>
   <div id="an-period" style="display:none"></div>
   <div id="an-sankey" style="display:none"></div>
+  <!-- TRENDY (v169: presunuté zo stránky Prehľady) -->
+  <div id="an-trends" style="display:none">
+    <div class="card-hd" style="margin-bottom:var(--sp-4)">
+      <div class="pg-sub">Porovnanie mesiacov, cashflow a miera úspor. Výdavky = spotreba, odložené zvlášť.</div>
+      <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap">
+        <button class="btn" onclick="openReportConfig()">📄 Mesačný report (PDF)</button>
+        <button class="btn" onclick="openExportConfig()">📊 Export do XLSX</button>
+      </div>
+    </div>
+  <!-- PERIOD COMPARISON -->
+  <div class="cs">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div class="st" style="margin:0">POROVNANIE OBDOBÍ</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="cmp-a" onchange="renderComparison()" style="min-width:110px"></select>
+        <span style="color:var(--mu);font-size:11px">vs</span>
+        <select id="cmp-b" onchange="renderComparison()" style="min-width:110px"></select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px" id="cmp-stats"></div>
+    <div style="position:relative">
+      <canvas id="cmp-chart" height="180"></canvas>
+      <div id="cmp-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
+    </div>
+  </div>
+
+  <!-- CASHFLOW CHART -->
+  <div class="cs">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div class="st" style="margin:0">CASHFLOW — PRÍJMY vs SPOTREBA</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select id="cf-year" onchange="renderCashflow()" style="font-size:10px;padding:4px 7px"></select>
+        <select id="cf-mon" onchange="renderCashflow()" style="font-size:10px;padding:4px 7px">
+          <option value="">Celý rok</option>
+          <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
+          <option value="3">Apr</option><option value="4">Máj</option><option value="5">Jún</option>
+          <option value="6">Júl</option><option value="7">Aug</option><option value="8">Sep</option>
+          <option value="9">Okt</option><option value="10">Nov</option><option value="11">Dec</option>
+        </select>
+        <button class="btn" onclick="svMonStep(1)" style="font-size:10px;padding:4px 7px" title="Nasledujúci mesiac">►</button>
+      </div>
+    </div>
+    <div style="position:relative">
+      <canvas id="an-cashflow" height="220"></canvas>
+      <div id="an-cashflow-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;min-width:160px;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
+    </div>
+    <div style="display:flex;gap:14px;margin-top:10px;font-size:10px;color:var(--mu)">
+      <span><span style="color:var(--grn)">■</span> Príjmy</span>
+      <span><span style="color:var(--red)">■</span> Spotreba</span>
+      <span><span style="color:#c8f060">─</span> Úspora</span>
+    </div>
+  </div>
+  <!-- INCOME VS EXPENSE TREND -->
+  <div class="cs">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div class="st" style="margin:0">PRÍJMY vs SPOTREBA — MIERA ÚSPOR</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select id="sv-year" onchange="renderSavings()" style="font-size:10px;padding:4px 7px">
+          <option value="">Všetky roky</option>
+        </select>
+        <button class="btn" onclick="svMonStep(-1)" style="font-size:10px;padding:4px 7px" title="Predchádzajúci mesiac">◄</button>
+        <select id="sv-month" onchange="renderSavings()" style="font-size:10px;padding:4px 7px">
+          <option value="">Celý rok</option>
+          <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
+          <option value="3">Apr</option><option value="4">Máj</option><option value="5">Jún</option>
+          <option value="6">Júl</option><option value="7">Aug</option><option value="8">Sep</option>
+          <option value="9">Okt</option><option value="10">Nov</option><option value="11">Dec</option>
+        </select>
+      </div>
+    </div>
+    <div style="position:relative">
+      <canvas id="sv-chart" height="200"></canvas>
+      <div id="sv-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;min-width:160px;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
+    </div>
+    <div id="sv-stats" class="sv-stats-grid"></div>
+  </div>
+
+  </div>
   <!-- DRILL DOWN -->
   <div class="cs" id="an-drill" style="display:none">
     <div class="card-hd">
@@ -1348,78 +1453,8 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
 <div id="pg-prehlady" class="page">
   <div id="preh-scope-tabs" style="display:none"></div>
   <div style="margin-bottom:16px">
-    <div style="font-family:var(--H);font-size:20px;margin-bottom:4px">Prehľady</div>
-    <div style="color:var(--mu);font-size:11px">Porovnanie období · Príjmy vs Výdavky · Opakujúce sa platby</div>
-    <button class="btn" onclick="openReportConfig()" style="margin-top:10px;font-size:12px;color:var(--acc);border-color:var(--acc)">📄 Vygenerovať mesačný report (PDF)</button>
-    <button class="btn" onclick="openExportConfig()" style="margin-top:10px;margin-left:8px;font-size:12px;color:var(--grn);border-color:var(--grn)">📊 Export do XLSX</button>
-  </div>
-
-  <!-- PERIOD COMPARISON -->
-  <div class="cs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">POROVNANIE OBDOBÍ</div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <select id="cmp-a" onchange="renderComparison()" style="min-width:110px"></select>
-        <span style="color:var(--mu);font-size:11px">vs</span>
-        <select id="cmp-b" onchange="renderComparison()" style="min-width:110px"></select>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px" id="cmp-stats"></div>
-    <div style="position:relative">
-      <canvas id="cmp-chart" height="180"></canvas>
-      <div id="cmp-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
-    </div>
-  </div>
-
-  <!-- CASHFLOW CHART -->
-  <div class="cs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">CASHFLOW — PRÍJMY vs SPOTREBA</div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <select id="cf-year" onchange="renderCashflow()" style="font-size:10px;padding:4px 7px"></select>
-        <select id="cf-mon" onchange="renderCashflow()" style="font-size:10px;padding:4px 7px">
-          <option value="">Celý rok</option>
-          <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
-          <option value="3">Apr</option><option value="4">Máj</option><option value="5">Jún</option>
-          <option value="6">Júl</option><option value="7">Aug</option><option value="8">Sep</option>
-          <option value="9">Okt</option><option value="10">Nov</option><option value="11">Dec</option>
-        </select>
-        <button class="btn" onclick="svMonStep(1)" style="font-size:10px;padding:4px 7px" title="Nasledujúci mesiac">►</button>
-      </div>
-    </div>
-    <div style="position:relative">
-      <canvas id="an-cashflow" height="220"></canvas>
-      <div id="an-cashflow-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;min-width:160px;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
-    </div>
-    <div style="display:flex;gap:14px;margin-top:10px;font-size:10px;color:var(--mu)">
-      <span><span style="color:var(--grn)">■</span> Príjmy</span>
-      <span><span style="color:var(--red)">■</span> Spotreba</span>
-      <span><span style="color:#c8f060">─</span> Úspora</span>
-    </div>
-  </div>
-  <!-- INCOME VS EXPENSE TREND -->
-  <div class="cs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">PRÍJMY vs SPOTREBA — MIERA ÚSPOR</div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <select id="sv-year" onchange="renderSavings()" style="font-size:10px;padding:4px 7px">
-          <option value="">Všetky roky</option>
-        </select>
-        <button class="btn" onclick="svMonStep(-1)" style="font-size:10px;padding:4px 7px" title="Predchádzajúci mesiac">◄</button>
-        <select id="sv-month" onchange="renderSavings()" style="font-size:10px;padding:4px 7px">
-          <option value="">Celý rok</option>
-          <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
-          <option value="3">Apr</option><option value="4">Máj</option><option value="5">Jún</option>
-          <option value="6">Júl</option><option value="7">Aug</option><option value="8">Sep</option>
-          <option value="9">Okt</option><option value="10">Nov</option><option value="11">Dec</option>
-        </select>
-      </div>
-    </div>
-    <div style="position:relative">
-      <canvas id="sv-chart" height="200"></canvas>
-      <div id="sv-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;min-width:160px;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
-    </div>
-    <div id="sv-stats" class="sv-stats-grid"></div>
+    <div class="pg-title">Pravidelné platby</div>
+    <div class="pg-sub">Definície, stav v mesiaci a návrhy z histórie. Porovnanie období a miera úspor sú v Analýze → Trendy.</div>
   </div>
 
   <!-- RECURRING -->
@@ -2012,6 +2047,7 @@ function scheduleSave() {
     await S('exctags', [...excludedTags]);
     await S('accounts', accounts);
     await S('reconciliations', reconciliations);
+    await S('modules', modules);
     await S('syncCfg', syncCfg);
     const dot = document.getElementById('save-dot');
     dot.classList.remove('on','err');
@@ -2030,6 +2066,9 @@ function saveD() { scheduleSave(); _returnMap=null; _selfRefundMap=null; _notSpe
 
 let accounts = []; // sekundárne účty: [{id,name,purpose,openingBalance}]
 let reconciliations = {}; // { bankId: {balance, date} } — posledná rekonciliácia
+// v169: voliteľné moduly — vypnutý modul zmizne z navigácie, dáta ostávajú
+const MODULES_DEFAULT = {dashboard:false, budget:false, goals:false, recurring:false};
+let modules = {...MODULES_DEFAULT};
 let syncCfg = {url:'', key:'', iban:'', last:null}; // Premium API sync: Worker URL, APP_KEY, zvolený IBAN, dátum poslednej synchronizácie
 let _accEditId = null;
 let _accImportTarget = null;
@@ -2059,7 +2098,7 @@ function _renderAnScopeTabs(hostId){
 function _setAnBank(id){ _anBank=id; _renderAnScopeTabs('an-scope-tabs'); _renderAnScopeTabs('dash-scope-tabs'); _renderAnScopeTabs('preh-scope-tabs'); _anRerender(); }
 function _anRerender(){
   try{ if(document.getElementById('pg-dashboard')?.classList.contains('on')) rDash(); }catch(e){}
-  try{ if(document.getElementById('pg-analyza')?.classList.contains('on')){ renderExclTagChips(); if(anView==='period')renderPeriodReport(); else if(anView==='sankey')renderSankey(); else if(anView==='tags')renderTagReport(); else renderPivot(); } }catch(e){}
+  try{ if(document.getElementById('pg-analyza')?.classList.contains('on')){ renderHomeStrip(); renderExclTagChips(); if(anView==='period')renderPeriodReport(); else if(anView==='sankey')renderSankey(); else if(anView==='tags')renderTagReport(); else if(anView==='trends')renderTrends(); else renderPivot(); } }catch(e){}
   try{ if(document.getElementById('pg-prehlady')?.classList.contains('on')){ initPrehlady(); try{renderCashflow();}catch(e){} } }catch(e){}
 }
 
@@ -2738,6 +2777,7 @@ async function loadAll() {
   if (openingBalance) document.getElementById('ob').value = openingBalance;
   accounts = (await Store.get('accounts')) || [];
   reconciliations = (await Store.get('reconciliations')) || {};
+  modules = Object.assign({...MODULES_DEFAULT}, (await Store.get('modules')) || {});
   syncCfg = Object.assign({url:'',key:'',iban:'',last:null}, (await Store.get('syncCfg')) || {});
   rules = (await Store.get('rules')) || [];
   customCats = (await Store.get('customcats')) || [];
@@ -3973,7 +4013,7 @@ async function doImport() {
 
   pend = {account:[], credit_card:[]}; renderPend();
   updateFilters(); updateBkInfo(); saveD();
-  if (TX.length) go('dashboard');
+  if (TX.length) go(homePage());
 }
 
 function toggleDupLog() {
@@ -3991,6 +4031,87 @@ function clearAll() {
 }
 
 // ==================== NAVIGATION ====================
+// ── v169: MODULY A DOMOV ─────────────────────────────────────────────
+const MODULE_INFO = [
+  {id:'budget',    n:'Rozpočet',          d:'Limity kategórií, fixné vs. flexibilné, plán vs. skutočnosť.'},
+  {id:'goals',     n:'Ciele',             d:'Sporiace ciele a príspevky do nich.'},
+  {id:'recurring', n:'Pravidelné platby', d:'Definície, stav v mesiaci a návrhy z histórie. Nadchádzajúce platby nad Analýzou fungujú aj pri vypnutom module — z definícií, ktoré už máš.'},
+  {id:'dashboard', n:'Dashboard',         d:'Pôvodná prehľadová obrazovka: predpoveď a projekcia zostatku, výdavky v čase, top obchodníci, stav účtu v čase.'},
+];
+function homePage(){ return 'analyza'; }
+function applyModules(){
+  document.querySelectorAll('.nav .nb[data-mod]').forEach(b=>{ b.style.display = modules[b.dataset.mod] ? '' : 'none'; });
+}
+function setModule(id,on){
+  modules[id]=!!on; applyModules(); saveD();
+}
+function renderModuleList(){
+  const el=document.getElementById('mod-list'); if(!el) return;
+  el.innerHTML=MODULE_INFO.map(m=>`<div class="mod-row">
+    <input type="checkbox" id="mod-${m.id}" ${modules[m.id]?'checked':''} onchange="setModule('${m.id}',this.checked)">
+    <label for="mod-${m.id}"><div class="mod-n">${m.n}</div><div class="mod-d">${m.d}</div></label>
+  </div>`).join('');
+}
+
+// Pás kľúčových čísel nad Analýzou: stav účtu, spotreba mesiaca, čisté čerpanie kreditky,
+// nadchádzajúce platby. Čísla idú cez tie isté funkcie ako zvyšok appky (anTx,
+// sumSpendParts, ccCycleStats, getUpcomingPayments) — žiadny vlastný výpočet.
+function renderHomeStrip(){
+  const host=document.getElementById('home-strip'); if(!host) return;
+  if(!TX.length){ host.innerHTML=''; return; }
+  const now=new Date(), ny=now.getFullYear(), nm=now.getMonth();
+  const mNamesL=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'];
+  const accB=_scopeBalance();
+  const cur=sumSpendParts(anTx({year:ny,month:nm}).filter(t=>t.amount<0));
+  const pd=new Date(ny,nm-1,1);
+  const prev=sumSpendParts(anTx({year:pd.getFullYear(),month:pd.getMonth()}).filter(t=>t.amount<0)).spend;
+  const diff=prev?((cur.spend-prev)/prev*100):null;
+  let html=`
+    <div class="sc ${accB>=0?'g':'r'}" onclick="go('transactions')" title="Transakcie">
+      <div class="sc-l">Stav účtu</div>
+      <div class="sc-v ${accB>=0?'pos':'neg'}">${fe(accB)}</div>
+      <div class="sc-s">${openingBalance?'vrátane počiat. zostatku':'súhrn pohybov'}</div>
+    </div>
+    <div class="sc r" onclick="dashDrillMonth()" title="Rozpad podľa kategórií">
+      <div class="sc-l">Spotreba · ${mNamesL[nm]}</div>
+      <div class="sc-v neg">${fabs(cur.spend)}</div>
+      <div class="sc-s">${diff===null?'prvý mesiac':'vs minulý '+(diff>=0?'+':'')+diff.toFixed(0)+' %'}</div>
+      ${cur.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(cur.saved)}</span></div>`:''}
+    </div>`;
+  const ccTx=TX.filter(t=>t.source==='credit_card');
+  if(ccTx.length){
+    const mon=[...new Set(ccTx.map(t=>cycMKey(t)).filter(Boolean))].sort().reverse()[0];
+    const st=ccCycleStats(ccTx.filter(t=>cycMKey(t)===mon));
+    const [cy,cm_]=mon.split('-');
+    html+=`
+    <div class="sc b" onclick="go('transactions')" title="Cyklus kreditky v Transakciách">
+      <div class="sc-l">Kreditka · ${+cm_}/${cy}</div>
+      <div class="sc-v" style="color:var(--acc3)">${fabs(st.cerpNet)}</div>
+      <div class="sc-s">čisté čerpanie${st.refunds>0.005?' · hrubé <span style="white-space:nowrap">'+fabs(st.debits)+'</span>':''}</div>
+    </div>`;
+  }
+  const up=(recurDefs||[]).length?getUpcomingPayments(14):[];
+  if(up.length){
+    html+=`
+    <div class="sc y hs-up">
+      <div class="sc-l">Nadchádzajúce · 14 dní</div>
+      ${up.slice(0,3).map(it=>`<div class="hs-up-row">
+        <span class="hs-up-d">${it.date.getDate()}.${it.date.getMonth()+1}.</span>
+        <span class="hs-up-n">${esc(it.rec.name||it.rec.keyword||'—')}</span>
+        <span class="hs-up-a" style="color:${it.isIncome?'var(--grn)':'var(--red)'}">${it.isIncome?'+':'−'}${fabs(it.amount)}</span>
+      </div>`).join('')}
+      ${up.length>3?`<div class="sc-s">+ ďalšie ${up.length-3}</div>`:''}
+    </div>`;
+  }
+  host.innerHTML=html;
+}
+
+// Tab Trendy v Analýze (porovnanie období, cashflow, miera úspor — predtým stránka Prehľady)
+function renderTrends(){
+  try{ initPrehlady(); }catch(e){ console.error('initPrehlady',e); }
+  try{ renderCashflow(); }catch(e){ console.error('renderCashflow',e); }
+}
+
 // v165: rozpad dlaždice Dashboardu — otvorí mesačný pivot aktuálneho mesiaca,
 // kde je spotreba aj blok „Odložené" po kategóriách a s drill-down na transakcie.
 function dashDrillMonth(){
@@ -4018,7 +4139,7 @@ function go(nm) {
       updateTagFilter(); renderTx();
     }
     if (nm==='data') dataSub(_dataSub||'import');
-    if (nm==='analyza'){_renderAnScopeTabs('an-scope-tabs'); renderExclTagChips(); renderPivot();}
+    if (nm==='analyza'){_renderAnScopeTabs('an-scope-tabs'); renderHomeStrip(); renderExclTagChips(); renderPivot(); if(anView==='trends') renderTrends();}
     if (nm==='budget') renderBudget();
     if (nm==='goals') renderGoals();
     if (nm==='networth') renderNetWorth();
@@ -4042,6 +4163,7 @@ function dataSub(name){
     if(name==='catrules') renderRules();
     if(name==='tags' && typeof renderTagManager==='function') renderTagManager();
     if(name==='backup' && typeof updateBkInfo==='function') updateBkInfo();
+    if(name==='modules') renderModuleList();
   }catch(e){ console.error('dataSub('+name+')',e); }
 }
 
@@ -5026,23 +5148,25 @@ function toggleCyTxList(forceRefresh=false){
   el.style.display='block';
 }
 
+// v169: jediný výpočet čerpania cyklu kreditky (predtým len inline v renderCycle).
+// Splátky = príznak isSplatka alebo popis „Vaša platba"; čerpanie = zvyšok, ČISTÉ (v163).
+function ccCycleStats(cyc){
+  const splatkyTx=cyc.filter(t=>t.isSplatka||(t.description||'').includes('Vaša platba'));
+  const splatky=splatkyTx.reduce((s,t)=>s+Math.abs(t.amount),0);
+  const nonSplatky=cyc.filter(t=>!splatkyTx.includes(t));
+  const debits=nonSplatky.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(t.amount),0);
+  const refunds=nonSplatky.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0);
+  return {splatkyTx,splatky,nonSplatky,debits,refunds,cerpNet:debits-refunds};
+}
 function renderCycle(){
   const ccTx=TX.filter(t=>t.source==='credit_card');
   const mon=document.getElementById('cy-sel')?.value; if(!mon)return;
   const [yr,mo]=mon.split('-');
   const cyc=ccTx.filter(t=>cycMKey(t)===mon);
 
-  // Splátky = manual isSplatka flag OR description contains "Vaša platba"
-  const splatkyTx=cyc.filter(t=>t.isSplatka||(t.description||'').includes('Vaša platba'));
-  const splatky=splatkyTx.reduce((s,t)=>s+Math.abs(t.amount),0);
-
-  // Čerpanie = everything else net
-  const nonSplatky=cyc.filter(t=>!splatkyTx.includes(t));
+  const {splatkyTx,splatky,nonSplatky,debits,refunds,cerpNet}=ccCycleStats(cyc);
   _cyNonSplatky=nonSplatky;
   const el=document.getElementById('cy-txlist');if(el)el.style.display='none';
-  const debits=nonSplatky.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(t.amount),0);
-  const refunds=nonSplatky.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0);
-  const cerpNet=debits-refunds;
 
   const lim=parseFloat(document.getElementById('cc-lim')?.value)||0;
   // Dlaždica Čerpanie ukazuje ČISTÉ čerpanie (v163) — refundy sa reálne vracajú na kartu,
@@ -7453,7 +7577,7 @@ function exportBackup(){
     detFieldsHidden:[...detFieldsHidden],
     ccLimit:document.getElementById('cc-lim')?.value||'',
     ibanNames, editLog:editLog.slice(0,500),
-    excludedTags:[...excludedTags], recurMarks, colWidths, accounts, reconciliations, syncCfg
+    excludedTags:[...excludedTags], recurMarks, colWidths, accounts, reconciliations, syncCfg, modules
   };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
@@ -7482,6 +7606,7 @@ async function importBackup(inp){
     excludedTags=new Set(data.excludedTags||[]);
     accounts=data.accounts||[];
     reconciliations=data.reconciliations||{};
+    modules=Object.assign({...MODULES_DEFAULT}, data.modules||{});
     syncCfg=Object.assign({url:'',key:'',iban:'',last:null}, data.syncCfg||{});
     recurMarks=data.recurMarks||{pins:{},blocks:{},excl:{},incl:{}};
     recurMarks.pins=recurMarks.pins||{};recurMarks.blocks=recurMarks.blocks||{};recurMarks.excl=recurMarks.excl||{};recurMarks.incl=recurMarks.incl||{};
@@ -7502,11 +7627,12 @@ async function importBackup(inp){
     // najbližšieho saveD() — kto po obnove zálohy reloadol skôr, než čokoľvek zmenil,
     // prišiel o rekonciliácie aj o limit kreditky. Musia sa ukladať ako zvyšok.
     await Store.set('reconciliations',reconciliations);
+    await Store.set('modules',modules); applyModules();
     await Store.set('syncCfg',syncCfg);
     await Store.set('cclim',document.getElementById('cc-lim')?.value||'');
     updateFilters(); updateBkInfo(); renderCatGrid(); initRuleCatSelect();
     alert(`Záloha načítaná: ${TX.length} transakcií, ${rules.length} pravidiel.`);
-    go('dashboard');
+    go(homePage());
   }catch(e){alert('Chyba pri načítaní: '+e.message);}
 }
 
@@ -8868,7 +8994,8 @@ function setAnView(v, btn){
   const tagRep=document.getElementById('an-tag-report');
   const periodEl=document.getElementById('an-period');
   const sankeyEl=document.getElementById('an-sankey');
-  const pivotCs=document.querySelector('#pg-analyza .cs');
+  const pivotCs=document.getElementById('an-pivot-card');
+  const trendsEl=document.getElementById('an-trends'); if(trendsEl) trendsEl.style.display='none';
   const chartsEl=document.getElementById('an-charts');
   const drillEl=document.getElementById('an-drill');
   if(tagRep) tagRep.style.display='none';
@@ -8885,6 +9012,12 @@ function setAnView(v, btn){
     if(drillEl) drillEl.style.display='none';
     if(periodEl) periodEl.style.display='';
     renderPeriodReport();
+  } else if(v==='trends'){
+    if(pivotCs) pivotCs.style.display='none';
+    if(chartsEl) chartsEl.style.display='none';
+    if(drillEl) drillEl.style.display='none';
+    if(trendsEl) trendsEl.style.display='';
+    renderTrends();
   } else if(v==='sankey'){
     if(pivotCs) pivotCs.style.display='none';
     if(chartsEl) chartsEl.style.display='none';
@@ -11156,7 +11289,8 @@ document.addEventListener('keydown',e=>{
 loadAll().then(()=>{
   initRuleCatSelect();
   renderCatGrid();
-  if(TX.length){updateFilters();updateBadges();}
+  applyModules();
+  if(TX.length){updateFilters();updateBadges();go(homePage());}
   updateBkInfo();
   loadTheme();
   _initDetSwipe();
@@ -11965,7 +12099,7 @@ function _gdBuildPayload() {
     detFieldsHidden: [...detFieldsHidden],
     ccLimit: document.getElementById('cc-lim')?.value || '',
     editLog: editLog.slice(0, 500), ibanNames,
-    excludedTags: [...excludedTags], recurMarks, colWidths, accounts, reconciliations, syncCfg
+    excludedTags: [...excludedTags], recurMarks, colWidths, accounts, reconciliations, syncCfg, modules
   };
 }
 async function _gdApplyData(data) {
@@ -11996,6 +12130,7 @@ async function _gdApplyData(data) {
   if (data.colWidths) colWidths = data.colWidths;
   accounts = data.accounts || [];
   reconciliations = data.reconciliations || {};
+  modules = Object.assign({...MODULES_DEFAULT}, data.modules || {});
   syncCfg = Object.assign({url:'',key:'',iban:'',last:null}, data.syncCfg || {});
   if (data.ccLimit) { const el = document.getElementById('cc-lim'); if (el) el.value = data.ccLimit; }
   if (openingBalance) { const el = document.getElementById('ob'); if (el) el.value = openingBalance; }
@@ -12011,6 +12146,7 @@ async function _gdApplyData(data) {
   await Store.set('accounts', accounts);
   // v164: rovnaká medzera ako v importBackup() — obnova z Drive ich tiež neukladala.
   await Store.set('reconciliations', reconciliations);
+  await Store.set('modules', modules); applyModules();
   await Store.set('syncCfg', syncCfg);
   await Store.set('cclim', document.getElementById('cc-lim')?.value || '');
   updateFilters(); updateBkInfo(); renderCatGrid(); initRuleCatSelect();
@@ -12067,7 +12203,7 @@ async function gdRollback() {
     localStorage.removeItem('fintb_has_preload');
     _gdShowRollback(false);
     gdStat('Vrátené späť ✓', 'ok');
-    go('dashboard');
+    go(homePage());
   } catch(e) { gdStat('Chyba: ' + e.message, 'err'); }
 }
 async function gdSave() {
@@ -12128,7 +12264,7 @@ async function gdLoad() {
     try{localStorage.setItem('fintb_gd_synced', driveISO || new Date().toISOString());}catch(e){}
     _gdShowRollback(true);
     gdStat(`Obnovené ✓ (záloha z ${_gdFmtTime(driveISO)})`, 'ok');
-    go('dashboard');
+    go(homePage());
   } catch(e) { gdStat('Chyba: ' + e.message, 'err'); }
 }
 
