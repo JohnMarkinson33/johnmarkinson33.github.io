@@ -375,6 +375,81 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
 .chip.off{opacity:.55}
 .chip-n{font-family:var(--M);opacity:.6}
 .chip-empty{color:var(--mu);font-size:var(--fs-sm)}
+/* ── v171: detail transakcie — hlavička · časté · pokročilé čipy · fakty zbalené ── */
+.det-modal{padding-top:0}
+.det-head{position:sticky;top:0;z-index:5;background:var(--s1);margin:0 calc(-1*var(--sp-5)) var(--sp-4);padding:var(--sp-3) var(--sp-5) var(--sp-3);border-bottom:1px solid var(--bd-soft)}
+.det-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)}
+.det-x{position:static;margin:0}
+.det-nav{display:flex;gap:var(--sp-1);align-items:center}
+.det-pos{font-family:var(--M);font-size:var(--fs-xs);color:var(--mu)}
+.det-cfg{font-size:var(--fs-sm);padding:3px 7px}
+.det-title{font-family:var(--H);font-size:var(--fs-lg);font-weight:600;line-height:1.25;word-break:break-word}
+.det-amt-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--sp-3);margin:var(--sp-1) 0}
+.det-amt{font-family:var(--M);font-size:var(--fs-2xl);font-weight:500}
+.det-amt.pos{color:var(--grn)}.det-amt.neg{color:var(--red)}
+.det-my{font-size:var(--fs-md);color:var(--mu)}
+.det-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2);font-size:var(--fs-sm);color:var(--mu)}
+.det-dot{opacity:.5}
+.det-num{font-family:var(--M)}
+.det-catpill{display:inline-flex;align-items:center;gap:var(--sp-1);color:var(--txt)}
+.det-catpill i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.det-badge{display:inline-flex;align-items:center;gap:var(--sp-1);padding:2px var(--sp-2);border-radius:999px;border:1px solid var(--bd-soft);font-size:var(--fs-xs)}
+.det-badge.warn{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,transparent)}
+.det-sec{display:flex;flex-direction:column;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.det-row{display:grid;grid-template-columns:84px 1fr;gap:var(--sp-3);align-items:start}
+.det-lbl{font-size:var(--fs-sm);color:var(--mu);padding-top:var(--sp-2)}
+.det-ctl{min-width:0}
+.det-ctl .mi{margin-bottom:0;font-size:var(--fs-md)}
+.det-cat{display:flex;gap:var(--sp-1);align-items:center}
+.det-cat .mi{flex:1;min-width:0}
+.det-ib{padding:6px 10px;flex-shrink:0}
+.det-ib-acc{color:var(--acc2)}
+.det-hint{display:block;font-size:var(--fs-xs);color:var(--mu);margin-top:var(--sp-1)}
+.det-splits{margin-top:var(--sp-2)}
+.det-tags-host{position:relative}
+.det-tags{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r-1);padding:var(--sp-1) var(--sp-2);min-height:34px;cursor:text;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1)}
+.det-tag-inp{border:none;background:transparent;color:var(--txt);font-size:var(--fs-md);font-family:var(--S);outline:none;padding:2px;min-width:90px;flex:1}
+.det-tag-add{border:none;background:transparent;color:var(--acc2);font-size:var(--fs-lg);cursor:pointer;padding:0 var(--sp-1);flex-shrink:0}
+.det-tag-ac{position:absolute;left:0;right:0;top:100%;background:var(--s1);border:1px solid var(--bd);border-top:none;border-radius:0 0 var(--r-1) var(--r-1);z-index:50;max-height:120px;overflow-y:auto}
+.det-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2);padding:var(--sp-3) 0;border-top:1px solid var(--bd-soft);margin-bottom:var(--sp-2)}
+.dchip{display:inline-flex;align-items:center;gap:var(--sp-1);font-size:var(--fs-sm);font-family:var(--S);line-height:1;padding:7px 11px;border-radius:999px;border:1px solid var(--bd-soft);background:transparent;color:var(--mu);cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.dchip:hover{border-color:var(--mu);color:var(--txt)}
+.dchip.open{border-color:var(--acc);color:var(--txt)}
+.dchip.act{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.dchip.act.warn{border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.det-panel{margin-bottom:var(--sp-3)}
+.det-box{background:var(--s2);border:1px solid var(--bd-soft);border-radius:var(--r-2);padding:var(--sp-3)}
+.det-box-hd{border-radius:var(--r-2) var(--r-2) 0 0}
+.det-box-hd:last-child{border-radius:var(--r-2)}
+.det-box-body{border-top:none;border-radius:0 0 var(--r-2) var(--r-2)}
+.det-ptitle{font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--sp-2)}
+.det-check{display:flex;align-items:flex-start;gap:var(--sp-3);cursor:pointer;font-size:var(--fs-md)}
+.det-check input{width:16px;height:16px;accent-color:var(--grn);flex-shrink:0;margin-top:1px}
+.det-sub{display:block;color:var(--mu);font-size:var(--fs-xs);margin-top:2px;font-weight:400;line-height:1.4}
+.det-sum{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-2);margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--bd-soft);font-size:var(--fs-md);font-weight:600}
+.det-sum span{color:var(--mu)}
+.det-sum strong{color:var(--acc);text-align:right}
+.det-linked{border-top:1px solid var(--bd-soft);padding-top:var(--sp-3);margin-bottom:var(--sp-3)}
+.det-cap{font-size:var(--fs-xs);color:var(--mu);margin-bottom:var(--sp-2);text-transform:uppercase;letter-spacing:.5px}
+.det-fold{border-top:1px solid var(--bd-soft)}
+.det-fold>summary{cursor:pointer;list-style:none;padding:var(--sp-3) 0;font-size:var(--fs-sm);color:var(--mu);display:flex;align-items:center;gap:var(--sp-2)}
+.det-fold>summary::-webkit-details-marker{display:none}
+.det-fold>summary::before{content:'▸';font-size:var(--fs-xs);transition:transform .15s}
+.det-fold[open]>summary::before{transform:rotate(90deg)}
+.det-fold>summary:hover{color:var(--txt)}
+.det-fold[open]{padding-bottom:var(--sp-3)}
+.det-flag{color:var(--acc2);font-size:var(--fs-xs)}
+.det-foot{display:flex;justify-content:flex-end;border-top:1px solid var(--bd-soft);padding-top:var(--sp-3)}
+@media(max-width:700px){
+  /* Bottom sheet na celú výšku s prilepenou hlavičkou (Android PWA) */
+  #m-det{padding-top:0;align-items:flex-end;overflow:hidden}
+  #m-det .det-modal{width:100vw;max-width:100vw;height:calc(100dvh - var(--sp-5));max-height:calc(100dvh - var(--sp-5));margin:0;border-radius:var(--r-3) var(--r-3) 0 0;border-bottom:none;padding-left:var(--sp-4);padding-right:var(--sp-4);padding-bottom:calc(var(--sp-5) + env(safe-area-inset-bottom,0px))}
+  #m-det .det-head{margin-left:calc(-1*var(--sp-4));margin-right:calc(-1*var(--sp-4));padding-left:var(--sp-4);padding-right:var(--sp-4)}
+  .det-row{grid-template-columns:1fr;gap:var(--sp-1)}
+  .det-lbl{padding-top:0}
+  .dchip{padding:9px 12px}
+  .det-ib{min-width:40px;min-height:36px}
+}
 /* FÁZA 4: pás kľúčových čísel nad Analýzou a zoznam modulov */
 .home-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-5)}
 .home-strip:empty{display:none}
@@ -727,7 +802,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v170</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v171</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie <span id="badge-unreviewed" style="display:none;background:var(--acc);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700;margin-left:3px"></span></button>
@@ -1641,113 +1716,134 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   </div>
 </div>
 
-<!-- DETAIL MODAL -->
+<!-- DETAIL MODAL (v171: tri vrstvy podľa frekvencie — hlavička · časté · pokročilé čipy · fakty zbalené) -->
 <div class="modal-bg" id="m-det">
-  <div class="modal" id="modal-det-inner">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <button class="mc" style="position:static;margin:0" onclick="cm('m-det')">✕</button>
-      <div style="display:flex;gap:6px;align-items:center">
-        <button class="cy-arr" onclick="detNav(-1)" id="det-prev" title="Predošlá (←)">←</button>
-        <span id="det-pos" style="font-size:10px;color:var(--mu)"></span>
-        <button class="cy-arr" onclick="detNav(1)" id="det-next" title="Ďalšia (→)">→</button>
-        <button class="icon-b" onclick="openDetCfg()" title="Nastaviť polia" style="font-size:11px;padding:3px 7px">⚙</button>
+  <div class="modal det-modal" id="modal-det-inner">
+    <div class="det-head">
+      <div class="det-bar">
+        <button class="mc det-x" onclick="cm('m-det')" title="Zavrieť">✕</button>
+        <div class="det-nav">
+          <button class="cy-arr" onclick="detNav(-1)" id="det-prev" title="Predošlá (←)">←</button>
+          <span id="det-pos" class="det-pos"></span>
+          <button class="cy-arr" onclick="detNav(1)" id="det-next" title="Ďalšia (→)">→</button>
+          <button class="icon-b det-cfg" onclick="openDetCfg()" title="Nastaviť polia v Údajoch z banky">⚙</button>
+        </div>
+      </div>
+      <div class="det-title" id="md-t"></div>
+      <div class="det-amt-row"><span class="det-amt" id="md-amt"></span><span class="det-my" id="md-my"></span></div>
+      <div class="det-meta" id="md-meta"></div>
+    </div>
+
+    <!-- ČASTÉ: vždy viditeľné -->
+    <div class="det-sec">
+      <div class="det-row">
+        <label class="det-lbl" for="md-cat">Kategória</label>
+        <div class="det-ctl">
+          <div class="det-cat">
+            <select class="mi" id="md-cat" onchange="autoSaveDet();_setCatLocked()"></select>
+            <button class="btn det-ib" onclick="openCatEditModal(detId)" title="Nová kategória">＋</button>
+            <button class="btn det-ib det-ib-acc" onclick="openSplitModal(detId)" title="Rozdeliť medzi kategórie">✂</button>
+          </div>
+          <span id="md-cat-lock" class="det-hint"></span>
+          <div id="md-splits" class="det-splits" style="display:none"></div>
+        </div>
+      </div>
+      <div class="det-row">
+        <label class="det-lbl" for="md-note">Poznámka</label>
+        <div class="det-ctl"><input type="text" class="mi" id="md-note" placeholder="Vlastná poznámka..." oninput="autoSaveDet()"></div>
+      </div>
+      <div class="det-row">
+        <label class="det-lbl" for="md-tag-inp">Tagy</label>
+        <div class="det-ctl det-tags-host">
+          <div id="md-tags-wrap" class="det-tags" onclick="document.getElementById('md-tag-inp').focus()">
+            <span id="md-tags-chips" style="display:contents"></span>
+            <input type="text" id="md-tag-inp" class="det-tag-inp" placeholder="+ pridaj tag..." autocomplete="off"
+              oninput="tagAC(this)" onkeydown="tagKD(event)" onfocus="tagAC(this)" onblur="setTimeout(()=>document.getElementById('md-tag-ac').style.display='none',200)">
+            <button class="det-tag-add" onmousedown="event.preventDefault();tagAddFromInput()" title="Pridaj tag">+</button>
+          </div>
+          <div id="md-tag-ac" class="det-tag-ac" style="display:none"></div>
+        </div>
       </div>
     </div>
-    <div class="mt" id="md-t"></div>
-    <div class="fg" id="md-f"></div>
-    <div class="me">
-      <div class="ml">Kategória</div>
-      <div style="display:flex;gap:6px;margin-bottom:6px">
-        <select class="mi" id="md-cat" style="margin-bottom:0;flex:1" onchange="autoSaveDet();_setCatLocked()"></select>
-        <span id="md-cat-lock" style="font-size:9px;color:var(--mu);margin-left:6px;white-space:nowrap"></span>
-        <button class="btn" style="font-size:11px;padding:5px 9px;flex-shrink:0" onclick="openCatEditModal(detId)" title="Nová kategória">＋</button>
-        <button class="btn" style="font-size:11px;padding:5px 9px;flex-shrink:0;color:var(--acc2)" onclick="openSplitModal(detId)" title="Rozdeliť transakciu">✂</button>
-      </div>
-      <div id="md-splits" style="margin-bottom:9px;display:none"></div>
-      <div class="ml">Vlastný obchodník (override)</div>
-      <input type="text" class="mi" id="md-mer" placeholder="Vlastný názov..." oninput="autoSaveDet()">
-      <div class="ml">Dátum override <span id="md-date-flag" style="color:var(--acc2);font-size:9px;display:none">✎ ručne zmenené</span></div>
-      <input type="date" class="mi" id="md-date" oninput="document.getElementById('md-date-flag').style.display='inline';autoSaveDet()">
-      <div class="ml">Poznámka</div>
-      <input type="text" class="mi" id="md-note" placeholder="Vlastná poznámka..." oninput="autoSaveDet()">
-      <div id="md-iban-name-wrap" style="display:none">
-        <div class="ml" style="margin-top:8px">👤 Meno kontaktu <span id="md-iban-label" style="font-size:9px;color:var(--mu)"></span></div>
-        <input type="text" class="mi" id="md-iban-name" placeholder="Meno / firma (platí pre všetky txn s týmto IBAN)..." oninput="saveIbanNameFromDet()">
-      </div>
-      <div class="ml" style="margin-top:8px">Tagy</div>
-      <div style="position:relative">
-        <div id="md-tags-wrap" style="background:var(--s2);border:1px solid var(--bd);border-radius:5px;padding:5px 7px;min-height:32px;cursor:text;display:flex;flex-wrap:wrap;align-items:center;gap:4px" onclick="document.getElementById('md-tag-inp').focus()">
-          <span id="md-tags-chips" style="display:contents"></span>
-          <input type="text" id="md-tag-inp" placeholder="+ pridaj tag..." autocomplete="off"
-            style="border:none;background:transparent;color:var(--txt);font-size:11px;outline:none;padding:2px 2px;min-width:90px;flex:1"
-            oninput="tagAC(this)" onkeydown="tagKD(event)" onfocus="tagAC(this)" onblur="setTimeout(()=>document.getElementById('md-tag-ac').style.display='none',200)">
-          <button onmousedown="event.preventDefault();tagAddFromInput()" style="border:none;background:transparent;color:var(--acc2);font-size:16px;cursor:pointer;padding:0 4px;flex-shrink:0" title="Pridaj tag">+</button>
-        </div>
-        <div id="md-tag-ac" style="display:none;position:absolute;left:0;right:0;top:100%;background:var(--s1);border:1px solid var(--bd);border-top:none;border-radius:0 0 5px 5px;z-index:50;max-height:120px;overflow-y:auto"></div>
-      </div>
-      <div style="margin-bottom:10px;display:flex;gap:6px">
-        <button id="md-excl-btn" onclick="toggleExcluded()" style="font-size:11px;padding:5px 10px;border-radius:5px;border:1px solid var(--bd);background:transparent;color:var(--mu);cursor:pointer;flex:1;text-align:left" title="Vylúči transakciu zo všetkých analýz, grafov a štatistík">⊘ Vylúčiť z analýz</button>
-        <button onclick="markRecurringFromTx()" style="font-size:11px;padding:5px 10px;border-radius:5px;border:1px solid var(--bd);background:transparent;color:var(--acc);cursor:pointer;flex:1;text-align:left" title="Vytvoriť pravidelnú platbu predvyplnenú z tejto transakcie">🔁 Pravidelná platba</button>
-      </div>
-      <div id="md-goal-row" style="margin-bottom:12px;padding:10px;background:var(--s2);border-radius:5px">
-        <div style="font-size:11px;font-weight:600;margin-bottom:6px">🎯 Sporiaci cieľ</div>
-        <div id="md-goal-body"></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px;background:var(--s2);border-radius:5px" id="md-splatka-row" style="display:none">
-        <input type="checkbox" id="md-splatka" style="width:15px;height:15px;accent-color:var(--grn);flex-shrink:0" onchange="autoSaveDet()">
-        <label for="md-splatka" style="font-size:12px;cursor:pointer;flex:1">
-          <strong>Zaradiť ako splátku</strong>
-          <span onclick="event.preventDefault();event.stopPropagation();const d=document.getElementById('md-splatka-desc');d.style.display=d.style.display==='none'?'block':'none'"
-            style="color:var(--acc2);font-size:10px;margin-left:5px;cursor:pointer">[?]</span>
-          <div id="md-splatka-desc" style="display:none;color:var(--mu);font-size:10px;margin-top:3px;font-weight:400">
-            Zobrazí sa v cykle kreditky pod Splátky, nie Čerpanie.
-          </div>
+
+    <!-- POKROČILÉ: čipy; panel sa rozbalí po kliknutí, aktívny stav je zvýraznený -->
+    <div class="det-chips" id="md-chips">
+      <button class="dchip" data-panel="shared" onclick="detTogglePanel('shared')">👥 Zdieľať</button>
+      <button class="dchip" data-panel="debt" onclick="detTogglePanel('debt')">↩ Vrátky pohľadávok</button>
+      <button class="dchip" id="md-chip-split" onclick="openSplitModal(detId)" title="Rozdeliť sumu medzi viac kategórií">✂ Rozdeliť</button>
+      <button class="dchip" id="md-chip-months" onclick="splitTxAcrossMonths()" title="Platba za viac mesiacov naraz? Rozdelí sa rovnomerne s účtovným dátumom v predošlých mesiacoch.">📅 Medzi mesiace</button>
+      <button class="dchip" id="md-excl-btn" onclick="toggleExcluded()" title="Vylúči transakciu zo všetkých analýz, grafov a štatistík">⊘ Vylúčiť</button>
+      <button class="dchip" data-panel="splatka" onclick="detTogglePanel('splatka')">💳 Splátka</button>
+      <button class="dchip" onclick="addRuleFromTx()" title="Vytvoriť kategorizačné pravidlo z tejto transakcie">＋ Pravidlo</button>
+      <button class="dchip" data-panel="goal" onclick="detTogglePanel('goal')">🎯 Cieľ</button>
+      <button class="dchip" id="md-chip-recur" onclick="markRecurringFromTx()" title="Vytvoriť pravidelnú platbu predvyplnenú z tejto transakcie">🔁 Pravidelná</button>
+    </div>
+
+    <!-- Panely pokročilých funkcií -->
+    <div id="md-splatka-row" class="det-panel det-box" data-panel-body="splatka" style="display:none">
+      <label class="det-check">
+        <input type="checkbox" id="md-splatka" onchange="autoSaveDet();_detSyncChips()">
+        <span><strong>Zaradiť ako splátku</strong>
+          <span class="det-sub">Zobrazí sa v cykle kreditky pod Splátky, nie Čerpanie.</span></span>
+      </label>
+    </div>
+    <div id="md-goal-row" class="det-panel det-box" data-panel-body="goal" style="display:none">
+      <div class="det-ptitle">🎯 Sporiaci cieľ</div>
+      <div id="md-goal-body"></div>
+    </div>
+    <!-- ZDIEĽANÁ PLATBA -->
+    <div id="md-shared-wrap" class="det-panel" data-panel-body="shared" style="display:none">
+      <div class="det-box det-box-hd">
+        <label class="det-check">
+          <input type="checkbox" id="md-shared-on" onchange="onSharedToggle()">
+          <span><strong>Zdieľaná platba</strong>
+            <span class="det-sub" id="md-shared-desc">Rozdeľ výdavok medzi viacerých ľudí. Zadaj ich sumy — tvoj podiel sa dopočíta automaticky.</span></span>
         </label>
       </div>
-      <!-- ZDIEĽANÁ PLATBA -->
-      <div id="md-shared-wrap" style="display:none;margin-bottom:12px">
-        <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;background:var(--s2);border-radius:5px;border:1px solid var(--bd)">
-          <input type="checkbox" id="md-shared-on" style="width:16px;height:16px;accent-color:var(--grn);flex-shrink:0;cursor:pointer" onchange="onSharedToggle()">
-          <div style="flex:1;min-width:0">
-            <div style="display:flex;align-items:center;gap:6px">
-              <label for="md-shared-on" style="font-size:12px;font-weight:600;cursor:pointer">Zdieľaná platba</label>
-              <span onclick="event.stopPropagation();const d=document.getElementById('md-shared-desc');d.style.display=d.style.display==='none'?'block':'none'"
-                style="color:var(--acc2);font-size:10px;cursor:pointer;flex-shrink:0">[?]</span>
-            </div>
-            <div id="md-shared-desc" style="display:none;color:var(--mu);font-size:10px;margin-top:3px;line-height:1.4">
-              Rozdeľ výdavok medzi viacerých ľudí. Zadaj ich sumy — tvoj podiel sa dopočíta automaticky.
-            </div>
-          </div>
-        </div>
-        <div id="md-shared-body" style="display:none;background:var(--s2);border:1px solid var(--bd);border-top:none;border-radius:0 0 5px 5px;padding:10px" onclick="event.stopPropagation()">
-          <div id="md-people-rows" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px"></div>
-          <button class="btn" onclick="sharedAddPerson()" style="font-size:11px;padding:6px 10px;width:100%">+ Pridať osobu</button>
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font-size:12px;font-weight:600;gap:8px">
-            <span style="color:var(--mu);flex-shrink:0">Môj podiel</span>
-            <strong id="md-my-share-lbl" style="font-family:var(--M);color:var(--acc);text-align:right">—</strong>
-          </div>
+      <div id="md-shared-body" class="det-box det-box-body" style="display:none" onclick="event.stopPropagation()">
+        <div id="md-people-rows" style="display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-2)"></div>
+        <button class="btn" onclick="sharedAddPerson()" style="width:100%">+ Pridať osobu</button>
+        <div class="det-sum">
+          <span>Môj podiel</span>
+          <strong id="md-my-share-lbl" class="det-num">—</strong>
         </div>
       </div>
-      <!-- VRÁTKY POHĽADÁVOK (len pre príjmové tx) -->
-      <div id="md-debtlink-wrap" style="display:none;margin-bottom:10px">
-        <div class="ml">Vrátky pohľadávok</div>
-        <div id="md-dl-rows" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px"></div>
-        <div style="display:flex;gap:5px">
-          <button class="btn" onclick="debtLinkAddRow()" style="font-size:10px;padding:4px 10px;flex:1">+ Pridať pohľadávku</button>
-          <button class="btn" onclick="openBulkLink()" style="font-size:10px;padding:4px 10px;flex:1;color:var(--acc2);border-color:var(--acc2)" title="Hromadne priradiť viacero pohľadávok k tejto platbe">⚡ Hromadne</button>
-        </div>
-        <div id="md-dl-rem-info" style="font-size:11px;margin-top:8px;min-height:16px"></div>
+    </div>
+    <!-- VRÁTKY POHĽADÁVOK (len pre príjmové tx) -->
+    <div id="md-debtlink-wrap" class="det-panel det-box" data-panel-body="debt" style="display:none">
+      <div class="det-ptitle">↩ Vrátky pohľadávok</div>
+      <div id="md-dl-rows" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px"></div>
+      <div style="display:flex;gap:var(--sp-1)">
+        <button class="btn" onclick="debtLinkAddRow()" style="flex:1">+ Pridať pohľadávku</button>
+        <button class="btn" onclick="openBulkLink()" style="flex:1;color:var(--acc2);border-color:var(--acc2)" title="Hromadne priradiť viacero pohľadávok k tejto platbe">⚡ Hromadne</button>
       </div>
-      <!-- PREPOJENÉ TRANSAKCIE (tab sekcia dole) -->
-      <div id="md-linked-wrap" style="display:none;margin-top:12px;border-top:1px solid var(--bd);padding-top:10px">
-        <div style="font-size:10px;color:var(--mu);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px" id="md-linked-title"></div>
-        <div id="md-linked-list"></div>
+      <div id="md-dl-rem-info" style="font-size:var(--fs-sm);margin-top:var(--sp-2);min-height:16px"></div>
+    </div>
+
+    <!-- SÚVISIACE PLATBY (len ak existujú) -->
+    <div id="md-linked-wrap" class="det-linked" style="display:none">
+      <div class="det-cap" id="md-linked-title"></div>
+      <div id="md-linked-list"></div>
+    </div>
+
+    <!-- FAKTY a zriedkavé overrides: zbalené -->
+    <details class="det-fold" id="md-fold-bank">
+      <summary>Údaje z banky</summary>
+      <div class="fg" id="md-f"></div>
+      <div id="md-iban-name-wrap" style="display:none">
+        <div class="ml">👤 Meno kontaktu <span id="md-iban-label" class="det-num" style="font-size:var(--fs-xs)"></span></div>
+        <input type="text" class="mi" id="md-iban-name" placeholder="Meno / firma (platí pre všetky txn s týmto IBAN)..." oninput="saveIbanNameFromDet()">
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <button class="btn" onclick="addRuleFromTx()" style="font-size:11px">+ Pravidlo z transakcie</button>
-        <button class="btn" onclick="splitTxAcrossMonths()" style="font-size:11px" title="Platba za viac mesiacov naraz? Rozdelí sa rovnomerne s účtovným dátumom v predošlých mesiacoch.">📅 Rozdeliť medzi mesiace</button>
-        <button class="btn danger" onclick="deleteTx()" style="font-size:11px;margin-left:auto">🗑 Zmazať</button>
-      </div>
+    </details>
+    <details class="det-fold" id="md-fold-view">
+      <summary>Upraviť zobrazenie <span id="md-view-flag" class="det-flag"></span></summary>
+      <div class="ml">Vlastný názov obchodníka</div>
+      <input type="text" class="mi" id="md-mer" placeholder="Vlastný názov..." oninput="autoSaveDet()">
+      <div class="ml">Účtovný dátum <span id="md-date-flag" style="color:var(--acc2);display:none">✎ ručne zmenené</span></div>
+      <input type="date" class="mi" id="md-date" oninput="document.getElementById('md-date-flag').style.display='inline';autoSaveDet()">
+    </details>
+    <div class="det-foot">
+      <button class="btn danger" onclick="deleteTx()">🗑 Zmazať</button>
     </div>
   </div>
 </div>
@@ -6467,12 +6563,10 @@ function openDet(id){
   detId=id;
   // Reset log snapshot and pending timer for this new detail
   clearTimeout(_detLogTimer); _detLogTimer=null; _detLogSnap=null;
-  document.getElementById('md-t').textContent=`${tx.merchantOverride||tx.merchant||'Transakcia'} · ${fd(tx.dateOverride||tx.date)}`;
+  _renderDetHead(tx);
+  // Údaje z banky (zbalené) — suma, zdroj a účtovný dátum sú v hlavičke
   const flds=[
     {l:'Dátum transakcie',v:fd(tx.date)+(tx.dateOverride?' → '+fd(tx.dateOverride)+' ✎':'')+(tx.dateBank?' (banka: '+fd(tx.dateBank)+')':'')},
-    {l:'Suma',v:(tx.amount>=0?'+':'')+fe(tx.amount)+(()=>{const my=txMyAmount(tx);if(Math.abs(my-tx.amount)<=0.005)return'';return tx.amount>=0?` · tvoj príjem (zostatok po vrátkach): +${fabs(my)}`:` · tvoja časť: ${fabs(my)}`;})(),cls:tx.amount>=0?'pos':'neg'},
-    ...(tx.monthSplitPart?[{l:'Rozdelená platba',v:'📅 časť '+tx.monthSplitPart+' — rozdelená medzi mesiace (zlúčenie: tlačidlo 📅 nižšie)'}]:[]),
-    {l:'Zdroj',v:tx.source==='account'?'Bežný účet':'Kreditná karta'},
     {l:'Stav',v:tx.status||'—'},
     {l:'Cyklus (zúčt.)',v:tx.dateProcParsed?fd(tx.dateProcParsed)+' → '+cycMKey(tx):'—'},
     {l:'Obchodník (raw)',v:tx.merchant||'—'},
@@ -6496,7 +6590,6 @@ function openDet(id){
   // Splits display
   const splitsEl = document.getElementById('md-splits');
   const catSel = document.getElementById('md-cat');
-  const catLbl = catSel?.closest('div');
   if (tx.splits?.length) {
     const CAT = getCAT();
     const splitsSum = tx.splits.reduce((s,sp)=>s+Math.abs(sp.amount),0);
@@ -6541,10 +6634,7 @@ function openDet(id){
   // isSplatka — only relevant for credit card
   const splatkaRow=document.getElementById('md-splatka-row');
   const splatkaChk=document.getElementById('md-splatka');
-  if(splatkaRow&&splatkaChk){
-    splatkaRow.style.display=tx.source==='credit_card'?'flex':'none';
-    splatkaChk.checked=!!tx.isSplatka;
-  }
+  if(splatkaRow&&splatkaChk) splatkaChk.checked=!!tx.isSplatka; // viditeľnosť panelu rieši _detSyncChips
   // Shared / debtLink sections
   _openDetShared(tx);
   _openDetGoal(tx);  // 5b-2: priradenie k sporiacemu cieľu
@@ -6560,17 +6650,11 @@ function openDet(id){
     dateEl.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     flagEl.style.display='none';
   }
-  // Excluded button state
-  const exclBtn=document.getElementById('md-excl-btn');
-  if(exclBtn){
-    if(tx.excluded){
-      exclBtn.textContent='✓ Vylúčená z analýz — klikni pre zrušenie';
-      exclBtn.style.color='var(--red)'; exclBtn.style.borderColor='var(--red)'; exclBtn.style.background='rgba(180,80,80,.1)';
-    } else {
-      exclBtn.textContent='⊘ Vylúčiť z analýz';
-      exclBtn.style.color='var(--mu)'; exclBtn.style.borderColor='var(--bd)'; exclBtn.style.background='transparent';
-    }
-  }
+  // Pokročilé čipy: dostupnosť + otvorené panely (aktívny stav = panel otvorený)
+  _detInitPanels(tx);
+  // Zbalené sekcie: „Upraviť zobrazenie" ukáže príznak, ak je niečo prepísané
+  const vf=document.getElementById('md-view-flag');
+  if(vf) vf.textContent=(tx.merchantOverride||tx.dateOverride)?'✎ upravené':'';
   // Position indicator
   const idx = fTx.findIndex(t=>t.id===id);
   const posEl = document.getElementById('det-pos');
@@ -6683,6 +6767,7 @@ function autoSaveDet(){
 
   const cyEl=document.getElementById('cy-txlist');
   if(cyEl&&cyEl.style.display!=='none') toggleCyTxList(true);
+  _renderDetHead(tx); _detSyncChips(); // hlavička + stav čipov (kategória, zdieľanie…)
 }
 function saveDet(){ autoSaveDet(); }
 
@@ -6699,17 +6784,82 @@ function toggleExcluded(){
   const tx=TX.find(t=>t.id===detId); if(!tx)return;
   tx.excluded=!tx.excluded;
   saveD(); renderTx(); updateBadges();
-  // Update button state
-  const exclBtn=document.getElementById('md-excl-btn');
-  if(exclBtn){
-    if(tx.excluded){
-      exclBtn.textContent='✓ Vylúčená z analýz — klikni pre zrušenie';
-      exclBtn.style.color='var(--red)'; exclBtn.style.borderColor='var(--red)'; exclBtn.style.background='rgba(180,80,80,.1)';
-    } else {
-      exclBtn.textContent='⊘ Vylúčiť z analýz';
-      exclBtn.style.color='var(--mu)'; exclBtn.style.borderColor='var(--bd)'; exclBtn.style.background='transparent';
-    }
-  }
+  _renderDetHead(tx); _detSyncChips();
+}
+
+// ── v171: detail transakcie v troch vrstvách ─────────────────────────────────
+// Hlavička: kto, koľko, kedy. Suma ide cez txMyAmount (žiadny vlastný výpočet).
+function _renderDetHead(tx){
+  const t=document.getElementById('md-t'); if(!t) return;
+  t.textContent=tx.merchantOverride||tx.merchant||tx.description||'Transakcia';
+  const amt=document.getElementById('md-amt');
+  amt.textContent=(tx.amount>=0?'+':'')+fe(tx.amount);
+  amt.className='det-amt '+(tx.amount>=0?'pos':'neg');
+  const my=txMyAmount(tx), myEl=document.getElementById('md-my');
+  myEl.innerHTML=Math.abs(my-tx.amount)<=0.005?'':(tx.amount>=0?'tvoj príjem po vrátkach <span class="det-num">+'+fabs(my)+'</span>':'tvoja časť <span class="det-num">'+fabs(my)+'</span>');
+  const CAT=getCAT();
+  const catTxt=tx.splits?.length?'✂ rozdelená ('+tx.splits.length+')':(tx.category?(CAT[tx.category]?.l||tx.category):'Nezaradené');
+  const catCol=(!tx.splits?.length&&tx.category&&CAT[tx.category]?.c)||'var(--mu)';
+  const parts=[
+    `<span class="det-num">${fd(eDate(tx))}</span>`,
+    `<span>${tx.source==='account'?'Bežný účet':'Kreditná karta'}</span>`,
+    `<span class="det-catpill"><i style="background:${catCol}"></i>${esc(catTxt)}</span>`,
+  ];
+  if(tx.monthSplitPart) parts.push(`<span class="det-badge" title="Rozdelená medzi mesiace — zlúčenie cez čip Medzi mesiace">📅 časť <span class="det-num">${esc(String(tx.monthSplitPart))}</span></span>`);
+  if(tx.excluded) parts.push('<span class="det-badge warn">⊘ mimo analýz</span>');
+  document.getElementById('md-meta').innerHTML=parts.join('<span class="det-dot">·</span>');
+}
+
+// Otvorené panely pokročilých funkcií pre aktuálne otvorenú transakciu
+let _detOpen=new Set();
+function _detAvail(tx){
+  // Moduly (rozhodnutie 3): vypnutý modul skryje ovládanie — okrem tx, ktorá už je priradená
+  return {
+    shared: tx.amount<0,
+    debt:   tx.amount>0,
+    splatka:tx.source==='credit_card',
+    goal:   !!modules.goals || !!_txGoal(tx.id),
+  };
+}
+function _detActive(tx){
+  return {
+    shared: !!tx.shared?.people?.length,
+    debt:   getDebtLinks(tx).length>0,
+    splatka:!!tx.isSplatka,
+    goal:   !!_txGoal(tx.id),
+  };
+}
+function _detInitPanels(tx){
+  const act=_detActive(tx), av=_detAvail(tx);
+  _detOpen=new Set(Object.keys(act).filter(k=>act[k]&&av[k]));
+  _detSyncChips();
+}
+function detTogglePanel(key){
+  if(_detOpen.has(key)) _detOpen.delete(key); else _detOpen.add(key);
+  _detSyncChips();
+}
+function _detSyncChips(){
+  const tx=TX.find(t=>t.id===detId); if(!tx) return;
+  const av=_detAvail(tx), act=_detActive(tx);
+  document.querySelectorAll('#md-chips .dchip[data-panel]').forEach(b=>{
+    const k=b.dataset.panel;
+    b.style.display=av[k]?'':'none';
+    b.classList.toggle('open',_detOpen.has(k));
+    b.classList.toggle('act',!!act[k]);
+  });
+  document.querySelectorAll('#m-det [data-panel-body]').forEach(p=>{
+    const k=p.dataset.panelBody;
+    p.style.display=(av[k]&&_detOpen.has(k))?'block':'none';
+  });
+  // Akčné čipy (bez panelu): stav + moduly
+  const sp=document.getElementById('md-chip-split');
+  if(sp) sp.classList.toggle('act',!!tx.splits?.length);
+  const mo=document.getElementById('md-chip-months');
+  if(mo){ mo.classList.toggle('act',!!tx.monthSplitGroup); mo.textContent=tx.monthSplitGroup?'📅 Zlúčiť mesiace':'📅 Medzi mesiace'; }
+  const rc=document.getElementById('md-chip-recur');
+  if(rc) rc.style.display=modules.recurring?'':'none';
+  const ex=document.getElementById('md-excl-btn');
+  if(ex){ ex.classList.toggle('act',!!tx.excluded); ex.classList.toggle('warn',!!tx.excluded); ex.textContent=tx.excluded?'✓ Vylúčená z analýz':'⊘ Vylúčiť'; }
 }
 
 function openEditedModal(){
@@ -6818,7 +6968,7 @@ function purgeAllDeleted(){
 }
 // All possible detail field labels (must match flds array in openDet)
 const DET_FIELDS_ALL = [
-  'Dátum transakcie','Suma','Zdroj','Stav','Cyklus (zúčt.)',
+  'Dátum transakcie','Stav','Cyklus (zúčt.)',
   'Obchodník (raw)','Popis transakcie','Informácia pre príjemcu',
   'Obchodné miesto','IBAN','Variabilný symbol','Referencia','Číslo karty'
 ];
@@ -7968,6 +8118,7 @@ function _openDetGoal(tx){
     </div>
     <div style="font-size:10px;color:var(--mu);margin-top:4px">Môžeš dať celú sumu (${fabs(full)}) alebo časť. Neovplyvní kategóriu ani analýzu — cieľ je len evidencia navrch.</div>`;
   }
+  if(detId===tx.id) _detSyncChips();
 }
 function linkTxToGoal(txId, goalId, amount){
   const tx=TX.find(t=>t.id===txId), g=goals.find(x=>x.id===goalId);
@@ -11381,7 +11532,7 @@ function _openDetShared(tx){
   if(!sharedWrap)return;
 
   if(tx.amount<0){
-    sharedWrap.style.display='block'; debtWrap.style.display='none';
+    // viditeľnosť panelov (md-shared-wrap / md-debtlink-wrap) rieši _detSyncChips
     const on=document.getElementById('md-shared-on');
     const body=document.getElementById('md-shared-body');
     document.getElementById('md-people-rows').innerHTML='';
@@ -11391,13 +11542,10 @@ function _openDetShared(tx){
       sharedCalcMyShare();
     } else { on.checked=false; body.style.display='none'; }
   } else if(tx.amount>0){
-    sharedWrap.style.display='none'; debtWrap.style.display='block';
     // Populate existing links
     _dlEditAll=false;
     _renderDLRows(tx);
     _dlUpdateRemainder(tx);
-  } else {
-    sharedWrap.style.display='none'; debtWrap.style.display='none';
   }
   _refreshLinkedSection(tx);
 }

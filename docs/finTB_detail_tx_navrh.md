@@ -1,6 +1,6 @@
 # finTB — detail transakcie: návrh prerobenia
 
-> Návrh pred implementáciou (30. 11. 2026, po v170). Nič sa nepíše, kým nepríde „poďme".
+> ✅ Implementované vo v171 (30. 11. 2026) podľa odporúčaní: 1a, 2a, 3 áno.
 > Poradie: **pred fázou 5 (grafy)** — formulár sa používa pri každej transakcii,
 > grafy podľa Matových slov skoro vôbec.
 

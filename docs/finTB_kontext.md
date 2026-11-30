@@ -287,9 +287,21 @@ Teraz: Transakcie majú podzáložky **Zoznam · Kontrola s bankou · Pohľadáv
 Stav účtu a Kreditka v páse čísel vedú na Kontrolu. Nový smoke test stráži, že tieto
 sekcie nie sú v `pg-dashboard`.
 
-**Ďalší krok: detail transakcie** — návrh s rozhodovacími bodmi v
-`docs/finTB_detail_tx_navrh.md`. Poradie: **pred fázou 5** (formulár sa používa
-denne, grafy skoro vôbec).
+**v171 (detail transakcie v troch vrstvách):** podľa `docs/finTB_detail_tx_navrh.md`,
+rozhodnutia 1a / 2a / 3 áno. **Hlavička** (prilepená): názov, suma `--M` veľká, tvoja
+časť cez `txMyAmount`, účtovný dátum · zdroj · kategória. **Časté** vždy viditeľné:
+kategória (+ zámok, ＋, ✂, splity), poznámka, tagy. **Pokročilé** ako čipy
+(`#md-chips .dchip`): Zdieľať / Vrátky pohľadávok (podľa znamienka), Rozdeliť,
+Medzi mesiace, Vylúčiť, Splátka (len kreditka), Pravidlo, Cieľ, Pravidelná. Čip
+s `data-panel` otvára panel (`data-panel-body`), aktívny stav (`.act`) = panel otvorený
+pri otvorení detailu. Stav rieši `_detInitPanels` / `detTogglePanel` / `_detSyncChips`;
+`_openDetShared` už nenastavuje viditeľnosť obalov. **Moduly:** Cieľ len pri zapnutom
+module alebo už priradenej tx, Pravidelná len pri zapnutom module. **Fakty** zbalené
+v `<details>`: Údaje z banky (`#md-f`, meno IBAN) a Upraviť zobrazenie (názov, dátum).
+Suma a Zdroj vypadli z `DET_FIELDS_ALL` (sú v hlavičke). Mobil: bottom sheet na celú
+výšku. Všetky `md-*` id ostali; smoke test to stráži spolu s čipmi a modulmi.
+
+**Ďalší krok: fáza 5 (grafy).**
 
 ---
 

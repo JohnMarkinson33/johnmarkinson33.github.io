@@ -376,6 +376,50 @@ if (E('typeof parseAccCSV') === 'function') {
   ok('podzáložka Kontrola s bankou sa otvorí', kt === 'ok', kt);
 }
 
+// --- 18. v171: detail transakcie v troch vrstvách (pred obnovou zálohy, ktorá vyprázdni TX) ---
+if (txCount > 0) {
+  const vis = id => E(`(function(){var e=document.getElementById(${JSON.stringify(id)});return !!e&&e.style.display!=='none';})()`);
+  const chip = k => E(`(function(){var b=document.querySelector('#md-chips .dchip[data-panel="${k}"]');return b?{shown:b.style.display!=='none',open:b.classList.contains('open'),act:b.classList.contains('act')}:null;})()`);
+
+  // zdieľaný výdavok (t5) → panel zdieľania je po otvorení viditeľný a čip aktívny
+  E('openDet("t5")');
+  ok('detail sa otvoril', E(`document.getElementById('m-det').classList.contains('on')`) === true);
+  ok('hlavička ukazuje sumu', /€/.test(E(`document.getElementById('md-amt').textContent`)));
+  ok('aktívna zdieľaná platba je po otvorení viditeľná', vis('md-shared-wrap') === true);
+  const cs = chip('shared');
+  ok('čip Zdieľať je aktívny a otvorený', cs?.act && cs?.open, JSON.stringify(cs));
+  ok('pri výdavku sa neponúkajú vrátky pohľadávok', chip('debt')?.shown === false);
+
+  // výdavok bez väzieb → panely zbalené, čip panel otvorí aj zavrie
+  const plainId = E(`(function(){var t=TX.find(function(t){return t.amount<0&&!(t.shared&&t.shared.people&&t.shared.people.length)&&t.id!=="t5";});return t?t.id:null;})()`);
+  if (plainId) {
+    E(`openDet(${JSON.stringify(plainId)})`);
+    ok('bežný výdavok: panel zdieľania je zbalený', vis('md-shared-wrap') === false);
+    E(`detTogglePanel('shared')`);
+    ok('čip Zdieľať otvorí panel', vis('md-shared-wrap') === true && chip('shared')?.open === true);
+    E(`detTogglePanel('shared')`);
+    ok('druhý klik panel zavrie', vis('md-shared-wrap') === false);
+  }
+
+  // moduly: Ciele / Pravidelné vypnuté → ich ovládanie v detaile chýba
+  E(`modules.goals=false;modules.recurring=false;openDet("t5")`);
+  ok('vypnutý modul Ciele skryje čip Cieľ', chip('goal')?.shown === false);
+  ok('vypnutý modul Pravidelné skryje čip', vis('md-chip-recur') === false);
+  E(`modules.goals=true;modules.recurring=true;openDet("t5")`);
+  ok('zapnutý modul Ciele ukáže čip Cieľ', chip('goal')?.shown === true);
+  ok('zapnutý modul Pravidelné ukáže čip', vis('md-chip-recur') === true);
+  E(`modules.goals=false;modules.recurring=false;cm('m-det')`);
+
+  // všetky pôvodné md-* polia ostali v DOM (viažu sa na ne openDet/autoSaveDet/split/shared)
+  const ids = ['md-t','md-f','md-cat','md-cat-lock','md-splits','md-mer','md-date','md-date-flag','md-note',
+    'md-iban-name-wrap','md-iban-name','md-tags-chips','md-tag-inp','md-tag-ac','md-excl-btn','md-goal-row',
+    'md-goal-body','md-splatka-row','md-splatka','md-shared-wrap','md-shared-on','md-shared-body',
+    'md-people-rows','md-my-share-lbl','md-debtlink-wrap','md-dl-rows','md-dl-rem-info','md-linked-wrap',
+    'md-linked-title','md-linked-list'];
+  const missing = E(`${JSON.stringify(ids)}.filter(function(i){return !document.getElementById(i);})`);
+  ok('všetky md-* polia detailu existujú', missing.length === 0, `chýba: ${missing}`);
+}
+
 // --- 14. v164: obnova zálohy musí ULOŽIŤ všetko, nielen priradiť do pamäte ---
 // importBackup() priradil reconciliations, syncCfg a ccLimit, ale nezavolal na ne
 // Store.set. Prežili len do najbližšieho saveD() — kto po obnove reloadol skôr, než
