@@ -386,7 +386,10 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
 .pivot th{padding:var(--sp-2);text-align:right;font-family:var(--S);font-size:var(--fs-xs);font-weight:500;letter-spacing:.04em;color:var(--mu);border-bottom:1px solid var(--bd-soft);white-space:nowrap}
 .pivot th.cat-hd{text-align:left;position:sticky;left:0;background:var(--s1);z-index:2;min-width:150px}
 .pivot td{font-family:var(--M);font-size:var(--fs-sm);padding:var(--sp-2);text-align:right;border-bottom:1px solid color-mix(in srgb,var(--bd) 30%,transparent);white-space:nowrap;transition:background .12s}
-.pivot td.cat-cell{font-family:var(--S);font-size:var(--fs-md);text-align:left;position:sticky;left:0;background:var(--s1);z-index:1;min-width:150px}
+.pivot td.cat-cell{font-family:var(--S);font-size:var(--fs-md);text-align:left;position:sticky;left:0;background:var(--s1);z-index:1;min-width:150px;padding-left:var(--sp-5)}
+.pivot th.cat-hd{padding-left:var(--sp-5)}
+.pivot td.cat-cell.sub{padding-left:calc(var(--sp-5) + var(--sp-4));color:var(--mu)}
+.pivot td.cat-cell .ptoggle{position:absolute;left:0;top:50%;transform:translateY(-50%);width:var(--sp-5);margin:0!important;display:inline-flex;align-items:center;justify-content:center}
 .pivot tr:last-child td{border-bottom:none;font-weight:600;color:var(--txt)}
 .pivot tr:hover td{background:color-mix(in srgb,var(--acc) 5%,transparent)}
 .pivot tr:hover td.cat-cell{background:var(--s1)}
@@ -398,14 +401,16 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
 .prow{cursor:pointer}.prow:hover td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .prow:hover td.cat-cell{background:var(--s1)}
 /* sekcie: hlavička je text v priestore, nie farebný pruh */
-.pivot tr.psec td{text-align:left;font-family:var(--S);font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:var(--sp-5) var(--sp-2) var(--sp-2);border-bottom:1px solid var(--bd-soft);background:transparent}
-.pivot tr.psec:first-child td{padding-top:var(--sp-3)}
+.pivot tr.psec td:first-child{text-align:left;font-family:var(--S);font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:var(--sp-5) var(--sp-2) var(--sp-2);border-bottom:1px solid var(--bd-soft);background:transparent}
+.pivot tr.psec:first-child td:first-child{padding-top:var(--sp-3)}
 .pivot tr.psec:hover td{background:transparent}
 .stotal td{font-family:var(--M);font-size:var(--fs-sm);font-weight:600;padding:var(--sp-2);border-top:1px solid var(--bd-soft);background:transparent}
 .stotal td.cat-cell{font-family:var(--S);font-size:var(--fs-md)}
 .tc{text-align:right;font-family:var(--M);font-size:var(--fs-sm);font-weight:600;white-space:nowrap}
 .pivot-nav{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
-.an-tabs{display:flex;gap:var(--sp-1);margin-bottom:var(--sp-4);border-bottom:1px solid var(--bd-soft);flex-wrap:wrap}
+.an-tabs{display:flex;gap:var(--sp-1);margin-bottom:var(--sp-4);border-bottom:1px solid var(--bd-soft);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.an-tabs::-webkit-scrollbar{display:none}
+.an-tab{flex-shrink:0;white-space:nowrap}
 .an-tab{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--mu);padding:var(--sp-2) var(--sp-3);cursor:pointer;font-family:var(--S);font-size:var(--fs-md);font-weight:500;border-radius:0;transition:color .15s,border-color .15s}
 .an-tab:hover{color:var(--txt)}
 .an-tab.on{border-bottom-color:var(--acc);color:var(--txt);background:none}
@@ -9174,7 +9179,7 @@ function renderMonthlyPivot(){
         const sNet=Math.max(0,netCatTotals[s.id]||0);const sRef=incTotals[s.id]>0.01;
         const sTip=sRef?` title="Hrubé: ${fabs(expTotals[s.id])}, vrátky: −${fabs(incTotals[s.id])}"`:' ';
         html+=`<tr class="prow" onclick="drillCat('${s.id}','monthly')">
-          <td class="cat-cell" style="padding-left:26px;color:var(--mu)">↳ <span style="color:${s.c||cat.c}">■</span> ${s.l}${sRef?`<sup style="color:#5bc17c;font-size:8px">↩</sup>`:''}</td>
+          <td class="cat-cell sub">↳ <span style="color:${s.c||cat.c}">■</span> ${s.l}${sRef?`<sup style="color:#5bc17c;font-size:8px">↩</sup>`:''}</td>
           ${netMatrix[s.id].map(v=>{const d=Math.max(0,v);return d>0.005?`<td${sTip}><span class="hc" style="--cc:${s.c||cat.c};opacity:.75">${d.toFixed(0)}€</span></td>`:`<td class="h0">—</td>`;}).join('')}
           <td class="tc" style="color:${TOTC};opacity:.8"${sTip}>${fabs(sNet)}</td>
         </tr>`;
@@ -9197,7 +9202,7 @@ function renderMonthlyPivot(){
     </tr>`;
     if(hasSubs&&expanded) subs.filter(s=>incTotals[s.id]>0.005).forEach(s=>{
       html+=`<tr class="prow" onclick="drillCat('${s.id}','monthly')">
-        <td class="cat-cell" style="padding-left:26px;color:var(--mu)">↳ <span style="color:${s.c||cat.c}">■</span> ${s.l}</td>
+        <td class="cat-cell sub">↳ <span style="color:${s.c||cat.c}">■</span> ${s.l}</td>
         ${incMatrix[s.id].map(v=>v>0.005?`<td><span class="hc" style="--cc:#4caf82;opacity:.75">+${v.toFixed(0)}€</span></td>`:`<td class="h0">—</td>`).join('')}
         <td class="tc" style="color:#4caf82;opacity:.8">+${fabs(incTotals[s.id])}</td>
       </tr>`;
@@ -9326,7 +9331,7 @@ function renderYearlyPivot(){
     if(hasSubs&&expanded) subs.filter(s=>(expTotals[s.id]||0)>0.005).forEach(s=>{
       const sNet=Math.max(0,(expTotals[s.id]||0)-(incTotals[s.id]||0));
       hY+=`<tr style="cursor:pointer" onclick="drillCat('${s.id}','yearly')">
-        <td class="cat-cell" style="padding-left:26px;color:var(--mu)">↳ <span style="color:${s.c||cat.c}">■</span> ${s.l}</td>
+        <td class="cat-cell sub">↳ <span style="color:${s.c||cat.c}">■</span> ${s.l}</td>
         ${activeMo.map(mo=>{const n=Math.max(0,(expMatrix[s.id]?.[mo]||0)-(incMatrix[s.id]?.[mo]||0));return n>0.005?`<td><span class="hc" style="--cc:${s.c||cat.c};opacity:.75">${n.toFixed(0)}€</span></td>`:`<td class="heat0">—</td>`;}).join('')}
         <td style="color:${sNet>0.01?TOTC:'var(--mu)'};font-weight:600;opacity:.8">${fabs(sNet)}</td>
       </tr>`;
@@ -9356,7 +9361,7 @@ function renderYearlyPivot(){
     </tr>`;
     if(_iHasSubs&&_iExpanded) _iSubs.filter(s=>(incTotals[s.id]||0)>0.005||(expTotals[s.id]||0)>0.005).forEach(s=>{
       iHtml+=`<tr style="cursor:pointer" onclick="drillCat('${s.id}','yearly')">
-        <td class="cat-cell" style="padding-left:26px;color:var(--mu)">↳ <span style="color:${s.c||cat.c}">■</span> ${s.l}</td>
+        <td class="cat-cell sub">↳ <span style="color:${s.c||cat.c}">■</span> ${s.l}</td>
         ${activeMo.map(mo=>{const net=(incMatrix[s.id]?.[mo]||0)-(expMatrix[s.id]?.[mo]||0);if(Math.abs(net)<=0.005)return`<td class="heat0">—</td>`;const p=net>0;return`<td><span class="hc" style="--cc:${p?(s.c||cat.c):'var(--red)'};opacity:.75${p?'':';color:var(--red)'}">${p?'+':'−'}${Math.abs(net).toFixed(0)}€</span></td>`;}).join('')}
         ${(()=>{const n=(incTotals[s.id]||0)-(expTotals[s.id]||0);return`<td style="color:${n>=0?(s.c||cat.c):'var(--red)'};font-weight:600;opacity:.8">${n>=0?'+':'−'}${fabs(n)}</td>`;})()}
       </tr>`;
