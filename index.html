@@ -391,7 +391,7 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
 .mod-row label{flex:1;cursor:pointer}
 .mod-n{font-weight:600;font-size:var(--fs-md)}
 .mod-d{color:var(--mu);font-size:var(--fs-sm);margin-top:2px;line-height:1.5}
-@media(max-width:700px){.home-strip{grid-template-columns:1fr 1fr}.home-strip .hs-up{grid-column:1/-1}}
+@media(max-width:700px){.home-strip{grid-template-columns:1fr 1fr}.home-strip .hs-up,.home-strip .sc:not(.hs-up):nth-child(3){grid-column:1/-1}}
 .card-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-4)}
 .grid-2>.cs{margin:0;position:relative}
@@ -10316,9 +10316,9 @@ function renderComparison(){
   const diff=expA-expB;
   const diffPct=expB?((diff/expB)*100):0;
   document.getElementById('cmp-stats').innerHTML=`
-    <div class="sc r" style="margin:0"><div class="sc-l">Výdavky ${ma}</div><div class="sc-v neg">${fabs(expA)}</div><div class="sc-s">${txA.filter(t=>t.amount<0).length} txn</div>${pA.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(pA.saved)}</span></div>`:''}</div>
+    <div class="sc r" style="margin:0"><div class="sc-l">Spotreba ${ma}</div><div class="sc-v neg">${fabs(expA)}</div><div class="sc-s">${txA.filter(t=>t.amount<0).length} txn</div>${pA.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(pA.saved)}</span></div>`:''}</div>
     <div class="sc ${diff<=0?'g':'r'}" style="margin:0"><div class="sc-l">Rozdiel</div><div class="sc-v ${diff<=0?'pos':'neg'}">${diff<=0?'−':'+'} ${fabs(Math.abs(diff))}</div><div class="sc-s">${diffPct>=0?'+':''}${diffPct.toFixed(0)}%</div></div>
-    <div class="sc r" style="margin:0"><div class="sc-l">Výdavky ${mb}</div><div class="sc-v neg">${fabs(expB)}</div><div class="sc-s">${txB.filter(t=>t.amount<0).length} txn</div>${pB.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(pB.saved)}</span></div>`:''}</div>`;
+    <div class="sc r" style="margin:0"><div class="sc-l">Spotreba ${mb}</div><div class="sc-v neg">${fabs(expB)}</div><div class="sc-s">${txB.filter(t=>t.amount<0).length} txn</div>${pB.saved>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené <span style="white-space:nowrap">${fabs(pB.saved)}</span></div>`:''}</div>`;
   // v165: + pseudo-kategória Nezaradené, nech sa výdavky bez kategórie neschovajú
   const catd=getCatD().filter(c=>!isNotSpendCat(c.id)).concat([{id:'__none',l:'Nezaradené',c:'#8a97a5'}]);
   const bcA={},bcB={};
