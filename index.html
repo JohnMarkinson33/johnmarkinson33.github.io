@@ -727,7 +727,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v169</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v170</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie <span id="badge-unreviewed" style="display:none;background:var(--acc);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700;margin-left:3px"></span></button>
@@ -927,53 +927,17 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
       <div id="top-m"></div>
     </div>
   </div>
-  <!-- STAV ÚČTU -->
-  <div class="cs" id="balance-sec" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">STAV ÚČTU V ČASE</div>
-      <div class="pb-row" style="margin:0">
-        <button class="pb on" id="bal-7d" onclick="setBalPeriod('7d',this)">7D</button>
-        <button class="pb" id="bal-1m" onclick="setBalPeriod('1m',this)">1M</button>
-        <button class="pb" id="bal-4m" onclick="setBalPeriod('4m',this)">4M</button>
-        <button class="pb" id="bal-1y" onclick="setBalPeriod('1y',this)">1R</button>
-        <button class="pb" id="bal-all" onclick="setBalPeriod('all',this)">Všetko</button>
-      </div>
-    </div>
-    <div style="position:relative">
-      <canvas id="c-balance" height="180"></canvas>
-      <div id="bal-tooltip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap"></div>
-    </div>
-  </div>
 
-  <div class="cs" id="cc-sec" style="display:none">
-    <div class="st">KREDITNÁ KARTA — CYKLUS</div>
-    <div class="cy-nav">
-      <button class="cy-arr" onclick="moveCycle(-1)">‹</button>
-      <select id="cy-sel" onchange="renderCycle()" style="flex:1;min-width:110px"></select>
-      <button class="cy-arr" onclick="moveCycle(1)">›</button>
-      <label style="font-size:10px;color:var(--mu);white-space:nowrap">Limit:</label>
-      <input type="number" id="cc-lim" class="inp" style="width:90px" placeholder="€ limit" oninput="renderCycle();saveD()">
-    </div>
-    <div class="cy-stats" id="cy-stats"></div>
-    <div style="position:relative"><canvas id="c-cy" height="130"></canvas><div id="c-cy-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)"></div></div>
-    <div id="cy-txlist" style="display:none;margin-top:10px;border-top:1px solid var(--bd);padding-top:10px"></div>
-  </div>
-  <!-- POHĽADÁVKY -->
-  <div class="cs" id="debt-widget" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
-      <div class="st" style="margin:0">POHĽADÁVKY</div>
-      <span id="debt-total" style="font-size:12px;font-weight:700;color:var(--acc2);font-family:var(--M)"></span>
-    </div>
-    <div class="debt-toggle" id="debt-view-toggle" style="margin-bottom:12px">
-      <button data-v="person" onclick="toggleDebtView('person')">Podľa osoby</button>
-      <button data-v="expense" onclick="toggleDebtView('expense')">Podľa výdavku</button>
-    </div>
-    <div id="debt-list"></div>
-  </div>
 </div>
 
 <!-- TRANSACTIONS -->
 <div id="pg-transactions" class="page">
+  <div class="sub-nav" id="tx-subnav">
+    <button class="snb on" data-sub="list" onclick="txSub('list')">Zoznam</button>
+    <button class="snb" data-sub="check" onclick="txSub('check')">Kontrola s bankou</button>
+    <button class="snb" data-sub="debts" onclick="txSub('debts')">Pohľadávky</button>
+  </div>
+  <div class="data-sec on" id="ts-list">
   <div id="tx-bank-tabs" style="display:none"></div>
   <div class="tx-tb">
     <input type="text" class="tx-q" id="tx-q" placeholder="Hľadaj..." oninput="renderTx()" style="flex:2;min-width:160px">
@@ -1054,6 +1018,60 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <div class="pg" id="pg-btns"></div>
   <div id="load-more-wrap" style="display:none;text-align:center;margin-top:10px">
     <button class="btn" onclick="txLoadMore()" style="font-size:11px;padding:6px 20px">Zobraziť viac ↓</button>
+  </div>
+  </div><!-- /ts-list -->
+  <!-- KONTROLA S BANKOU (v170: presunuté z Dashboardu) — stav účtu v čase + cyklus kreditky,
+       rýchla kontrola, či dáta sedia s internet bankingom -->
+  <div class="data-sec" id="ts-check">
+    <div class="pg-head">
+      <div class="pg-sub">Stav účtu v čase a cyklus kreditky — porovnaj s internet bankingom.</div>
+    </div>
+    <div id="kt-scope-tabs" style="display:none"></div>
+  <!-- STAV ÚČTU -->
+  <div class="cs" id="balance-sec" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div class="st" style="margin:0">STAV ÚČTU V ČASE</div>
+      <div class="pb-row" style="margin:0">
+        <button class="pb on" id="bal-7d" onclick="setBalPeriod('7d',this)">7D</button>
+        <button class="pb" id="bal-1m" onclick="setBalPeriod('1m',this)">1M</button>
+        <button class="pb" id="bal-4m" onclick="setBalPeriod('4m',this)">4M</button>
+        <button class="pb" id="bal-1y" onclick="setBalPeriod('1y',this)">1R</button>
+        <button class="pb" id="bal-all" onclick="setBalPeriod('all',this)">Všetko</button>
+      </div>
+    </div>
+    <div style="position:relative">
+      <canvas id="c-balance" height="180"></canvas>
+      <div id="bal-tooltip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap"></div>
+    </div>
+  </div>
+
+  <div class="cs" id="cc-sec" style="display:none">
+    <div class="st">KREDITNÁ KARTA — CYKLUS</div>
+    <div class="cy-nav">
+      <button class="cy-arr" onclick="moveCycle(-1)">‹</button>
+      <select id="cy-sel" onchange="renderCycle()" style="flex:1;min-width:110px"></select>
+      <button class="cy-arr" onclick="moveCycle(1)">›</button>
+      <label style="font-size:10px;color:var(--mu);white-space:nowrap">Limit:</label>
+      <input type="number" id="cc-lim" class="inp" style="width:90px" placeholder="€ limit" oninput="renderCycle();saveD()">
+    </div>
+    <div class="cy-stats" id="cy-stats"></div>
+    <div style="position:relative"><canvas id="c-cy" height="130"></canvas><div id="c-cy-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)"></div></div>
+    <div id="cy-txlist" style="display:none;margin-top:10px;border-top:1px solid var(--bd);padding-top:10px"></div>
+  </div>
+  </div>
+  <div class="data-sec" id="ts-debts">
+  <!-- POHĽADÁVKY -->
+  <div class="cs" id="debt-widget" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+      <div class="st" style="margin:0">POHĽADÁVKY</div>
+      <span id="debt-total" style="font-size:12px;font-weight:700;color:var(--acc2);font-family:var(--M)"></span>
+    </div>
+    <div class="debt-toggle" id="debt-view-toggle" style="margin-bottom:12px">
+      <button data-v="person" onclick="toggleDebtView('person')">Podľa osoby</button>
+      <button data-v="expense" onclick="toggleDebtView('expense')">Podľa výdavku</button>
+    </div>
+    <div id="debt-list"></div>
+  </div>    <div id="debt-empty" class="chip-empty" style="display:none;padding:var(--sp-4) 0">Žiadne otvorené pohľadávky.</div>
   </div>
 </div>
 
@@ -2095,10 +2113,11 @@ function _renderAnScopeTabs(hostId){
     return `<button class="${active?'on':''}" onclick="_setAnBank('${t.id}')">${esc(t.name)}</button>`;
   }).join('')+'</div></div>';
 }
-function _setAnBank(id){ _anBank=id; _renderAnScopeTabs('an-scope-tabs'); _renderAnScopeTabs('dash-scope-tabs'); _renderAnScopeTabs('preh-scope-tabs'); _anRerender(); }
+function _setAnBank(id){ _anBank=id; _renderAnScopeTabs('an-scope-tabs'); _renderAnScopeTabs('dash-scope-tabs'); _renderAnScopeTabs('preh-scope-tabs'); _renderAnScopeTabs('kt-scope-tabs'); _anRerender(); }
 function _anRerender(){
   try{ if(document.getElementById('pg-dashboard')?.classList.contains('on')) rDash(); }catch(e){}
   try{ if(document.getElementById('pg-analyza')?.classList.contains('on')){ renderHomeStrip(); renderExclTagChips(); if(anView==='period')renderPeriodReport(); else if(anView==='sankey')renderSankey(); else if(anView==='tags')renderTagReport(); else if(anView==='trends')renderTrends(); else renderPivot(); } }catch(e){}
+  try{ if(document.getElementById('pg-transactions')?.classList.contains('on') && _txSub==='check'){ rBalanceChart(); rCycSec(); } }catch(e){}
   try{ if(document.getElementById('pg-prehlady')?.classList.contains('on')){ initPrehlady(); try{renderCashflow();}catch(e){} } }catch(e){}
 }
 
@@ -4036,7 +4055,7 @@ const MODULE_INFO = [
   {id:'budget',    n:'Rozpočet',          d:'Limity kategórií, fixné vs. flexibilné, plán vs. skutočnosť.'},
   {id:'goals',     n:'Ciele',             d:'Sporiace ciele a príspevky do nich.'},
   {id:'recurring', n:'Pravidelné platby', d:'Definície, stav v mesiaci a návrhy z histórie. Nadchádzajúce platby nad Analýzou fungujú aj pri vypnutom module — z definícií, ktoré už máš.'},
-  {id:'dashboard', n:'Dashboard',         d:'Pôvodná prehľadová obrazovka: predpoveď a projekcia zostatku, výdavky v čase, top obchodníci, stav účtu v čase.'},
+  {id:'dashboard', n:'Dashboard',         d:'Pôvodná prehľadová obrazovka: predpoveď a projekcia zostatku, výdavky v čase, kategórie, top obchodníci. (Stav účtu v čase, cyklus kreditky a pohľadávky sú v Transakciách.)'},
 ];
 function homePage(){ return 'analyza'; }
 function applyModules(){
@@ -4067,7 +4086,7 @@ function renderHomeStrip(){
   const prev=sumSpendParts(anTx({year:pd.getFullYear(),month:pd.getMonth()}).filter(t=>t.amount<0)).spend;
   const diff=prev?((cur.spend-prev)/prev*100):null;
   let html=`
-    <div class="sc ${accB>=0?'g':'r'}" onclick="go('transactions')" title="Transakcie">
+    <div class="sc ${accB>=0?'g':'r'}" onclick="goCheck()" title="Stav účtu v čase — kontrola s bankou">
       <div class="sc-l">Stav účtu</div>
       <div class="sc-v ${accB>=0?'pos':'neg'}">${fe(accB)}</div>
       <div class="sc-s">${openingBalance?'vrátane počiat. zostatku':'súhrn pohybov'}</div>
@@ -4084,7 +4103,7 @@ function renderHomeStrip(){
     const st=ccCycleStats(ccTx.filter(t=>cycMKey(t)===mon));
     const [cy,cm_]=mon.split('-');
     html+=`
-    <div class="sc b" onclick="go('transactions')" title="Cyklus kreditky v Transakciách">
+    <div class="sc b" onclick="goCheck()" title="Cyklus kreditky — kontrola s bankou">
       <div class="sc-l">Kreditka · ${+cm_}/${cy}</div>
       <div class="sc-v" style="color:var(--acc3)">${fabs(st.cerpNet)}</div>
       <div class="sc-s">čisté čerpanie${st.refunds>0.005?' · hrubé <span style="white-space:nowrap">'+fabs(st.debits)+'</span>':''}</div>
@@ -4137,6 +4156,7 @@ function go(nm) {
       setV('tx-q',txFilters.q); setV('f-src',txFilters.src); setV('f-cat',txFilters.cat);
       setV('f-mon',txFilters.mon); setV('f-typ',txFilters.typ);
       updateTagFilter(); renderTx();
+      if(_txSub!=='list') txSub(_txSub);
     }
     if (nm==='data') dataSub(_dataSub||'import');
     if (nm==='analyza'){_renderAnScopeTabs('an-scope-tabs'); renderHomeStrip(); renderExclTagChips(); renderPivot(); if(anView==='trends') renderTrends();}
@@ -4150,6 +4170,24 @@ function go(nm) {
     if(pg) pg.insertAdjacentHTML('beforeend','<div style="color:var(--red);font-size:12px;padding:20px;text-align:center">⚠ Chyba pri otvorení: '+(e&&e.message||e)+'</div>');
   }
 }
+
+// ---- v170: podzáložky Transakcií (Zoznam / Kontrola s bankou / Pohľadávky) ----
+let _txSub='list';
+function txSub(name){
+  _txSub=name;
+  document.querySelectorAll('#pg-transactions > .data-sec').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('#tx-subnav .snb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('ts-'+name)?.classList.add('on');
+  document.querySelector(`#tx-subnav .snb[data-sub="${name}"]`)?.classList.add('on');
+  try{
+    // grafy kresliť až keď je sekcia viditeľná — canvas potrebuje skutočnú šírku
+    if(name==='check'){ _renderAnScopeTabs('kt-scope-tabs'); rBalanceChart(); rCycSec(); }
+    if(name==='debts'){ renderDebtWidget();
+      const w=document.getElementById('debt-widget'), e=document.getElementById('debt-empty');
+      if(e) e.style.display = (w && w.style.display!=='none') ? 'none' : ''; }
+  }catch(e){ console.error('txSub('+name+')',e); }
+}
+function goCheck(){ go('transactions'); txSub('check'); }
 
 // ---- Sub-navigácia v zlúčenom tabe "Dáta" (Import / Kategórie & pravidlá / Tagy / Záloha) ----
 let _dataSub='import';

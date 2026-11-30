@@ -363,6 +363,19 @@ if (E('typeof parseAccCSV') === 'function') {
   ok('Trendy zobrazia porovnanie a skryjú pivot', tr.trendy && tr.pivot && tr.porovnanie, JSON.stringify(tr));
 }
 
+// --- 17. v170: kontrola s bankou a pohľadávky nesmú byť len na (vypnuteľnom) Dashboarde ---
+// v169 skryl Dashboard a s ním aj stav účtu v čase, cyklus kreditky a pohľadávky.
+{
+  const rodic = JSON.parse(E(`JSON.stringify(['balance-sec','cc-sec','debt-widget'].map(id=>{
+    const el=document.getElementById(id); return el ? (el.closest('.page')?.id||'?') : null; }))`));
+  ok('stav účtu, kreditka aj pohľadávky sú v Transakciách',
+     rodic.every(x => x === 'pg-transactions'), rodic.join(', '));
+  const kt = E(`(()=>{ try{ go('transactions'); txSub('check'); }catch(e){ return 'CHYBA: '+e.message; }
+    const on=document.getElementById('ts-check').classList.contains('on');
+    txSub('list'); return on ? 'ok' : 'skryté'; })()`);
+  ok('podzáložka Kontrola s bankou sa otvorí', kt === 'ok', kt);
+}
+
 // --- 14. v164: obnova zálohy musí ULOŽIŤ všetko, nielen priradiť do pamäte ---
 // importBackup() priradil reconciliations, syncCfg a ccLimit, ale nezavolal na ne
 // Store.set. Prežili len do najbližšieho saveD() — kto po obnove reloadol skôr, než
