@@ -70,6 +70,16 @@ zabava, cestovanie, sluzby, sporenie, ostatne. Testovacie dáta **nesmú** kolid
   (ten beží pri každej zmene poľa).
 - CSS base rules musia byť **pred** media queries pri rovnakej špecificite.
 - Pivot má **viac builderov** príjmových riadkov — zmena v jednom nestačí.
+- **Domov = Analýza** (`homePage()`, v169). Nad pivotom je pás kľúčových čísel
+  (`renderHomeStrip()`) — počíta sa cez `anTx`/`sumSpendParts`/`ccCycleStats`/
+  `getUpcomingPayments`, **nikdy** vlastným výpočtom.
+- **Moduly** (`modules`: dashboard, budget, goals, recurring) sú predvolene vypnuté.
+  Vypnutý modul = skryté tlačidlo v navigácii (`data-mod` + `applyModules()`),
+  **nie** zmazané dáta ani kód. Nový voliteľný modul = položka v `MODULES_DEFAULT`,
+  `MODULE_INFO` a `data-mod` na tlačidle.
+- Stránka `pg-prehlady` je dnes modul **Pravidelné platby**; porovnanie období,
+  cashflow a miera úspor žijú v Analýze → tab **Trendy** (`#an-trends`, `renderTrends()`).
+- Čerpanie cyklu kreditky počíta **jedine** `ccCycleStats()`.
 
 ## Dizajnová vrstva (od v166)
 

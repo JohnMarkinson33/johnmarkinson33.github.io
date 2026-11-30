@@ -1,11 +1,11 @@
-# finTB — referenčný kontext (stav v168, november 2026)
+# finTB — referenčný kontext (stav v169, november 2026)
 
 > Tento súbor sa **nenačítava automaticky**. Otvor ho, len keď je téma relevantná.
 > Trvalé pravidlá sú v `/CLAUDE.md`.
 
 ---
 
-## 1. História v134 → v168
+## 1. História v134 → v169
 
 **v134–v137 (Balík 8 — multibank):** `_anBank` scope ('tatra' default), párové presuny,
 Revolut poplatky, Slsp `bankCat`, `_accClearTxs`, Slsp stávková kniha.
@@ -249,6 +249,36 @@ token vrstve z v166. Overuje, že systém funguje na reálnej ploche, než sa ro
 Golden pivot ostal byte-identický cez celý redizajn — text buniek sa nezmenil ani
 o znak. Zámerne mimo: obsah grafov (fáza 5) — napr. koláč „Podiel príjmov" s jediným
 zdrojom ukazuje 100 %, „Vývoj kategórií v čase" je stále 14 čiar v dennom rozlíšení.
+
+**v169 (Analýza ako domov, moduly za prepínačom — fáza 4 UX auditu):** appka sa točila
+okolo 8 rovnocenných obrazoviek, hoci reálne sa používala jedna (Analýza). Dashboard
+bol domov, ale z 10 sekcií sa sledovali dve-tri; Budget, Ciele a Pravidelné platby
+pýtali údržbu a nevracali nič.
+
+*Matove rozhodnutia (30. 11. 2026):* moduly skryť za prepínač · domov = Analýza +
+kľúčové čísla · hore stav účtu, spotreba mesiaca, kreditka (čisté), nadchádzajúce
+platby · Prehľady ako tab „Trendy".
+
+*Čo sa zmenilo:*
+- **Navigácia: 8 → 4 položky** — Analýza · Transakcie · Majetok · Dáta. Appka sa po
+  štarte otvorí na Analýze (predtým zostávala na Dátach/Importe).
+- **Pás kľúčových čísel** nad Analýzou: stav účtu (podľa zvoleného účtu), spotreba
+  mesiaca + odložené (klik → mesačný pivot), čisté čerpanie posledného cyklu
+  kreditky, nadchádzajúce platby na 14 dní. Žiadny vlastný výpočet — ide cez
+  `anTx`, `sumSpendParts`, `ccCycleStats`, `getUpcomingPayments`.
+- **Moduly** Rozpočet, Ciele, Pravidelné platby, Dashboard sú predvolene vypnuté;
+  zapínajú sa v Dáta → Moduly. Nič sa nemaže ani nemigruje. Nadchádzajúce platby
+  bežia aj pri vypnutom module Pravidelné platby — z existujúcich definícií.
+- **Tab Trendy** v Analýze: porovnanie období, cashflow, miera úspor + report/export
+  (presunuté zo stránky Prehľady, ktorá je teraz modul Pravidelné platby).
+- **`ccCycleStats()`** — výpočet čerpania cyklu kreditky vytiahnutý z `renderCycle`,
+  aby pás čísel a dlaždica v Transakciách nemohli dať dve rôzne čísla.
+- Dlaždice porovnania sa volajú „Spotreba" (od v165 to spotreba je).
+- Nastavenie `modules` je na všetkých 7 miestach perzistencie vrátane zálohy a Drive.
+
+*Overené:* 69/69 testov (9 nových vrátane „obnova zálohy uloží moduly" — presne trieda
+chyby z v164), golden byte-identický, štart na Analýze po reloade, zapnutie/vypnutie
+modulu sa prejaví v navigácii aj v úložisku, na 375 px bez pretoku.
 
 ---
 
