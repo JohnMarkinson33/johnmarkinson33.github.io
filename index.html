@@ -360,33 +360,58 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
 .empty-state{text-align:center;padding:40px 20px;color:var(--mu);font-size:12px}
 
 /* CONTINGENCY TABLE */
-.pivot-wrap{overflow-x:auto;margin-top:var(--sp-1);border:1px solid var(--bd-soft);box-shadow:var(--el-1);border-radius:var(--r-3)}
-.pivot{border-collapse:collapse;font-size:11px;min-width:100%}
-.pivot th{padding:9px 7px;text-align:right;font-size:8.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);border-bottom:1px solid rgba(139,148,158,.16);font-weight:500;white-space:nowrap}
-.pivot th.cat-hd{text-align:left;position:sticky;left:0;background:var(--s1);z-index:2;min-width:100px;box-shadow:3px 0 6px -3px rgba(0,0,0,.22)}
-.pivot td{font-family:var(--M);padding:6px 6px;text-align:right;border-bottom:1px solid rgba(139,148,158,.09);white-space:nowrap;font-size:10.5px;transition:background .12s}
-.pivot td.cat-cell{font-family:var(--S);text-align:left;position:sticky;left:0;background:var(--s1);z-index:1;font-size:10.5px;min-width:100px;box-shadow:3px 0 6px -3px rgba(0,0,0,.22)}
+/* ── FÁZA 3 (pilot): Analýza na tokenoch ───────────────────────────────
+   Pravidlá: priestor namiesto rámčekov, jedna typografická škála, čísla v mono,
+   farba nesie význam (sekcia), intenzita nesie hodnotu (heatmapa). */
+.pg-head{margin-bottom:var(--sp-4)}
+.pg-title{font-family:var(--H);font-size:var(--fs-xl);line-height:1.2;margin-bottom:var(--sp-1)}
+.pg-sub{color:var(--mu);font-size:var(--fs-md);line-height:1.5}
+.filter-row{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.filter-lbl{color:var(--mu);font-size:var(--fs-sm);font-weight:500;cursor:help}
+.filter-chips{display:inline-flex;flex-wrap:wrap;gap:var(--sp-1)}
+.chip{display:inline-flex;align-items:center;gap:var(--sp-1);font-size:var(--fs-sm);line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--bd-soft);background:transparent;color:var(--mu);cursor:pointer;transition:border-color .15s,background .15s,color .15s;white-space:nowrap}
+.chip:hover{border-color:var(--mu);color:var(--txt)}
+.chip.on{border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);text-decoration:line-through}
+.chip.off{opacity:.55}
+.chip-n{font-family:var(--M);opacity:.6}
+.chip-empty{color:var(--mu);font-size:var(--fs-sm)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-4)}
+.grid-2>.cs{margin:0;position:relative}
+.ctip{display:none;position:absolute;background:var(--s1);border:1px solid var(--bd-soft);border-radius:var(--r-2);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);pointer-events:none;z-index:10;white-space:nowrap;box-shadow:var(--el-2)}
+
+/* KONTINGENČNÁ TABUĽKA */
+.pivot-wrap{overflow-x:auto}
+.pivot{border-collapse:separate;border-spacing:0;font-size:var(--fs-md);min-width:100%}
+.pivot th{padding:var(--sp-2);text-align:right;font-family:var(--S);font-size:var(--fs-xs);font-weight:500;letter-spacing:.04em;color:var(--mu);border-bottom:1px solid var(--bd-soft);white-space:nowrap}
+.pivot th.cat-hd{text-align:left;position:sticky;left:0;background:var(--s1);z-index:2;min-width:150px}
+.pivot td{font-family:var(--M);font-size:var(--fs-sm);padding:var(--sp-2);text-align:right;border-bottom:1px solid color-mix(in srgb,var(--bd) 30%,transparent);white-space:nowrap;transition:background .12s}
+.pivot td.cat-cell{font-family:var(--S);font-size:var(--fs-md);text-align:left;position:sticky;left:0;background:var(--s1);z-index:1;min-width:150px}
 .pivot tr:last-child td{border-bottom:none;font-weight:600;color:var(--txt)}
-.pivot tbody tr:last-child td:first-child{border-bottom-left-radius:10px}
-.pivot tbody tr:last-child td:last-child{border-bottom-right-radius:10px}
-.pivot tr:hover td{background:rgba(94,168,216,.04)}
+.pivot tr:hover td{background:color-mix(in srgb,var(--acc) 5%,transparent)}
 .pivot tr:hover td.cat-cell{background:var(--s1)}
-.pivot td.heat0{color:var(--mu)}
-.heat-cell{font-family:var(--M);border-radius:5px;padding:2px 5px;display:inline-block;min-width:34px;text-align:right;font-size:10px}
-.hc{display:block;margin:-6px -6px;padding:6px 7px;text-align:right;font-size:10px;background:color-mix(in srgb,var(--cc) 11%,transparent);color:var(--txt);font-family:var(--M)}
-.h0{font-family:var(--M);color:var(--mu);text-align:center;font-size:10px;padding:3px 2px}
-.prow{cursor:pointer}.prow:hover td{background:rgba(94,168,216,.07)}
+/* prázdna bunka: text „—" ostáva (golden snapshot), len ustúpi do pozadia */
+.pivot td.heat0,.h0{font-family:var(--M);color:color-mix(in srgb,var(--mu) 45%,transparent);text-align:center}
+.heat-cell{font-family:var(--M);border-radius:var(--r-1);padding:2px 5px;display:inline-block;min-width:34px;text-align:right;font-size:var(--fs-sm)}
+/* heatmapa: --cc = farba SEKCIE, --w = hodnota / max sekcie (nastaví _pivotHeat) */
+.hc{display:block;margin:calc(-1*var(--sp-2));padding:var(--sp-2);text-align:right;font-family:var(--M);font-size:var(--fs-sm);color:var(--txt);border-radius:var(--r-1);background:color-mix(in srgb,var(--cc,var(--acc)) calc(var(--w,.25)*34%),transparent)}
+.prow{cursor:pointer}.prow:hover td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .prow:hover td.cat-cell{background:var(--s1)}
-.stotal td{padding:7px 6px;font-size:10px;font-family:var(--M);background:rgba(139,148,158,.05)}
-.tc{text-align:right;font-family:var(--M);font-size:11px;font-weight:600;padding:3px 5px;white-space:nowrap}
-.pivot-nav{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.an-tabs{display:flex;gap:2px;margin-bottom:16px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
-.an-tab{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--mu);padding:8px 13px;cursor:pointer;font-family:var(--S);font-size:11px;border-radius:0;transition:color .15s,border-color .15s}
+/* sekcie: hlavička je text v priestore, nie farebný pruh */
+.pivot tr.psec td{text-align:left;font-family:var(--S);font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:var(--sp-5) var(--sp-2) var(--sp-2);border-bottom:1px solid var(--bd-soft);background:transparent}
+.pivot tr.psec:first-child td{padding-top:var(--sp-3)}
+.pivot tr.psec:hover td{background:transparent}
+.stotal td{font-family:var(--M);font-size:var(--fs-sm);font-weight:600;padding:var(--sp-2);border-top:1px solid var(--bd-soft);background:transparent}
+.stotal td.cat-cell{font-family:var(--S);font-size:var(--fs-md)}
+.tc{text-align:right;font-family:var(--M);font-size:var(--fs-sm);font-weight:600;white-space:nowrap}
+.pivot-nav{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
+.an-tabs{display:flex;gap:var(--sp-1);margin-bottom:var(--sp-4);border-bottom:1px solid var(--bd-soft);flex-wrap:wrap}
+.an-tab{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--mu);padding:var(--sp-2) var(--sp-3);cursor:pointer;font-family:var(--S);font-size:var(--fs-md);font-weight:500;border-radius:0;transition:color .15s,border-color .15s}
 .an-tab:hover{color:var(--txt)}
-.an-tab.on{border-bottom-color:var(--acc);color:var(--acc);background:none}
+.an-tab.on{border-bottom-color:var(--acc);color:var(--txt);background:none}
 /* segmented control — filtre obdobia / účtu */
-.seg{display:inline-flex;background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{border:none;background:transparent;color:var(--mu);font-family:var(--S);font-size:11px;padding:5px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:color .15s,background .15s}
+.seg{display:inline-flex;background:var(--s2);border:1px solid var(--bd-soft);border-radius:var(--r-2);padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;color:var(--mu);font-family:var(--S);font-size:var(--fs-sm);padding:5px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:color .15s,background .15s}
 .seg button:hover{color:var(--txt)}
 .seg button.on{background:rgba(94,168,216,.16);color:var(--acc);font-weight:600}
 
@@ -676,7 +701,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v167</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v168</span></div>
   <nav class="nav">
     <button class="nb on" onclick="go('data')">Dáta</button>
     <button class="nb" onclick="go('dashboard')">Dashboard</button>
@@ -1000,25 +1025,24 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
 
 <!-- ANALÝZA -->
 <div id="pg-analyza" class="page">
-  <div style="margin-bottom:14px">
-    <div style="font-family:var(--H);font-size:20px;margin-bottom:4px">Analýza výdavkov</div>
-    <div style="color:var(--mu);font-size:11px">Klikni na kategóriu v tabuľke pre detail transakcií</div>
+  <div class="pg-head">
+    <div class="pg-title">Analýza</div>
+    <div class="pg-sub">Výdavky a príjmy podľa kategórií. Klikni na riadok pre transakcie.</div>
   </div>
   <div id="an-scope-tabs" style="display:none"></div>
-  <div id="an-excl-row" style="margin-bottom:10px">
-    <span style="font-size:10px;color:var(--mu);font-weight:600;letter-spacing:.5px">VYLÚČIŤ TAGY Z VÝPOČTU:</span>
-    <span id="an-excl-tags" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px;vertical-align:middle"></span>
-    <span style="font-size:10px;color:var(--mu);margin-left:4px">(klikni na tag pre vylúčenie)</span>
-  </div>
   <div class="an-tabs">
     <button class="an-tab on" onclick="setAnView('monthly',this)">Mesačný prehľad</button>
     <button class="an-tab" onclick="setAnView('yearly',this)">Ročný prehľad</button>
-    <button class="an-tab" onclick="setAnView('tags',this)">🏷 Tagy</button>
-    <button class="an-tab" onclick="setAnView('period',this)">📅 Za obdobie</button>
-    <button class="an-tab" onclick="setAnView('sankey',this)">🔀 Tok</button>
+    <button class="an-tab" onclick="setAnView('tags',this)">Tagy</button>
+    <button class="an-tab" onclick="setAnView('period',this)">Za obdobie</button>
+    <button class="an-tab" onclick="setAnView('sankey',this)">Tok</button>
+  </div>
+  <div id="an-excl-row" class="filter-row">
+    <span class="filter-lbl" title="Transakcie s vylúčeným tagom sa do výpočtu nezarátajú. Klikni na tag pre prepnutie.">Vylúčiť tagy</span>
+    <span id="an-excl-tags" class="filter-chips"></span>
   </div>
   <div class="cs">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+    <div class="card-hd">
       <div class="pivot-nav" id="pivot-nav" style="flex:1"></div>
       <button class="btn mob-only" id="pivot-compact-btn" onclick="togglePivotCompact()" style="padding:4px 10px;font-size:11px;gap:4px" title="Prepni medzi kompaktným (len súčet) a plným zobrazením">⇿ <span id="pivot-compact-lbl">Mesiace</span></button>
     </div>
@@ -1030,38 +1054,38 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <div id="an-sankey" style="display:none"></div>
   <!-- DRILL DOWN -->
   <div class="cs" id="an-drill" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="card-hd">
       <div class="st" id="an-drill-title" style="margin:0"></div>
-      <button class="btn" style="padding:3px 10px;font-size:11px" onclick="closeDrill()">✕ Zavrieť</button>
+      <button class="btn" onclick="closeDrill()">✕ Zavrieť</button>
     </div>
     <div id="an-drill-body" class="drill-list"></div>
     <div style="margin-top:8px;font-size:10px;color:var(--mu)" id="an-drill-total"></div>
   </div>
 <div id="an-charts">
 <!-- CHARTS ROW 1: 2 pie charts -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px" class="two-col">
-    <div class="cs" style="margin:0;position:relative">
+  <div class="grid-2 two-col">
+    <div class="cs">
       <div class="st">PODIEL VÝDAVKOV</div>
       <canvas id="an-pie" height="240"></canvas>
-      <div id="an-pie-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
+      <div id="an-pie-tip" class="ctip"></div>
     </div>
-    <div class="cs" style="margin:0;position:relative">
+    <div class="cs">
       <div class="st">PODIEL PRÍJMOV</div>
       <canvas id="an-pie-inc" height="240"></canvas>
-      <div id="an-pie-inc-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
+      <div id="an-pie-inc-tip" class="ctip"></div>
     </div>
   </div>
   <!-- CHARTS ROW 2: 2 stacked bars -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px" class="two-col">
-    <div class="cs" style="margin:0;position:relative">
+  <div class="grid-2 two-col">
+    <div class="cs">
       <div class="st" id="an-stack-title">VÝDAVKY PODĽA KATEGÓRIÍ</div>
       <canvas id="an-stack" height="220"></canvas>
-      <div id="an-stack-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
+      <div id="an-stack-tip" class="ctip"></div>
     </div>
-    <div class="cs" style="margin:0;position:relative">
+    <div class="cs">
       <div class="st" id="an-stack-inc-title">PRÍJMY PODĽA KATEGÓRIÍ</div>
       <canvas id="an-stack-inc" height="220"></canvas>
-      <div id="an-stack-inc-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
+      <div id="an-stack-inc-tip" class="ctip"></div>
     </div>
   </div>
   <!-- LINE CHART -->
@@ -1086,7 +1110,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <div id="an-line-legend" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
     <div style="position:relative">
       <canvas id="an-line" height="240"></canvas>
-      <div id="an-line-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div>
+      <div id="an-line-tip" class="ctip"></div>
     </div>
   </div>
 </div>
@@ -5310,15 +5334,14 @@ function renderExclTagChips(){
   const inPeriod=Object.keys(counts);
   // tagy v období + aktuálne vylúčené (aj mimo obdobia — nech ich vieš odznačiť)
   const tagsToShow=[...new Set([...inPeriod, ...excludedTags])].sort((a,b)=>(counts[b]||0)-(counts[a]||0)||a.localeCompare(b));
-  if(!tagsToShow.length){ el.innerHTML='<span style="font-size:10px;color:var(--mu)">Žiadne tagy v tomto období</span>'; return; }
+  if(!tagsToShow.length){ el.innerHTML='<span class="chip-empty">Žiadne tagy v tomto období</span>'; return; }
   el.innerHTML=tagsToShow.map(tag=>{
     const active=excludedTags.has(tag);
     const cnt=counts[tag]||0;
     const inThis=cnt>0;
-    const meta=inThis?` <span style="opacity:.55">(${cnt})</span>`:` <span style="opacity:.5;font-style:italic">mimo</span>`;
-    const fade=inThis?'':'opacity:.55;';
+    const meta=inThis?`<span class="chip-n">${cnt}</span>`:`<span class="chip-n" style="font-style:italic">mimo</span>`;
     const ttl=inThis?(active?'Zahrnúť späť do výpočtu':'Vylúčiť z výpočtu ('+cnt+' tx v tomto období)'):'Vylúčený tag mimo zvoleného obdobia — klikni pre zahrnutie';
-    return `<span onclick="toggleExclTag('${escA(tag)}',this)" style="cursor:pointer;font-size:10px;padding:3px 11px;border-radius:999px;transition:border-color .15s,background .15s;${fade}border:1px solid ${active?'rgba(224,92,92,.6)':'var(--bd)'};background:${active?'rgba(224,92,92,.12)':'transparent'};color:${active?'var(--red)':'var(--mu)'};text-decoration:${active?'line-through':'none'}" title="${ttl}">🏷 ${esc(tag)}${meta}</span>`;
+    return `<span class="chip${active?' on':''}${inThis?'':' off'}" onclick="toggleExclTag('${escA(tag)}',this)" title="${ttl}">${esc(tag)}${meta}</span>`;
   }).join('');
 }
 
@@ -9094,8 +9117,7 @@ function renderMonthlyPivot(){
     <select onchange="anMonth=+this.value;renderPivot()" style="min-width:80px">
       ${mNames.map((m,i)=>`<option value="${i}"${i===anMonth?' selected':''}>${m}</option>`).join('')}
     </select>
-    <button class="cy-arr" onclick="pivotNextMonth()">›</button>
-    <span style="color:var(--mu);font-size:10px;margin-left:6px">klikni na riadok pre detail</span>`;
+    <button class="cy-arr" onclick="pivotNextMonth()">›</button>`;
 
   const mTx=anTx({year:anYear,month:anMonth});
   const catd=getCatD();
@@ -9194,8 +9216,9 @@ function renderMonthlyPivot(){
   let html=`<thead><tr>${colHdr}</tr></thead><tbody>`;
 
   // VÝDAVKY
-  const secHdr=(label,color='#e05c5c0d',textColor='#e05c5c')=>
-    `<tr><td colspan="${W+2}" style="padding:5px 8px 3px;font-size:9px;font-weight:700;background:${color};color:${textColor};letter-spacing:.8px;text-transform:uppercase;border-top:1px solid var(--bd)">${label}</td></tr>`;
+  // v168: sekcia = text v priestore (CSS .psec), farba sekcie ide aj do heatmapy
+  const secHdr=(label,_bg,hue='var(--red)')=>
+    `<tr class="psec" data-hue="${hue}"><td colspan="${W+2}" style="color:${hue}">${label}</td></tr>`;
   html+=secHdr('Výdavky');
   activeExpCats.forEach(cat=>{html+=expRow(cat);});
   if(!activeExpCats.length) html+=`<tr><td colspan="${W+2}" class="h0">Žiadne výdavky</td></tr>`;
@@ -9206,14 +9229,14 @@ function renderMonthlyPivot(){
   notSpendCats.forEach(r=>aggNetWeekOf(r).forEach((v,wi)=>{savWeek[wi]+=Math.max(0,v);}));
   const grandSav=notSpendCats.reduce((s,r)=>s+Math.max(0,aggExpT[r.id]-aggIncT[r.id]),0);
   if(notSpendCats.length){
-    html+=secHdr('Odložené — nie je spotreba','#9d74d60d','var(--pur)');
+    html+=secHdr('Odložené — nie je spotreba',0,'var(--pur)');
     notSpendCats.forEach(cat=>{html+=expRow(cat,'var(--pur)');});
     html+=`<tr class="stotal"><td class="cat-cell" style="color:var(--pur)">∑ Odložené</td>${savWeek.map(v=>`<td style="color:var(--pur)">${v>0.01?v.toFixed(0)+'€':'—'}</td>`).join('')}<td style="color:var(--pur);font-weight:700">${fabs(grandSav)}</td></tr>`;
   }
 
   // PRÍJMY (čisté + zmiešané s prevahou príjmov)
   if(incOnlyCats.length||incDomCats.length){
-    html+=secHdr('Príjmy','#4caf820d','#4caf82');
+    html+=secHdr('Príjmy',0,'var(--grn)');
     incOnlyCats.forEach(cat=>{html+=incRow(cat);});
     incDomCats.forEach(cat=>{html+=netIncRowM(cat);});
     html+=`<tr class="stotal"><td class="cat-cell" style="color:#4caf82">∑ Príjmy</td>${totalIncWeek.map(v=>`<td style="color:#4caf82">${v>0.01?'+'+v.toFixed(0)+'€':'—'}</td>`).join('')}<td style="color:#4caf82;font-weight:700">+${fabs(grandInc)}</td></tr>`;
@@ -9224,7 +9247,7 @@ function renderMonthlyPivot(){
 
   // VYROVNANÉ
   if(balancedCats.length){
-    html+=secHdr('Vyrovnané','#4a9fd40d','#4a9fd4');
+    html+=secHdr('Vyrovnané',0,'var(--acc)');
     balancedCats.forEach(cat=>{
       const ss=subsOf(cat);
       const gW=weeks.map((_,wi)=>expMatrix[cat.id][wi]+ss.reduce((s,sc)=>s+(expMatrix[sc.id]?.[wi]||0),0));
@@ -9240,6 +9263,7 @@ function renderMonthlyPivot(){
 
   html+=`</tbody>`;
   document.getElementById('pivot-tbl').innerHTML=html;
+  _pivotHeat(document.getElementById('pivot-tbl'));
 }
 
 
@@ -9253,8 +9277,7 @@ function renderYearlyPivot(){
     <select onchange="anYear=+this.value;renderPivot()" style="min-width:70px">
       ${years.map(y=>`<option value="${y}"${y===anYear?' selected':''}>${y}</option>`).join('')}
     </select>
-    <button class="cy-arr" onclick="anYear++;renderPivot()">›</button>
-    <span style="color:var(--mu);font-size:10px;margin-left:6px">klikni na riadok pre detail</span>`;
+    <button class="cy-arr" onclick="anYear++;renderPivot()">›</button>`;
 
   const yTx=anTx({year:anYear});
 
@@ -9337,8 +9360,8 @@ function renderYearlyPivot(){
     return iHtml;
   }
 
-  const secHdrY=(label,color='#e05c5c0d',tc='#e05c5c')=>
-    `<tr><td colspan="${activeMo.length+2}" style="padding:5px 8px 2px;font-size:9px;font-weight:700;background:${color};color:${tc};letter-spacing:.8px;text-transform:uppercase;border-top:1px solid var(--bd)">${label}</td></tr>`;
+  const secHdrY=(label,_bg,hue='var(--red)')=>
+    `<tr class="psec" data-hue="${hue}"><td colspan="${activeMo.length+2}" style="color:${hue}">${label}</td></tr>`;
 
   // Section totals — z koreňových agregátov (vrátane subkategórií)
   const aggNetMo=(r,mo)=>{const ss=subsOf(r);return (expMatrix[r.id][mo]-incMatrix[r.id][mo])+ss.reduce((s,sc)=>s+((expMatrix[sc.id]?.[mo]||0)-(incMatrix[sc.id]?.[mo]||0)),0);};
@@ -9360,14 +9383,14 @@ function renderYearlyPivot(){
   const savMo=activeMo.map(mo=>notSpendCats.reduce((s,r)=>s+Math.max(0,aggNetMo(r,mo)),0));
   const grandSavY=notSpendCats.reduce((s,r)=>s+Math.max(0,aggExpT[r.id]-aggIncT[r.id]),0);
   if(notSpendCats.length){
-    html+=secHdrY('Odložené — nie je spotreba','#9d74d60d','var(--pur)');
+    html+=secHdrY('Odložené — nie je spotreba',0,'var(--pur)');
     notSpendCats.forEach(cat=>{html+=expRowY(cat,'var(--pur)');});
     html+=`<tr class="stotal"><td class="cat-cell" style="color:var(--pur)">∑ Odložené</td>${savMo.map(v=>`<td style="color:var(--pur)">${v>0.01?v.toFixed(0)+'€':'—'}</td>`).join('')}<td class="tc" style="color:var(--pur)">${fabs(grandSavY)}</td></tr>`;
   }
 
   // ── PRÍJMY (pure income only) ─────────────────────────────────
   if(incOnlyCats.length||incDomCats.length){
-    html+=secHdrY('Príjmy','#4caf820d','#4caf82');
+    html+=secHdrY('Príjmy',0,'var(--grn)');
     incOnlyCats.forEach(cat=>{html+=incRowY(cat);});
     incDomCats.forEach(cat=>{
       const val=aggIncT[cat.id]-aggExpT[cat.id];
@@ -9387,7 +9410,7 @@ function renderYearlyPivot(){
 
   // ── VYROVNANÉ (yearly) ────────────────────────────────────────────────
   if(balancedCats.length){
-    html+=secHdrY('Vyrovnané','#4a9fd40d','#4a9fd4');
+    html+=secHdrY('Vyrovnané',0,'var(--acc)');
     balancedCats.forEach(cat=>{
       const ss=subsOf(cat);
       const grossExp=aggExpT[cat.id];
@@ -9402,8 +9425,28 @@ function renderYearlyPivot(){
 
   html+=`</tbody>`;
   document.getElementById('pivot-tbl').innerHTML=html;
+  _pivotHeat(document.getElementById('pivot-tbl'));
 }
 
+// v168: skutočná heatmapa. Predtým mala každá bunka farbu SVOJEJ kategórie a rovnakú
+// intenzitu bez ohľadu na sumu — dúhová mriežka, z ktorej sa nedalo vyčítať, kde sú
+// veľké peniaze. Teraz: odtieň = sekcia (výdavky/odložené/príjmy/vyrovnané),
+// intenzita = suma / maximum sekcie. Text buniek sa nemení.
+function _pivotHeat(tbl){
+  if(!tbl) return;
+  let hue='var(--acc)', cells=[];
+  const flush=()=>{
+    const vals=cells.map(c=>{ const m=(c.textContent||'').replace(/\s/g,'').match(/\d+/); return m?+m[0]:0; });
+    const max=Math.max(1,...vals);
+    cells.forEach((c,i)=>{ c.style.setProperty('--cc',hue); c.style.setProperty('--w',Math.max(.06,vals[i]/max).toFixed(3)); });
+    cells=[];
+  };
+  [...tbl.rows].forEach(tr=>{
+    if(tr.classList.contains('psec')){ flush(); hue=tr.dataset.hue||'var(--acc)'; return; }
+    tr.querySelectorAll('.hc').forEach(c=>cells.push(c));
+  });
+  flush();
+}
 function getWeeks(yr,mo){
   const first=new Date(yr,mo,1),last=new Date(yr,mo+1,0),weeks=[];
   let s=new Date(first);
