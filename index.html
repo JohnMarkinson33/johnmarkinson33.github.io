@@ -676,7 +676,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v166</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v167</span></div>
   <nav class="nav">
     <button class="nb on" onclick="go('data')">Dáta</button>
     <button class="nb" onclick="go('dashboard')">Dashboard</button>
@@ -9410,9 +9410,10 @@ function getWeeks(yr,mo){
   const dow=s.getDay();if(dow!==1)s.setDate(s.getDate()-(dow===0?6:dow-1));
   while(s<=last){
     const e=new Date(s);e.setDate(s.getDate()+6);
-    const es=Math.min(e.getDate(),last.getDate());
-    const em=e.getMonth()>mo?mo+1:e.getMonth()+1;
-    weeks.push({s:new Date(s),e:new Date(e),l:`${s.getDate()}.${s.getMonth()+1}–${es}.${em}`});
+    // v167: popis = skutočný rozsah týždňa (ako pri prvom týždni „26.10–1.11").
+    // Predtým sa koniec „orezával" na mesiac chybne: Math.min(6,30) nič neoreže a mesiac
+    // sa natvrdo nastavil na aktuálny → „30.11–6.11" namiesto „30.11–6.12".
+    weeks.push({s:new Date(s),e:new Date(e),l:`${s.getDate()}.${s.getMonth()+1}–${e.getDate()}.${e.getMonth()+1}`});
     s.setDate(s.getDate()+7);
   }
   return weeks;
