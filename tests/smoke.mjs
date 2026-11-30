@@ -417,6 +417,9 @@ if (txCount > 0) {
     E(`document.getElementById('md-rule-kw').value='zzz-test-kw';detSaveRule()`);
     ok('pravidlo z detailu sa uloží', E('rules.length') === before + 1 && E('rules[0].keyword') === 'zzz-test-kw');
     E(`rules.shift();saveD()`);
+    E(`document.getElementById('md-rule-kw').value='zzz-test-kw';document.getElementById('md-rule-amt-op').value='gt';document.getElementById('md-rule-amt-val').value='50';detSaveRule()`);
+    ok('pravidlo z detailu uloží podmienku sumy', E('rules[0].amtOp') === 'gt' && E('rules[0].amtVal') === 50);
+    E(`rules.shift();saveD()`);
     // medzi mesiace: rozdelenie a zlúčenie späť zachová sumu
     const amt0 = E(`TX.find(function(t){return t.id===${JSON.stringify(plainId)};}).amount`);
     const n0 = E('TX.length');

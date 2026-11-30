@@ -1855,8 +1855,22 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
             <option value="vs">variabilný symbol</option>
           </select></div>
       </div>
-      <div class="ml">Kategória</div>
-      <select class="mi det-sel" id="md-rule-cat"></select>
+      <div class="det-grid2" style="margin-top:var(--sp-3)">
+        <div><div class="ml">Suma (voliteľné)</div>
+          <div class="det-cat">
+            <select class="mi det-sel" id="md-rule-amt-op" style="flex:0 0 76px" onchange="document.getElementById('md-rule-amt-val').style.visibility=this.value?'':'hidden'" title="Porovnáva sa absolútna hodnota sumy">
+              <option value="">—</option><option value="lt">&lt;</option><option value="gt">&gt;</option><option value="eq">=</option>
+            </select>
+            <input type="number" class="mi det-num" id="md-rule-amt-val" placeholder="€" min="0" step="0.01" style="visibility:hidden;text-align:right">
+          </div></div>
+        <div><div class="ml">Kategória</div>
+          <select class="mi det-sel" id="md-rule-cat"></select></div>
+      </div>
+      <label class="det-check" id="md-rule-splatka-wrap" style="margin-top:var(--sp-3)">
+        <input type="checkbox" id="md-rule-splatka">
+        <span><strong>Splátka kreditnej karty</strong>
+          <span class="det-sub">Zodpovedajúce transakcie na kreditke sa zaradia pod Splátky, nie Čerpanie.</span></span>
+      </label>
       <div id="md-rule-msg" class="det-rem" style="text-align:left"></div>
       <div class="det-actions">
         <button class="btn" onclick="cm('m-det');go('data');dataSub('catrules')">Spravovať pravidlá</button>
@@ -7086,6 +7100,13 @@ function _renderDetRule(tx){
   kw.value=(tx.merchant||tx.place||tx.description||'').trim().toLowerCase();
   document.getElementById('md-rule-field').value=tx.merchant?'merchant':'any';
   document.getElementById('md-rule-cat').innerHTML=buildCatSelectHtml(tx.category||(tx.splits?.[0]?.category)||'ostatne',true);
+  // suma: predvolene bez podmienky, hodnota predvyplnená absolútnou sumou tx (pravidlá porovnávajú |amount|)
+  document.getElementById('md-rule-amt-op').value='';
+  const av=document.getElementById('md-rule-amt-val');
+  av.value=Math.abs(tx.amount||0).toFixed(2); av.style.visibility='hidden';
+  // splátka má zmysel len pre kreditku (reapplyRules ju inde ignoruje)
+  document.getElementById('md-rule-splatka-wrap').style.display=tx.source==='credit_card'?'':'none';
+  document.getElementById('md-rule-splatka').checked=!!tx.isSplatka;
   document.getElementById('md-rule-msg').innerHTML='';
 }
 function detSaveRule(){
@@ -7094,7 +7115,13 @@ function detSaveRule(){
   if(!kw){ msg.innerHTML='<span style="color:var(--red)">Zadaj kľúčové slovo.</span>'; return; }
   const category=document.getElementById('md-rule-cat').value;
   // nové pravidlo na vrchol = najvyššia precedencia (rovnako ako addRule / saveRuleEdit)
-  rules.unshift({id:'r_'+Math.random().toString(36).slice(2), keyword:kw, field:document.getElementById('md-rule-field').value, category, source:'vlastné'});
+  const amtOp=document.getElementById('md-rule-amt-op').value;
+  const amtVal=amtOp?parseFloat(document.getElementById('md-rule-amt-val').value):NaN;
+  if(amtOp&&!(amtVal>0)){ msg.innerHTML='<span style="color:var(--red)">Zadaj sumu pre podmienku.</span>'; return; }
+  const sw=document.getElementById('md-rule-splatka-wrap');
+  const isSplatka=(sw.style.display!=='none'&&document.getElementById('md-rule-splatka').checked)||undefined;
+  rules.unshift({id:'r_'+Math.random().toString(36).slice(2), keyword:kw, field:document.getElementById('md-rule-field').value, category, source:'vlastné',
+    amtOp:amtOp||undefined, amtVal:amtOp?amtVal:undefined, isSplatka});
   saveD(); try{renderRules();}catch(e){}
   const cn=getCAT()[category]?.l||category;
   msg.innerHTML=`<span style="color:var(--grn)">✓ Pravidlo „${esc(kw)}" → ${esc(cn)} uložené.</span> <button class="btn" onclick="reapplyRules()" style="margin-left:var(--sp-2)">Použiť na existujúce transakcie</button>`;
