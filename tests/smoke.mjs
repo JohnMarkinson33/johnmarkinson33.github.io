@@ -449,6 +449,40 @@ if (txCount > 0) {
   ok('všetky md-* polia detailu existujú', missing.length === 0, `chýba: ${missing}`);
 }
 
+// --- 19. v172: grafy Analýzy (fáza 5) — mesačné rozlíšenie, max 6 sérií, súčty = pivot ---
+if (txCount > 0) {
+  const g = JSON.parse(E(`(()=>{
+    const r={};
+    try{
+      go('analyza');
+      setAnView('monthly', document.querySelector('#pg-analyza .an-tab[onclick*="monthly"]'));
+      const w=_anChartWindow();
+      r.okno=w.length; r.posledny=w[11].key===anYear+'-'+String(anMonth+1).padStart(2,'0');
+      const exp=_anCatByMonth(false), k=w[11].key;
+      r.rank=Object.keys(exp.by).reduce((s,x)=>s+(exp.by[x][k]||0),0);
+      const P=buildPivotData(anTx({year:anYear,month:anMonth}),1,()=>0,{});
+      r.pivot=P.activeExpCats.reduce((s,c)=>s+Math.max(0,P.aggNetBucketOf(c)[0]),0);
+      r.notSpend=Object.keys(exp.by).some(x=>isNotSpendCat(x));
+      r.serie=document.querySelectorAll('#an-stack-leg span').length;
+      r.sm=document.querySelectorAll('#an-sm .sm').length;
+      r.rows=document.querySelectorAll('#an-rank-exp .rank-row').length;
+      setAnView('yearly', document.querySelector('#pg-analyza .an-tab[onclick*="yearly"]'));
+      r.rokOkno=_anChartWindow().every(x=>x.y===anYear);
+      setAnView('monthly', document.querySelector('#pg-analyza .an-tab[onclick*="monthly"]'));
+      r.stare=['an-pie','an-line','an-stack-inc'].filter(id=>document.getElementById(id)).length;
+    }catch(e){ r.err=e.message; }
+    return JSON.stringify(r); })()`));
+  ok('grafy Analýzy sa vyrenderujú bez výnimky', !g.err, g.err || '');
+  ok('okno grafov = 12 mesiacov končiacich zvoleným', g.okno === 12 && g.posledny, JSON.stringify(g));
+  ok('ročný pohľad = mesiace zvoleného roka', g.rokOkno === true);
+  ok('poradie výdavkov sedí so spotrebou v pivote', Math.abs(g.rank - g.pivot) < 1,
+     `graf=${g.rank?.toFixed(2)} pivot=${g.pivot?.toFixed(2)}`);
+  ok('odložené (sporenie/investície) nie sú v grafoch spotreby', g.notSpend === false);
+  ok('stĺpcový graf má najviac 6 sérií', g.serie >= 1 && g.serie <= 6, `sérií: ${g.serie}`);
+  ok('malé násobky aj poradie majú riadky', g.sm > 0 && g.rows > 0, `sm=${g.sm} rows=${g.rows}`);
+  ok('staré grafy (koláče, 14 čiar) sú preč', g.stare === 0);
+}
+
 // --- 14. v164: obnova zálohy musí ULOŽIŤ všetko, nielen priradiť do pamäte ---
 // importBackup() priradil reconciliations, syncCfg a ccLimit, ale nezavolal na ne
 // Store.set. Prežili len do najbližšieho saveD() — kto po obnove reloadol skôr, než

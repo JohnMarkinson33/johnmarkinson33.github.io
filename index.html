@@ -509,6 +509,35 @@ input[type=checkbox]{accent-color:var(--acc);cursor:pointer;width:13px;height:13
 .grid-2>.cs{margin:0;position:relative}
 .ctip{display:none;position:absolute;background:var(--s1);border:1px solid var(--bd-soft);border-radius:var(--r-2);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);pointer-events:none;z-index:10;white-space:nowrap;box-shadow:var(--el-2)}
 
+/* GRAFY ANALÝZY (v172, fáza 5) — poradie, legenda, malé násobky */
+.rank-sub{color:var(--mu);font-size:var(--fs-sm)}
+.rank{display:flex;flex-direction:column;gap:2px}
+.rank-row{display:grid;grid-template-columns:minmax(0,10em) minmax(40px,1fr) auto 3.4em;align-items:center;gap:var(--sp-3);padding:6px var(--sp-2);margin:0 calc(-1*var(--sp-2));border-radius:var(--r-1);cursor:pointer;font-size:var(--fs-md)}
+.rank-row:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.rank-n{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+.rank-n>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rank-bar{height:8px;border-radius:var(--r-1);background:color-mix(in srgb,var(--mu) 12%,transparent);overflow:hidden}
+.rank-bar>i{display:block;height:100%;border-radius:inherit;opacity:.85}
+.rank-a{font-family:var(--M);font-size:var(--fs-sm);text-align:right;white-space:nowrap}
+.rank-p{font-family:var(--M);font-size:var(--fs-xs);color:var(--mu);text-align:right;white-space:nowrap}
+.rank-more{align-self:flex-start;margin-top:var(--sp-1);background:none;border:none;color:var(--acc);font-size:var(--fs-sm);cursor:pointer;padding:var(--sp-1) 0}
+.rank-empty{color:var(--mu);font-size:var(--fs-md);padding:var(--sp-4) 0}
+.chart-leg{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);margin-top:var(--sp-3);font-size:var(--fs-sm);color:var(--mu)}
+.chart-leg span{display:inline-flex;align-items:center;gap:6px}
+.chart-leg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--sp-3)}
+.sm{padding:var(--sp-3);border:1px solid var(--bd-soft);border-radius:var(--r-2);cursor:pointer;min-width:0}
+.sm:hover{border-color:color-mix(in srgb,var(--cc) 55%,transparent)}
+.sm-hd{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);font-size:var(--fs-md)}
+.sm-v{font-family:var(--M);font-size:var(--fs-sm);white-space:nowrap}
+.sm-bars{display:flex;align-items:flex-end;gap:2px;height:40px;margin:var(--sp-3) 0 var(--sp-2);border-bottom:1px solid var(--bd-soft)}
+.sm-bars>i{flex:1;background:var(--cc);opacity:.35;border-radius:2px 2px 0 0}
+.sm-bars>i.on,.sm-bars.all>i{opacity:.9}
+.sm-f{display:flex;justify-content:space-between;gap:var(--sp-2);font-family:var(--M);font-size:var(--fs-xs);color:var(--mu);white-space:nowrap}
+.sm-up{color:var(--red)}.sm-dn{color:var(--grn)}
+@media(max-width:600px){.rank-row{grid-template-columns:minmax(0,7.5em) minmax(24px,1fr) auto 2.8em;gap:var(--sp-2)}.sm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}.sm{padding:var(--sp-2)}.sm-f span:first-child{overflow:hidden;text-overflow:ellipsis}}
+
 /* KONTINGENČNÁ TABUĽKA */
 .pivot-wrap{overflow-x:auto}
 .pivot{border-collapse:separate;border-spacing:0;font-size:var(--fs-md);min-width:100%}
@@ -839,7 +868,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v171</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v172</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie <span id="badge-unreviewed" style="display:none;background:var(--acc);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700;margin-left:3px"></span></button>
@@ -1306,57 +1335,30 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <div class="drill-total" id="an-drill-total"></div>
   </div>
 <div id="an-charts">
-<!-- CHARTS ROW 1: 2 pie charts -->
+<!-- v172 (fáza 5): menej grafov, lepšie otázky — poradie kategórií, mesačná spotreba, kategórie v čase -->
   <div class="grid-2 two-col">
     <div class="cs">
-      <div class="st">PODIEL VÝDAVKOV</div>
-      <canvas id="an-pie" height="240"></canvas>
-      <div id="an-pie-tip" class="ctip"></div>
+      <div class="card-hd"><div class="st" style="margin:0">KAM IDÚ PENIAZE</div><span class="rank-sub" id="an-rank-exp-sub"></span></div>
+      <div id="an-rank-exp" class="rank"></div>
     </div>
     <div class="cs">
-      <div class="st">PODIEL PRÍJMOV</div>
-      <canvas id="an-pie-inc" height="240"></canvas>
-      <div id="an-pie-inc-tip" class="ctip"></div>
+      <div class="card-hd"><div class="st" style="margin:0">ODKIAĽ PRICHÁDZAJÚ</div><span class="rank-sub" id="an-rank-inc-sub"></span></div>
+      <div id="an-rank-inc" class="rank"></div>
     </div>
   </div>
-  <!-- CHARTS ROW 2: 2 stacked bars -->
-  <div class="grid-2 two-col">
-    <div class="cs">
-      <div class="st" id="an-stack-title">VÝDAVKY PODĽA KATEGÓRIÍ</div>
+  <div class="cs">
+    <div class="card-hd"><div class="st" style="margin:0" id="an-stack-title">SPOTREBA PO MESIACOCH</div></div>
+    <div style="position:relative">
       <canvas id="an-stack" height="220"></canvas>
       <div id="an-stack-tip" class="ctip"></div>
     </div>
-    <div class="cs">
-      <div class="st" id="an-stack-inc-title">PRÍJMY PODĽA KATEGÓRIÍ</div>
-      <canvas id="an-stack-inc" height="220"></canvas>
-      <div id="an-stack-inc-tip" class="ctip"></div>
-    </div>
+    <div id="an-stack-leg" class="chart-leg"></div>
   </div>
-  <!-- LINE CHART -->
   <div class="cs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">VÝVOJ KATEGÓRIÍ V ČASE</div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <select id="an-line-year" onchange="renderAnLine()" style="font-size:10px;padding:4px 7px">
-          <option value="">Všetky roky</option>
-        </select>
-        <select id="an-line-month" onchange="renderAnLine()" style="font-size:10px;padding:4px 7px">
-          <option value="">Celý rok</option>
-          <option value="0">Január</option><option value="1">Február</option><option value="2">Marec</option>
-          <option value="3">Apríl</option><option value="4">Máj</option><option value="5">Jún</option>
-          <option value="6">Júl</option><option value="7">August</option><option value="8">September</option>
-          <option value="9">Október</option><option value="10">November</option><option value="11">December</option>
-        </select>
-        <button class="btn" style="font-size:10px;padding:3px 10px" onclick="anLineResetAll()">Zobraziť všetky</button>
-        <button class="btn" style="font-size:10px;padding:3px 10px" onclick="anLineHideAll()">Skryť všetky</button>
-      </div>
-    </div>
-    <div id="an-line-legend" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
-    <div style="position:relative">
-      <canvas id="an-line" height="240"></canvas>
-      <div id="an-line-tip" class="ctip"></div>
-    </div>
+    <div class="card-hd"><div class="st" style="margin:0">KATEGÓRIE V ČASE</div><span class="rank-sub" id="an-sm-sub"></span></div>
+    <div id="an-sm" class="sm-grid"></div>
   </div>
+</div>
 </div>
 </div><!-- /pg-analyza -->
 
@@ -9365,7 +9367,6 @@ function removeDrillLimit(){
 }
 
 // ==================== ANALYSIS / PIVOT ====================
-let anLineHidden = new Set();
 
 function setAnView(v, btn){
   anView=v;
@@ -10119,382 +10120,167 @@ function drillCat(catId,scope){
 }
 function closeDrill(){document.getElementById('an-drill').style.display='none';}
 
-// CHARTS
+// CHARTS (v172, fáza 5): mesačné rozlíšenie, max 5 sérií + zvyšok, malé násobky.
+// Všetko ide cez anTx() + getTxCatAmounts(); podkategórie sa zlievajú do rodiča (ako pivot).
+const _MN=['Jan','Feb','Mar','Apr','Máj','Jún','Júl','Aug','Sep','Okt','Nov','Dec'];
+let _anRankAll={exp:false,inc:false};
+
+// Okno grafov: ročný pohľad = mesiace roka, mesačný = 12 mesiacov končiacich zvoleným.
+function _anChartWindow(){
+  const out=[];
+  if(anView==='yearly'){ for(let m=0;m<12;m++) out.push({y:anYear,m}); }
+  else { for(let i=11;i>=0;i--){ const d=new Date(anYear,anMonth-i,1); out.push({y:d.getFullYear(),m:d.getMonth()}); } }
+  return out.map((o,i)=>({...o,key:`${o.y}-${String(o.m+1).padStart(2,'0')}`,
+    l:_MN[o.m]+((anView!=='yearly'&&(i===0||o.m===0))?` ’${String(o.y).slice(2)}`:''),
+    full:`${_MN[o.m]} ${o.y}`,
+    sel:anView==='yearly'||i===11}));
+}
+function _anCatRoot(cid){ if(!cid) return '__none'; const c=getCAT()[cid]; return (c&&c.parentId)||cid; }
+function _anCatInfo(r){
+  if(r==='__none') return {l:'Nezaradené',c:'#8a97a5'};
+  if(r==='__rest') return {l:'Zvyšok',c:'#6b7a88'};
+  const c=getCAT()[r]; return {l:c?.l||r,c:c?.c||'#4a6070'};
+}
+// {win, by:{root:{key:suma}}, tot:{root:suma v okne}} — výdavky = spotreba (bez notSpend),
+// vrátky v kategórii znižujú; záporné mesiace sa orežú na 0 (ako pôvodné grafy).
+function _anCatByMonth(isInc){
+  const win=_anChartWindow(), keys=new Set(win.map(w=>w.key)), by={};
+  anTx().forEach(t=>{
+    const d=eDate(t); if(!d) return;
+    const k=mKey(d); if(!keys.has(k)) return;
+    if(isInc&&!(t.amount>0)) return;
+    getTxCatAmounts(t).forEach(({category,amount})=>{
+      if(isInc){ if(!(amount>0)) return; }
+      else if(isNotSpendCat(category)) return;
+      const r=_anCatRoot(category);
+      (by[r]||(by[r]={}))[k]=(by[r][k]||0)+(isInc?amount:-amount);
+    });
+  });
+  const tot={};
+  Object.keys(by).forEach(r=>{
+    let s=0; win.forEach(w=>{ const v=Math.max(0,by[r][w.key]||0); by[r][w.key]=v; s+=v; });
+    if(s>0.005) tot[r]=s; else delete by[r];
+  });
+  return {win,by,tot};
+}
+
 function renderAnCharts(){
-  // Populate line chart year selector
-  const years=[...new Set(TX.map(t=>eDate(t)?.getFullYear()).filter(Boolean))].sort().reverse();
-  const ySel=document.getElementById('an-line-year');
-  if(ySel){
-    const cur=ySel.value;
-    ySel.innerHTML='<option value="">Všetky roky</option>'+years.map(y=>`<option value="${y}"${y==cur?'selected':''}>${y}</option>`).join('');
-  }
-  // expTx: ALL transactions — positive ones in expense categories act as refunds (reduce expense)
-  // Exclude isSplatka (credit card repayments) — they are internal transfers, not income
-  const _anAll=anTx();
-  const expTx=_anAll;
-  const incTx=_anAll.filter(t=>t.amount>0); // konzistencia: aj príjmy rešpektujú vylúčené tagy (ako mesačný pivot)
-  renderAnPie(expTx,'an-pie','an-pie-tip','výdavky');
-  renderAnPie(incTx,'an-pie-inc','an-pie-inc-tip','príjmy',true);
-  renderAnStack(expTx,'an-stack','an-stack-title',false);
-  renderAnStack(incTx,'an-stack-inc','an-stack-inc-title',true);
-  _syncAnLineToPivot();
-  renderAnLine();
+  const exp=_anCatByMonth(false), inc=_anCatByMonth(true);
+  _renderAnRank('exp',exp);
+  _renderAnRank('inc',inc);
+  _renderAnStackM(exp);
+  _renderAnSmall(exp);
 }
 
-function renderAnPie(txsIn,canvasId,tipId,label,isInc=false){
-  let txs=txsIn;
-  if(anView==='monthly') txs=txsIn.filter(t=>eDate(t).getFullYear()===anYear&&eDate(t).getMonth()===anMonth);
-  else txs=txsIn.filter(t=>eDate(t).getFullYear()===anYear);
+function _anPeriodLabel(){ return anView==='yearly'?String(anYear):`${_MN[anMonth]} ${anYear}`; }
 
-  const CAT=getCAT();
-  const bc={};
-  if(isInc){
-    txs.filter(t=>t.amount>0).forEach(t=>{getTxCatAmounts(t).forEach(({category,amount})=>{if(amount>0){const k=category||'__none';bc[k]=(bc[k]||0)+amount;}});});
-  } else {
-    // v165: odložené (sporenie/investície) nie sú spotreba — do koláča výdavkov nepatria
-    txs.forEach(t=>{getTxCatAmounts(t).forEach(({category,amount})=>{if(isNotSpendCat(category))return;const k=category||'__none';bc[k]=(bc[k]||0)+(amount<0?Math.abs(amount):-amount);});});
-    Object.keys(bc).forEach(k=>{if(bc[k]<=0)delete bc[k];});
-  }
-
-  const total=Object.values(bc).reduce((s,v)=>s+v,0);
-  const cv=document.getElementById(canvasId);if(!cv)return;
-  const ctx=cv.getContext('2d');
-  const W=cv.offsetWidth||300,H=220;
-  cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.width=W+'px';cv.style.height=H+'px';
-  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,W,H);
-  const tip=document.getElementById(tipId);
-
-  // HTML legend element (below canvas)
-  const legId=canvasId+'-leg';
-  let legEl=document.getElementById(legId);
-  if(!legEl){legEl=document.createElement('div');legEl.id=legId;legEl.style.cssText='display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:10px;';cv.parentNode.insertBefore(legEl,cv.nextSibling);}
-
-  if(!total){
-    ctx.fillStyle=document.body.classList.contains('light')?'#5a7a95':'#7a9ab5';ctx.font=`11px 'DM Mono',monospace`;ctx.textAlign='center';
-    ctx.fillText('Žiadne dáta',W/2,H/2);legEl.innerHTML='';return;
-  }
-
-  const cx=W/2,cy=H/2,r=Math.min(cx,cy)-14;
-  const ent=Object.entries(bc).sort((a,b)=>b[1]-a[1]);
-  let ang=-Math.PI/2;
-  const arcs=ent.map(([cid,val])=>{
-    const cat=cid==='__none'?{c:'#4a6070',l:'Nezaradené'}:(CAT[cid]||{c:'#4a6070',l:cid});
-    const sw=(val/total)*Math.PI*2;
-    const arc={cid,val,sw,startAng:ang,cat};
-    ang+=sw; return arc;
-  });
-
-  const isLight=()=>document.body.classList.contains('light');
-  function drawPie(hovIdx=-1){
-    ctx.clearRect(0,0,W,H);
-    arcs.forEach((arc,i)=>{
-      const isHov=i===hovIdx;const rr=isHov?r+6:r;
-      ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rr,arc.startAng,arc.startAng+arc.sw);ctx.closePath();
-      ctx.fillStyle=arc.cat.c+(isHov?'ff':'cc');ctx.fill();
-      ctx.strokeStyle=isLight()?'rgba(255,255,255,0.6)':'rgba(13,17,23,0.6)';ctx.lineWidth=1.5;ctx.stroke();
-      if(arc.val/total>0.06){
-        const mid=arc.startAng+arc.sw/2,rp=rr*.68;
-        ctx.fillStyle=lightenCheck(arc.cat.c);ctx.font=`bold 9px 'DM Mono',monospace`;ctx.textAlign='center';
-        ctx.fillText((arc.val/total*100).toFixed(0)+'%',cx+Math.cos(mid)*rp,cy+Math.sin(mid)*rp+3);
-      }
-    });
-    ctx.beginPath();ctx.arc(cx,cy,r*.5,0,Math.PI*2);ctx.fillStyle=isLight()?'#fff':'#161c24';ctx.fill();
-    ctx.fillStyle=isLight()?'#1a2a38':'#cdd9e5';ctx.font=`700 11px 'Syne',sans-serif`;ctx.textAlign='center';
-    ctx.fillText(fabs(total),cx,cy-1);
-    ctx.fillStyle=isLight()?'#5a7a95':'#7a9ab5';ctx.font=`9px 'DM Mono',monospace`;ctx.fillText(label,cx,cy+12);
-  }
-  drawPie();
-
-  legEl.innerHTML=ent.map(([cid,val])=>{
-    const cat=cid==='__none'?{c:'#4a6070',l:'Nezaradené'}:(CAT[cid]||{l:cid,c:'#4a6070'});
-    return`<span style="display:inline-flex;align-items:center;gap:4px;color:var(--mu);white-space:nowrap">
-      <span style="width:8px;height:8px;border-radius:50%;background:${cat.c};flex-shrink:0"></span>
-      ${cat.l} <span style="color:var(--txt)">${(val/total*100)<1?(val/total*100).toFixed(1):(val/total*100).toFixed(0)}%</span>
-    </span>`;
+// Poradie kategórií za zvolené obdobie — vodorovné pruhy namiesto koláča.
+function _renderAnRank(kind,{win,by}){
+  const el=document.getElementById('an-rank-'+kind); if(!el) return;
+  const sub=document.getElementById('an-rank-'+kind+'-sub');
+  const selKeys=win.filter(w=>w.sel).map(w=>w.key);
+  const rows=Object.keys(by).map(r=>({r,v:selKeys.reduce((s,k)=>s+(by[r][k]||0),0)})).filter(x=>x.v>0.005).sort((a,b)=>b.v-a.v);
+  const total=rows.reduce((s,x)=>s+x.v,0);
+  if(sub) sub.innerHTML=total?`${esc(_anPeriodLabel())} · <span class="rank-a">${fabs(total)}</span>`:esc(_anPeriodLabel());
+  if(!rows.length){ el.innerHTML=`<div class="rank-empty">Žiadne ${kind==='inc'?'príjmy':'výdavky'} v tomto období.</div>`; return; }
+  const LIM=6, all=_anRankAll[kind], max=rows[0].v, scope=anView==='yearly'?'yearly':'monthly';
+  const shown=all||rows.length<=LIM+1?rows:rows.slice(0,LIM);
+  let h=shown.map(({r,v})=>{
+    const ci=_anCatInfo(r), p=v/total*100;
+    return `<div class="rank-row" onclick="drillCat('${escA(r)}','${scope}')" title="${esc(ci.l)} — zobraziť transakcie">
+      <span class="rank-n"><span class="rank-dot" style="background:${ci.c}"></span><span>${esc(ci.l)}</span></span>
+      <span class="rank-bar"><i style="width:${(v/max*100).toFixed(1)}%;background:${ci.c}"></i></span>
+      <span class="rank-a">${fabs(v)}</span>
+      <span class="rank-p">${rows.length>1?(p<1?p.toFixed(1):p.toFixed(0))+' %':''}</span>
+    </div>`;
   }).join('');
-
-  makePinnable(cv,{
-    tipEl:tip,
-    redrawFn:idx=>drawPie(idx),
-    hitFn:e=>{
-      const rect=cv.getBoundingClientRect();
-      const mx=((e.clientX||e.touches?.[0]?.clientX||0)-rect.left)/rect.width*W;
-      const my=((e.clientY||e.touches?.[0]?.clientY||0)-rect.top)/rect.height*H;
-      const dx=mx-cx,dy=my-cy,dist=Math.sqrt(dx*dx+dy*dy);
-      if(dist<r*.5||dist>r)return -1;
-      let a=Math.atan2(dy,dx);if(a<-Math.PI/2)a+=Math.PI*2;
-      return arcs.findIndex(arc=>a>=arc.startAng&&a<arc.startAng+arc.sw);
-    },
-    tipFn:idx=>{const arc=arcs[idx];if(!arc)return null;return`<strong style="color:${arc.cat.c}">${arc.cat.l}</strong><br>${(arc.val/total*100).toFixed(1)}% · ${fabs(arc.val)}`;},
-    positionFn:(e,rect)=>({left:Math.min((e.clientX||0)-rect.left+12,W-150),top:Math.max((e.clientY||0)-rect.top-56,4)}),
-    borderColorFn:idx=>arcs[idx]?.cat.c,
-  });
+  if(rows.length>LIM+1) h+=`<button class="rank-more" onclick="_anRankAll.${kind}=!_anRankAll.${kind};renderAnCharts()">${all?'Menej':`+ ďalšie ${rows.length-LIM}`}</button>`;
+  el.innerHTML=h;
 }
 
-function renderAnStack(txsIn,canvasId,titleId,isInc=false){
-  // v165: výdavkový graf = spotreba (bez notSpend); + pseudo-kategória Nezaradené,
-  // aby výdavky bez kategórie neskončili ticho v 'ostatne'.
-  const catd=getCatD().filter(c=>isInc||!isNotSpendCat(c.id))
-    .concat(isInc?[]:[{id:'__none',l:'Nezaradené',c:'#8a97a5'}]);
-  const cv=document.getElementById(canvasId);if(!cv)return;
-  const tip=document.getElementById(canvasId+'-tip');
-  let xKeys=[],xLabel,getKey;
-  const mNames=['Jan','Feb','Mar','Apr','Máj','Jún','Júl','Aug','Sep','Okt','Nov','Dec'];
-  if(anView==='yearly'){
-    xKeys=Array.from({length:12},(_,i)=>String(i).padStart(2,'0'));
-    xLabel=m=>mNames[+m];
-    getKey=t=>String(eDate(t).getMonth()).padStart(2,'0');
-    document.getElementById(titleId).textContent=(isInc?'PRÍJMY':'VÝDAVKY')+' PODĽA KATEGÓRIÍ — '+anYear;
-    txsIn=txsIn.filter(t=>eDate(t).getFullYear()===anYear);
-  } else {
-    // Monthly view: days of month
-    const dim=new Date(anYear,anMonth+1,0).getDate();
-    xKeys=Array.from({length:dim},(_,i)=>String(i+1).padStart(2,'0'));
-    xLabel=d=>d;
-    getKey=t=>String(eDate(t).getDate()).padStart(2,'0');
-    document.getElementById(titleId).textContent=(isInc?'PRÍJMY':'VÝDAVKY')+' — '+mNames[anMonth]+' '+anYear;
-    txsIn=txsIn.filter(t=>eDate(t).getFullYear()===anYear&&eDate(t).getMonth()===anMonth);
+// Spotreba po mesiacoch: 12 stĺpcov, top 5 kategórií + zvyšok, zvolený mesiac zvýraznený.
+function _renderAnStackM({win,by,tot}){
+  const cv=document.getElementById('an-stack'); if(!cv) return;
+  const tip=document.getElementById('an-stack-tip'), leg=document.getElementById('an-stack-leg');
+  const ttl=document.getElementById('an-stack-title');
+  if(ttl) ttl.textContent=anView==='yearly'?`SPOTREBA PO MESIACOCH — ${anYear}`:'SPOTREBA PO MESIACOCH — POSLEDNÝCH 12';
+  const order=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  const top=order.slice(0,order.length>6?5:6), rest=order.slice(top.length);
+  const series=top.map(r=>({id:r,...(_anCatInfo(r))}));
+  const data={}; top.forEach(r=>data[r]=by[r]);
+  if(rest.length){
+    data.__rest={}; win.forEach(w=>{data.__rest[w.key]=rest.reduce((s,r)=>s+(by[r][w.key]||0),0);});
+    series.push({id:'__rest',l:`Zvyšok (${rest.length})`,c:'#6b7a88'});
   }
-  const data={};
-  catd.forEach(c=>{data[c.id]={};xKeys.forEach(k=>{data[c.id][k]=0;});});
-  txsIn.forEach(tx=>{
-    const k=getKey(tx);
-    getTxCatAmounts(tx).forEach(({category,amount})=>{
-      const cid=category||(isInc?'ostatne':'__none');
-      if(data[cid]!==undefined&&k!=null){
-        if(isInc){
-          if(amount>0) data[cid][k]=(data[cid][k]||0)+amount;
-        } else {
-          data[cid][k]=(data[cid][k]||0)+(amount<0?Math.abs(amount):-amount);
-          if(data[cid][k]<0) data[cid][k]=0;
-        }
-      }
-    });
-  });
-  const totals=xKeys.map(k=>catd.reduce((s,c)=>s+(data[c.id][k]||0),0));
+  const totals=win.map(w=>series.reduce((s,c)=>s+(data[c.id][w.key]||0),0));
   const maxM=Math.max(...totals,1);
+  const light=document.body.classList.contains('light');
+  const grid=light?'#d0d8e0':'#1c2733', mu=light?'#5a7a95':'#7a9ab5';
   const ctx=cv.getContext('2d');
   const W=cv.offsetWidth||500,H=220;
   cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.width=W+'px';cv.style.height=H+'px';
-  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,W,H);
-  const pd={l:52,r:10,t:10,b:30};
-  const cW=W-pd.l-pd.r,cH=H-pd.t-pd.b;
-  const bW=Math.max(2,cW/xKeys.length-2);
-  const getBarX=ki=>pd.l+(ki/xKeys.length)*cW+(cW/xKeys.length-bW)/2;
-  ctx.strokeStyle=document.body.classList.contains('light')?'#d0d8e0':'#1c2733';ctx.lineWidth=.5;
-  for(let i=0;i<=4;i++){
-    const y=pd.t+cH-(cH*i/4);
-    ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(W-pd.r,y);ctx.stroke();
-    ctx.fillStyle=document.body.classList.contains('light')?'#5a7a95':'#7a9ab5';ctx.font=`9px 'DM Mono',monospace`;ctx.textAlign='right';
-    ctx.fillText((maxM*i/4).toFixed(0)+'€',pd.l-4,y+3);
-  }
-  // Pinned tooltip via makePinnable
-  if(tip){
-    const _xKeys=xKeys,_data=data,_totals=totals,_catd=catd;
-    function redrawStack(hovKi=-1){
-      ctx.clearRect(0,0,W,H);
-      ctx.strokeStyle=document.body.classList.contains('light')?'#d0d8e0':'#1c2733';ctx.lineWidth=.5;
-      for(let i=0;i<=4;i++){
-        const y=pd.t+cH-(cH*i/4);
-        ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(W-pd.r,y);ctx.stroke();
-        ctx.fillStyle=document.body.classList.contains('light')?'#5a7a95':'#7a9ab5';ctx.font=`9px 'DM Mono',monospace`;ctx.textAlign='right';
-        ctx.fillText((maxM*i/4).toFixed(0)+'€',pd.l-4,y+3);
-      }
-      const labelStep=Math.max(1,Math.ceil(_xKeys.length/Math.max(1,Math.floor(cW/28))));
-      _xKeys.forEach((k,ki)=>{
-        const x=getBarX(ki);let yOff=pd.t+cH;
-        _catd.forEach(cat=>{
-          const v=_data[cat.id][k]||0;if(!v)return;
-          const bH=(v/maxM)*cH;yOff-=bH;
-          ctx.fillStyle=cat.c+(ki===hovKi?'ff':'cc');ctx.fillRect(x,yOff,bW,bH);
-          if(ki===hovKi){ctx.strokeStyle=cat.c;ctx.lineWidth=.5;ctx.strokeRect(x,yOff,bW,bH);}
-        });
-        if(ki%labelStep===0){
-          ctx.fillStyle=document.body.classList.contains('light')?'#5a7a95':'#7a9ab5';ctx.font=`8px 'DM Mono',monospace`;ctx.textAlign='center';
-          ctx.fillText(xLabel(k),x+bW/2,H-5);
-        }
-      });
-    }
-    redrawStack();
-    makePinnable(cv,{
-      tipEl:tip,
-      redrawFn:idx=>redrawStack(idx),
-      hitFn:e=>{
-        const rect=cv.getBoundingClientRect();
-        const mx=((e.clientX||e.touches?.[0]?.clientX||0)-rect.left)/rect.width*W;
-        const ki=Math.round((mx-pd.l-bW/2)/(cW/_xKeys.length));
-        return(ki>=0&&ki<_xKeys.length&&_totals[ki]>0)?ki:-1;
-      },
-      tipFn:idx=>{
-        if(idx<0)return null;
-        const k=_xKeys[idx];const total=_totals[idx];if(!total)return null;
-        let html=`<strong>${xLabel(k)}</strong><br>`;
-        _catd.filter(cat=>_data[cat.id][k]>0).sort((a,b)=>_data[b.id][k]-_data[a.id][k]).forEach(cat=>{
-          const v=_data[cat.id][k];
-          html+=`<span style="color:${cat.c}">■</span> ${cat.l}: ${fabs(v)} (${(v/total*100).toFixed(0)}%)<br>`;
-        });
-        return html+`<strong>Spolu: ${fabs(total)}</strong>`;
-      },
-      positionFn:(e,rect)=>({left:Math.min((e.clientX||0)-rect.left+12,W-180),top:10}),
-      borderColorFn:()=>'var(--acc)',
-    });
-  } else {
-    // No tip element, just draw
-    const labelStep=Math.max(1,Math.ceil(xKeys.length/Math.max(1,Math.floor(cW/28))));
-    xKeys.forEach((k,ki)=>{
-      const x=getBarX(ki);let yOff=pd.t+cH;
-      catd.forEach(cat=>{const v=data[cat.id][k]||0;if(!v)return;const bH=(v/maxM)*cH;yOff-=bH;ctx.fillStyle=cat.c+'cc';ctx.fillRect(x,yOff,bW,bH);});
-      if(ki%labelStep===0){ctx.fillStyle=document.body.classList.contains('light')?'#5a7a95':'#7a9ab5';ctx.font=`8px 'DM Mono',monospace`;ctx.textAlign='center';ctx.fillText(xLabel(k),x+bW/2,H-5);}
-    });
-  }
-}
-
-// Vývoj kategórií sleduje zvolené obdobie pivotu: ročný → celý rok (mesiace), mesačný → daný mesiac (dni)
-function _syncAnLineToPivot(){
-  const yEl=document.getElementById('an-line-year'), mEl=document.getElementById('an-line-month');
-  if(!yEl||!mEl) return;
-  if(yEl.options.length<=1){
-    const ys=[...new Set(TX.filter(t=>t.date).map(t=>eDate(t).getFullYear()))].sort();
-    yEl.innerHTML='<option value="">Všetky roky</option>'+ys.map(y=>`<option value="${y}">${y}</option>`).join('');
-  }
-  if(![...yEl.options].some(o=>o.value===String(anYear))){
-    const o=document.createElement('option'); o.value=String(anYear); o.textContent=String(anYear); yEl.appendChild(o);
-  }
-  yEl.value=String(anYear);
-  mEl.value = anView==='monthly' ? String(anMonth) : '';
-}
-function renderAnLine(){
-  const selYear=document.getElementById('an-line-year')?.value;
-  const selMStr=document.getElementById('an-line-month')?.value;
-  const selMonth=selMStr!==''&&selMStr!=null?+selMStr:null;
-  // Use all transactions — positive ones in expense categories offset the totals
-  let txs=TX.filter(t=>t.date);
-  if(selYear) txs=txs.filter(t=>eDate(t).getFullYear()===+selYear);
-  if(selYear&&selMonth!==null) txs=txs.filter(t=>eDate(t).getMonth()===selMonth);
-
-  // keys: if year+month selected → individual days, if year only → months, else → months
-  let keys=[],getKey,xLabel;
-  const useDaily=selYear&&selMonth!==null;
-  if(useDaily){
-    const yr=+selYear,mo=selMonth;
-    const dim=new Date(yr,mo+1,0).getDate();
-    keys=Array.from({length:dim},(_,i)=>String(i+1).padStart(2,'0'));
-    getKey=t=>String(eDate(t).getDate()).padStart(2,'0');
-    xLabel=d=>d+'.';
-  } else {
-    keys=[...new Set(txs.map(t=>mKey(eDate(t))).filter(Boolean))].sort();
-    getKey=t=>mKey(eDate(t));
-    const mN=['Jan','Feb','Mar','Apr','Máj','Jún','Júl','Aug','Sep','Okt','Nov','Dec'];
-    // European format: "Máj 26" (month name + 2-digit year) for full period, "Máj" for single year
-    xLabel=selYear
-      ? k=>mN[+k.split('-')[1]-1]||k.slice(5)
-      : k=>{const[yr,mo]=k.split('-');return`${mN[+mo-1]||mo} ${yr.slice(2)}`;};
-  }
-  if(!keys.length)return;
-  const catd=getCatD().filter(c=>c.id!=='sporenie');
-  const data={};
-  catd.forEach(c=>{data[c.id]={};keys.forEach(k=>{data[c.id][k]=0;});});
-  txs.forEach(tx=>{
-    const k=getKey(tx); if(!k)return;
-    getTxCatAmounts(tx).forEach(({category,amount})=>{
-      const cid=category;
-      if(cid&&data[cid]!==undefined){
-        data[cid][k]=(data[cid][k]||0)+(amount<0?Math.abs(amount):-amount);
-        if(data[cid][k]<0) data[cid][k]=0;
-      }
-    });
-  });
-  const activeCats=catd.filter(c=>keys.some(k=>data[c.id][k]>0));
-  const legend=document.getElementById('an-line-legend');
-  legend.innerHTML=activeCats.map(cat=>{
-    const hidden=anLineHidden.has(cat.id);
-    return`<div class="cat-chip" style="cursor:pointer;opacity:${hidden?.4:1};border-color:${hidden?'var(--bd)':cat.c}" onclick="anLineToggle('${cat.id}')">
-      <div class="cat-chip-dot" style="background:${cat.c}"></div>
-      <span class="cat-chip-label" style="color:${hidden?'var(--mu)':cat.c}">${cat.l}</span>
-    </div>`;
-  }).join('');
-  const cv=document.getElementById('an-line');if(!cv)return;
-  const ctx=cv.getContext('2d');
-  const W=cv.offsetWidth||700,H=240;
-  cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.width=W+'px';cv.style.height=H+'px';
-  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,W,H);
-  const visCats=activeCats.filter(c=>!anLineHidden.has(c.id));
-  const allVals=visCats.flatMap(c=>keys.map(k=>data[c.id][k]));
-  const maxV=Math.max(...allVals,1);
-  const pd={l:56,r:14,t:14,b:28};
-  const cW=W-pd.l-pd.r,cH=H-pd.t-pd.b;
-  function drawLines(){
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const pd={l:52,r:8,t:10,b:24};
+  const cW=W-pd.l-pd.r,cH=H-pd.t-pd.b,slot=cW/win.length,bW=Math.max(4,Math.min(36,slot*.62));
+  const bx=i=>pd.l+i*slot+(slot-bW)/2;
+  const hasSel=anView!=='yearly';
+  function draw(hov=-1){
     ctx.clearRect(0,0,W,H);
-    ctx.strokeStyle=document.body.classList.contains('light')?'#d0d8e0':'#1c2733';ctx.lineWidth=.5;
-    for(let i=0;i<=5;i++){
-      const y=pd.t+cH-(cH*i/5);
-      ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(W-pd.r,y);ctx.stroke();
-      ctx.fillStyle=document.body.classList.contains('light')?'#5a7a95':'#7a9ab5';ctx.font=`9px 'DM Mono',monospace`;ctx.textAlign='right';
-      ctx.fillText((maxV*i/5).toFixed(0)+'€',pd.l-4,y+3);
-    }
-    const step=Math.max(1,Math.ceil(keys.length/10));
-    keys.forEach((k,ki)=>{
-      if(ki%step===0){
-        const x=pd.l+(ki/(keys.length-1||1))*cW;
-        ctx.fillStyle=document.body.classList.contains('light')?'#5a7a95':'#7a9ab5';ctx.font=`8px 'DM Mono',monospace`;ctx.textAlign='center';
-        ctx.fillText(xLabel(k),x,H-4);
-      }
-    });
-    visCats.forEach(cat=>{
-      const pts=keys.map((k,ki)=>({x:pd.l+(ki/(keys.length-1||1))*cW,y:pd.t+cH-(data[cat.id][k]/maxV)*cH,v:data[cat.id][k],k}));
-      ctx.beginPath();ctx.strokeStyle=cat.c;ctx.lineWidth=2;ctx.lineJoin='round';
-      pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
-      ctx.stroke();
-      // No dots by default — shown only on hover in drawWithHov
+    ctx.strokeStyle=grid;ctx.lineWidth=.5;ctx.fillStyle=mu;ctx.font=`10px 'DM Mono',monospace`;ctx.textAlign='right';
+    for(let i=0;i<=4;i++){const y=pd.t+cH-(cH*i/4);ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(W-pd.r,y);ctx.stroke();ctx.fillText(Math.round(maxM*i/4).toLocaleString('sk-SK')+' €',pd.l-6,y+3);}
+    const step=slot<30?2:1;
+    win.forEach((w,i)=>{
+      let y=pd.t+cH; const dim=hasSel&&!w.sel&&i!==hov;
+      series.forEach(s=>{const v=data[s.id][w.key]||0;if(!v)return;const h=v/maxM*cH;y-=h;ctx.fillStyle=s.c+(dim?'66':(i===hov?'ff':'d9'));ctx.fillRect(bx(i),y,bW,h);});
+      if(i%step===0||w.sel&&hasSel){ctx.fillStyle=w.sel&&hasSel?(light?'#1a2a38':'#cdd9e5'):mu;ctx.font=`${w.sel&&hasSel?'600 ':''}10px 'Inter',sans-serif`;ctx.textAlign='center';ctx.fillText(w.l,bx(i)+bW/2,H-6);}
     });
   }
-  drawLines();
-  const tip=document.getElementById('an-line-tip');
-  const ptsMap={};
-  visCats.forEach(cat=>{ptsMap[cat.id]=keys.map((k,ki)=>({x:pd.l+(ki/(keys.length-1||1))*cW,y:pd.t+cH-(data[cat.id][k]/maxV)*cH,v:data[cat.id][k],k}));});
-
-  function drawWithHov(ki=-1){
-    drawLines();
-    if(ki>=0&&ki<keys.length){
-      const x=pd.l+(ki/(keys.length-1||1))*cW;
-      ctx.save();ctx.strokeStyle='rgba(200,240,96,.25)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
-      ctx.beginPath();ctx.moveTo(x,pd.t);ctx.lineTo(x,pd.t+cH);ctx.stroke();ctx.setLineDash([]);
-      visCats.forEach(cat=>{
-        const p=ptsMap[cat.id]?.[ki];if(!p)return;
-        ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle=cat.c;ctx.fill();
-        ctx.strokeStyle=document.body.classList.contains('light')?'rgba(255,255,255,.8)':'rgba(13,17,23,.8)';ctx.lineWidth=1.5;ctx.stroke();
-      });
-      ctx.restore();
-    }
-  }
+  draw();
+  if(leg) leg.innerHTML=series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.l)}</span>`).join('');
   makePinnable(cv,{
-    tipEl:tip,
-    redrawFn:idx=>drawWithHov(idx),
-    hitFn:e=>{
-      const rect=cv.getBoundingClientRect();
-      const mx=((e.clientX||e.touches?.[0]?.clientX||0)-rect.left)/rect.width*W;
-      return Math.min(keys.length-1,Math.max(0,Math.round((mx-pd.l)/cW*(keys.length-1))));
+    tipEl:tip, redrawFn:i=>draw(i),
+    hitFn:e=>{const r=cv.getBoundingClientRect();const mx=((e.clientX||e.touches?.[0]?.clientX||0)-r.left)/r.width*W;const i=Math.floor((mx-pd.l)/slot);return i>=0&&i<win.length&&totals[i]>0?i:-1;},
+    tipFn:i=>{
+      if(i<0||!totals[i]) return null;
+      const w=win[i];let h=`<strong>${w.full}</strong><br>`;
+      series.filter(s=>(data[s.id][w.key]||0)>0).sort((a,b)=>data[b.id][w.key]-data[a.id][w.key]).forEach(s=>{
+        const v=data[s.id][w.key];h+=`<span style="color:${s.c}">■</span> ${esc(s.l)}: <span style="font-family:var(--M)">${fabs(v)}</span><br>`;
+      });
+      return h+`<strong>Spolu: <span style="font-family:var(--M)">${fabs(totals[i])}</span></strong>`;
     },
-    tipFn:idx=>{
-      if(idx<0||!visCats.length)return null;
-      const k=keys[idx];let html=`<strong>${xLabel(k)}</strong>`;let anyVal=false;
-      visCats.forEach(cat=>{const v=data[cat.id][k];if(v>0){html+=`<br><span style="color:${cat.c}">■</span> ${cat.l}: ${fabs(v)}`;anyVal=true;}});
-      return anyVal?html:null;
-    },
-    positionFn:(e,rect)=>({left:Math.min((e.clientX||0)-rect.left+14,W-180),top:pd.t+4}),
+    positionFn:(e,r)=>({left:Math.max(4,Math.min((e.clientX||0)-r.left+12,W-200)),top:10}),
     borderColorFn:()=>'var(--acc)',
   });
 }
 
-function anLineToggle(catId){
-  if(anLineHidden.has(catId)) anLineHidden.delete(catId);
-  else anLineHidden.add(catId);
-  renderAnLine();
-}
-function anLineResetAll(){anLineHidden.clear();renderAnCharts();}
-function anLineHideAll(){
-  getCatD().forEach(c=>anLineHidden.add(c.id));
-  renderAnLine();
+// Malé násobky: každá kategória vlastný mini stĺpcový graf (vlastná mierka), zoradené podľa sumy.
+function _renderAnSmall({win,by,tot}){
+  const el=document.getElementById('an-sm'); if(!el) return;
+  const sub=document.getElementById('an-sm-sub');
+  if(sub) sub.textContent=anView==='yearly'?`${anYear} · každá vo vlastnej mierke`:'posledných 12 mesiacov · každá vo vlastnej mierke';
+  const order=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  if(!order.length){ el.innerHTML='<div class="rank-empty">Žiadne výdavky v tomto období.</div>'; return; }
+  const scope=anView==='yearly'?'yearly':'monthly';
+  // priemer len cez mesiace, ktoré už nastali (rok do dneška nezriedi priemer budúcimi nulami)
+  const now=new Date(), nowKey=mKey(now);
+  const past=win.filter(w=>w.key<=nowKey); const nPast=Math.max(1,past.length);
+  el.innerHTML=order.map(r=>{
+    const ci=_anCatInfo(r), vals=win.map(w=>by[r][w.key]||0), mx=Math.max(...vals,0.01);
+    const avg=past.reduce((s,w)=>s+(by[r][w.key]||0),0)/nPast;
+    let head, foot;
+    if(anView==='yearly'){ head=fabs(tot[r]); foot=`<span>Ø ${fabs(avg)} / mes.</span>`; }
+    else {
+      const cur=vals[vals.length-1], d=avg>0?(cur-avg)/avg*100:0;
+      head=fabs(cur);
+      foot=`<span>Ø ${fabs(avg)}</span>`+(avg>0&&cur>0?`<span class="${d>15?'sm-up':d<-15?'sm-dn':''}">${d>0?'+':''}${d.toFixed(0)} %</span>`:'');
+    }
+    const bars=win.map((w,i)=>`<i class="${w.sel&&anView!=='yearly'?'on':''}" style="height:${Math.max(vals[i]>0?4:0,vals[i]/mx*100).toFixed(1)}%" title="${w.full}: ${fabs(vals[i])}"></i>`).join('');
+    return `<div class="sm" style="--cc:${ci.c}" onclick="drillCat('${escA(r)}','${scope}')">
+      <div class="sm-hd"><span class="rank-n"><span class="rank-dot" style="background:${ci.c}"></span><span>${esc(ci.l)}</span></span><span class="sm-v">${head}</span></div>
+      <div class="sm-bars${anView==='yearly'?' all':''}">${bars}</div>
+      <div class="sm-f">${foot}</div>
+    </div>`;
+  }).join('');
 }
 
 function renderCashflow(){
@@ -12961,4 +12747,3 @@ document.addEventListener('scroll', e => {
 </div>
 </body>
 </html>
-</div><!-- /an-charts -->
