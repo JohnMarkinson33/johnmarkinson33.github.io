@@ -10138,7 +10138,7 @@ function _anChartWindow(){
 function _anCatRoot(cid){ if(!cid) return '__none'; const c=getCAT()[cid]; return (c&&c.parentId)||cid; }
 function _anCatInfo(r){
   if(r==='__none') return {l:'Nezaradené',c:'#8a97a5'};
-  if(r==='__rest') return {l:'Zvyšok',c:'#6b7a88'};
+  if(r==='__rest') return {l:'Zvyšok',c:'#4b5866'};
   const c=getCAT()[r]; return {l:c?.l||r,c:c?.c||'#4a6070'};
 }
 // {win, by:{root:{key:suma}}, tot:{root:suma v okne}} — výdavky = spotreba (bez notSpend),
@@ -10210,10 +10210,12 @@ function _renderAnStackM({win,by,tot}){
   const data={}; top.forEach(r=>data[r]=by[r]);
   if(rest.length){
     data.__rest={}; win.forEach(w=>{data.__rest[w.key]=rest.reduce((s,r)=>s+(by[r][w.key]||0),0);});
-    series.push({id:'__rest',l:`Zvyšok (${rest.length})`,c:'#6b7a88'});
+    series.push({id:'__rest',l:`Zvyšok (${rest.length})`,c:'#4b5866'});
   }
   const totals=win.map(w=>series.reduce((s,c)=>s+(data[c.id][w.key]||0),0));
-  const maxM=Math.max(...totals,1);
+  // os Y na „pekných" hodnotách (1·2·2,5·5 × 10^n), nie na surovom maxime
+  const _st=(()=>{const raw=Math.max(...totals,1)/4,p=10**Math.floor(Math.log10(raw));return [1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);})();
+  const maxM=_st*4;
   const light=document.body.classList.contains('light');
   const grid=light?'#d0d8e0':'#1c2733', mu=light?'#5a7a95':'#7a9ab5';
   const ctx=cv.getContext('2d');
@@ -10227,11 +10229,11 @@ function _renderAnStackM({win,by,tot}){
   function draw(hov=-1){
     ctx.clearRect(0,0,W,H);
     ctx.strokeStyle=grid;ctx.lineWidth=.5;ctx.fillStyle=mu;ctx.font=`10px 'DM Mono',monospace`;ctx.textAlign='right';
-    for(let i=0;i<=4;i++){const y=pd.t+cH-(cH*i/4);ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(W-pd.r,y);ctx.stroke();ctx.fillText(Math.round(maxM*i/4).toLocaleString('sk-SK')+' €',pd.l-6,y+3);}
+    for(let i=0;i<=4;i++){const y=pd.t+cH-(cH*i/4);ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(W-pd.r,y);ctx.stroke();ctx.fillText((_st*i).toLocaleString('sk-SK')+' €',pd.l-6,y+3);}
     const step=slot<30?2:1;
     win.forEach((w,i)=>{
       let y=pd.t+cH; const dim=hasSel&&!w.sel&&i!==hov;
-      series.forEach(s=>{const v=data[s.id][w.key]||0;if(!v)return;const h=v/maxM*cH;y-=h;ctx.fillStyle=s.c+(dim?'66':(i===hov?'ff':'d9'));ctx.fillRect(bx(i),y,bW,h);});
+      series.forEach(s=>{const v=data[s.id][w.key]||0;if(!v)return;const h=v/maxM*cH;y-=h;ctx.fillStyle=s.c+(dim?'73':(i===hov?'ff':'d9'));ctx.fillRect(bx(i),y,bW,h);});
       if(i%step===0||w.sel&&hasSel){ctx.fillStyle=w.sel&&hasSel?(light?'#1a2a38':'#cdd9e5'):mu;ctx.font=`${w.sel&&hasSel?'600 ':''}10px 'Inter',sans-serif`;ctx.textAlign='center';ctx.fillText(w.l,bx(i)+bW/2,H-6);}
     });
   }
@@ -10263,16 +10265,19 @@ function _renderAnSmall({win,by,tot}){
   const scope=anView==='yearly'?'yearly':'monthly';
   // priemer len cez mesiace, ktoré už nastali (rok do dneška nezriedi priemer budúcimi nulami)
   const now=new Date(), nowKey=mKey(now);
-  const past=win.filter(w=>w.key<=nowKey); const nPast=Math.max(1,past.length);
+  const past=win.filter(w=>w.key<=nowKey&&(anView==='yearly'||!w.sel)); const nPast=Math.max(1,past.length);
+  const avgTitle=anView==='yearly'?'priemer za uplynulé mesiace roka':'priemer predchádzajúcich 11 mesiacov';
   el.innerHTML=order.map(r=>{
     const ci=_anCatInfo(r), vals=win.map(w=>by[r][w.key]||0), mx=Math.max(...vals,0.01);
     const avg=past.reduce((s,w)=>s+(by[r][w.key]||0),0)/nPast;
     let head, foot;
-    if(anView==='yearly'){ head=fabs(tot[r]); foot=`<span>Ø ${fabs(avg)} / mes.</span>`; }
+    if(anView==='yearly'){ head=fabs(tot[r]); foot=`<span title="${avgTitle}">Ø ${fabs(avg)} / mes.</span>`; }
     else {
       const cur=vals[vals.length-1], d=avg>0?(cur-avg)/avg*100:0;
-      head=fabs(cur);
-      foot=`<span>Ø ${fabs(avg)}</span>`+(avg>0&&cur>0?`<span class="${d>15?'sm-up':d<-15?'sm-dn':''}">${d>0?'+':''}${d.toFixed(0)} %</span>`:'');
+      head=cur>0.005?fabs(cur):'—';
+      // nad 3× priemer je percento len šum (+1180 %) — ukáž násobok
+      const dTxt=d>200?`${(cur/avg).toFixed(cur/avg<10?1:0).replace('.',',')}× Ø`:`${d>0?'+':''}${d.toFixed(0)} %`;
+      foot=`<span title="${avgTitle}">Ø ${fabs(avg)}</span>`+(avg>0&&cur>0?`<span class="${d>15?'sm-up':d<-15?'sm-dn':''}">${dTxt}</span>`:'');
     }
     const bars=win.map((w,i)=>`<i class="${w.sel&&anView!=='yearly'?'on':''}" style="height:${Math.max(vals[i]>0?4:0,vals[i]/mx*100).toFixed(1)}%" title="${w.full}: ${fabs(vals[i])}"></i>`).join('');
     return `<div class="sm" style="--cc:${ci.c}" onclick="drillCat('${escA(r)}','${scope}')">
