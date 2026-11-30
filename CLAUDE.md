@@ -71,6 +71,26 @@ zabava, cestovanie, sluzby, sporenie, ostatne. Testovacie dáta **nesmú** kolid
 - CSS base rules musia byť **pred** media queries pri rovnakej špecificite.
 - Pivot má **viac builderov** príjmových riadkov — zmena v jednom nestačí.
 
+## Dizajnová vrstva (od v166)
+
+Tokeny žijú v `:root`. **Nové UI berie hodnoty výhradne odtiaľto** — žiadne nové
+natvrdo písané px.
+
+| Skupina | Tokeny |
+|---|---|
+| Fonty | `--S` Inter (telo, UI, popisky) · `--M` DM Mono (**čísla**) · `--H` Syne (displej, nadpisy) |
+| Veľkosti | `--fs-xs` 10 · `--fs-sm` 11 · `--fs-md` 13 · `--fs-lg` 16 · `--fs-xl` 20 · `--fs-2xl` 24 · `--fs-3xl` 32 |
+| Raster | `--sp-1` 4 · `--sp-2` 8 · `--sp-3` 12 · `--sp-4` 16 · `--sp-5` 24 · `--sp-6` 32 |
+| Tvar | `--r-1` 4 · `--r-2` 8 · `--r-3` 12 · `--bd-soft` · `--el-1` · `--el-2` |
+
+**Pravidlo fontu:** mono je na **čísla**, nie na text. Suma, dátum, počet, percento →
+`var(--M)`. Popisok, nadpis, tlačidlo, poznámka → zdedí `--S`, nepísať font-family.
+Keď číslo nedostane `--M` výslovne, vyjde v sanse — a stĺpce sa rozídu.
+
+**Zdedený dlh (fáza 3):** ~785 inline `font-size` deklarácií a paddingy mimo rastra
+ostali po starom. Prepisovať ich plošne je horšie než ich nechať — CSS by bežalo na
+škále a inline štýly na starých hodnotách. Preberajú sa **obrazovka po obrazovke**.
+
 ## Perzistencia
 Nové nastavenia sa musia pridať na **všetkých 7 miest** perzistencie
 (vzor: `reconciliations`, `syncCfg`). Pred pridaním nového kľúča si nájdi všetkých 7

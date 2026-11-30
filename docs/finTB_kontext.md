@@ -1,11 +1,11 @@
-# finTB — referenčný kontext (stav v165, november 2026)
+# finTB — referenčný kontext (stav v166, november 2026)
 
 > Tento súbor sa **nenačítava automaticky**. Otvor ho, len keď je téma relevantná.
 > Trvalé pravidlá sú v `/CLAUDE.md`.
 
 ---
 
-## 1. História v134 → v165
+## 1. História v134 → v166
 
 **v134–v137 (Balík 8 — multibank):** `_anBank` scope ('tatra' default), párové presuny,
 Revolut poplatky, Slsp `bankCat`, `_accClearTxs`, Slsp stávková kniha.
@@ -189,6 +189,36 @@ mesiacoch a súčty naprieč Dashboardom, pivotom aj Budgetom sedia na jedno č�
 *Zámerne mimo rozsahu (fáza 2):* tagy, ostatné grafy Dashboardu, prerobenie Budgetu
 na súčet transakcií a celá vizuálna vrstva (dizajnové tokeny, typografická škála,
 presun monospace len na čísla).
+
+**v166 (dizajnové tokeny, mono z tela na čísla — fáza 2 UX auditu):** poznámka
+„vyzerá to ako spravené s AI" mala merateľné príčiny, nie dojmové: telo appky bežalo
+v DM Mono, 16 rôznych veľkostí písma, 75 % textu pod 12 px, padding používal každé celé
+číslo 1–14 px a **1 572 inline `style=` proti 509 riadkom CSS**. Pri takom pomere je
+konzistencia technicky nemožná — nie je ju kde držať.
+
+*Token vrstva v `:root`:* `--S` Inter (telo a UI), `--M` DM Mono (**čísla**),
+`--H` Syne (displej); typografická škála `--fs-xs…--fs-3xl`; raster 4 px
+`--sp-1…--sp-6`; rádiusy `--r-1…--r-3`, mäkký okraj `--bd-soft`, elevácia
+`--el-1/--el-2`. Pravidlá sú v `CLAUDE.md` → *Dizajnová vrstva*.
+
+*Čo sa zmenilo viditeľne:* 29 pravidiel UI (nav, taby, tlačidlá, formuláre, popisky)
+prešlo do Inter. Čísla ostali v mono a pribudli tam, kde predtým len **dedili** mono
+z `<body>` a po prepnutí by vypadli do sansu: sumy v tabuľke transakcií, dátumy,
+bunky pivotu, drilldown, rozpočtové čísla, hodnoty v modáli, dedup log, číselné vstupy.
+`body` dostalo `font-variant-numeric:tabular-nums`. Dlaždicové čísla (`.sc-v`)
+zo Syne do mono — Syne je displejový font, na scanovanie čísel zlý. Povrchy (karty,
+modál, pivot) majú mäkší okraj a jemný tieň namiesto tvrdého rámčeka.
+
+*Čo sa zámerne NEzmenilo:* 785 inline `font-size` deklarácií a off-raster paddingy.
+Prepísať ich plošne by znamenalo, že CSS beží na škále a inline štýly na starých
+hodnotách — teda **viac** nejednotnosti, nie menej. Patria do fázy 3, kde sa preberá
+obrazovka po obrazovke. Tokeny sú zatiaľ použité len tam, kde hodnota už na škále
+sedela, takže sa nič neposunulo.
+
+*Overené:* golden pivot byte-identický (presne tá kontrola, ktorú si audit pýta —
+ak sa pri dizajnovej zmene pohne, zásah vytiekol), 60/60 testov, žiadny vodorovný
+pretok ani orezaný text na 375 px ani 1 100 px na šiestich obrazovkách, svetlý
+aj tmavý režim.
 
 ---
 
