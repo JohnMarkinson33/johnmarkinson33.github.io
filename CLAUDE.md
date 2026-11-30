@@ -30,6 +30,8 @@ Postup vždy: `grep -n "kotva"` → `sed -n 'X,Yp'` na cieľový blok → až po
    nikdy neriešiť problém tým, že sa nahradí prvý výskyt.
 3. Syntax check inline scriptov: `node tests/syntax.mjs`
 4. `npm test` v `tests/` — jsdom smoke + **golden pivot snapshot musí byť byte-identický**.
+   V git worktree chýba `tests/node_modules` (je v `.gitignore`) — namiesto inštalácie
+   ho prepoj z hlavného checkoutu (junction na `C:\Claude\fitTB\tests\node_modules`).
 5. Bump verzie v `title="verzia buildu">vNN` (sekvenčne: v159 → v160 → …).
 6. Commit s popisom zmeny, `git push` = deploy na GitHub Pages.
 
@@ -80,6 +82,18 @@ zabava, cestovanie, sluzby, sporenie, ostatne. Testovacie dáta **nesmú** kolid
 - Stránka `pg-prehlady` je dnes modul **Pravidelné platby**; porovnanie období,
   cashflow a miera úspor žijú v Analýze → tab **Trendy** (`#an-trends`, `renderTrends()`).
 - Čerpanie cyklu kreditky počíta **jedine** `ccCycleStats()`.
+- **Detail transakcie** (`#m-det`, v171) má tri vrstvy: prilepená hlavička
+  (`_renderDetHead`) · časté polia (kategória, poznámka, tagy) · pokročilé **čipy**
+  (`#md-chips .dchip[data-panel]`) · zbalené `<details>` (Údaje z banky, Upraviť
+  zobrazenie). **Každý čip otvára inline panel** (`data-panel-body`) — žiadne mini-modály,
+  `prompt` ani `alert`. Nová pokročilá funkcia = čip + panel + kľúč v `_detAvail`
+  (kedy je dostupná, vrátane modulov), `_detActive` (kedy je zapnutá → panel otvorený
+  pri otvorení) a prípadne `_detRenderPanel` (obsah sa skladá pri otvorení). Výnimka:
+  split má súhrn priamo v riadku Kategória, jeho panel sa sám neotvára.
+  Id `md-*` sa viažu na `openDet`/`autoSaveDet`/shared/debtLinks — **nepremenovávať**
+  (smoke test stráži ich prítomnosť).
+- Split editor je **jeden kód** pre modál `m-split` (zo zoznamu) aj panel v detaile:
+  `openSplitModal(id, inDet)` + `_spEl()` prepína `split-*` ↔ `md-split-*`.
 - **Grafy Analýzy** (v172): mesačné rozlíšenie (nikdy denné), max 5 sérií + „Zvyšok",
   zvyšok cez malé násobky. Dáta jedine z `_anCatByMonth()`; súčet poradia = spotreba
   v pivote (stráži test). Žiadne koláče.
@@ -107,6 +121,11 @@ nie vymýšľať nové: `.pg-head/.pg-title/.pg-sub` (hlavička stránky), `.fil
 namiesto koláča), `.chart-leg` (HTML legenda), `.sm-grid/.sm` (malé násobky). V pivote: `tr.psec` = hlavička sekcie,
 `td.cat-cell.sub` = podkategória, heatmapu počíta **`_pivotHeat()`** po vykreslení
 (odtieň = sekcia, intenzita = suma / max sekcie) — generátory buniek sa jej netýkajú.
+**Z detailu transakcie (v171):** `.dchip` (čip s panelom; `.open` = rozbalený,
+`.act` = funkcia zapnutá, `.warn` = negatívny stav), `.det-box` + `.det-ptitle` +
+`.det-sub` (panel), `.det-check` (zaškrtávatko s popisom), `.det-actions` (tlačidlá
+panelu), `.det-grid2`, `.det-list/.det-li` (zoznam s číslami vpravo), `.det-sel`
+(select s vlastnou šípkou). Ovládacie prvky v detaile majú výšku **36 px** (40 px mobil).
 
 **Zdedený dlh:** inline `font-size` a paddingy mimo rastra mimo Analýzy ostali po starom. Prepisovať ich plošne je horšie než ich nechať — CSS by bežalo na
 škále a inline štýly na starých hodnotách. Preberajú sa **obrazovka po obrazovke**.
@@ -122,7 +141,12 @@ Repo je **verejné** (GitHub Pages). Nikdy necommitni:
 Secrets workera žijú výhradne v Cloudflare env. `syncCfg` žije v localStorage používateľa.
 
 ## Ďalší kontext
-- `docs/finTB_kontext.md` — história verzií, banková synchronizácia, otvorené úlohy.
-  Čítaj **len keď je téma relevantná**, nie preventívne.
-- `docs/finTB_roadmap.md` — roadmapa.
+- `docs/finTB_kontext.md` — história verzií (§1), stav roadmapy (§2), banková
+  synchronizácia (§3, archív), otvorené úlohy (§4). Čítaj **len keď je téma
+  relevantná**, nie preventívne. **Po každom deployi** doplň záznam verzie do §1
+  a ďalší krok do §2.
+- `docs/finTB_ux_audit.md` — audit UI/UX a fázy redizajnu (§7 má stav fáz).
+- `docs/finTB_detail_tx_navrh.md` — návrh detailu transakcie (implementovaný v171).
+- Samostatná roadmapa neexistuje — jej úlohu plní `finTB_kontext.md` §2.
+  `docs/finTB_novy_chat_prompt.md` je zastaraný historický záznam, nepoužívať.
 - `fintb_worker/worker.js` — Cloudflare Worker (Enable Banking adaptér).

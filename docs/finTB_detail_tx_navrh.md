@@ -1,6 +1,7 @@
 # finTB — detail transakcie: návrh prerobenia
 
-> ✅ Implementované vo v171 (30. 11. 2026) podľa odporúčaní: 1a, 2a, 3 áno.
+> ✅ Implementované a nasadené vo v171 (30. 11. 2026) podľa odporúčaní: 1a, 2a, 3 áno.
+> Odchýlky po teste: sekcia „Výsledok" na konci.
 > Poradie: **pred fázou 5 (grafy)** — formulár sa používa pri každej transakcii,
 > grafy podľa Matových slov skoro vôbec.
 
@@ -77,3 +78,20 @@ rozdelenie medzi mesiace) sú v jednom dlhom stĺpci rovnako hlasno.
   (čip otvorí panel) a že aktívna zdieľaná platba je po otvorení viditeľná.
 - Overiť na 375 px aj desktope s transakciou, ktorá má naraz split, zdieľanie,
   vrátku a tagy (najhorší prípad).
+
+## Výsledok (v171) — odchýlky od návrhu
+
+Návrh platil, pri teste sa upresnil v troch bodoch:
+
+- **Čipy sa správajú jednotne.** Návrh počítal s tým, že niektoré čipy budú len akcie
+  (Rozdeliť → mini-modál, Medzi mesiace → `prompt`, Pravidlo → skok do Dát). Mato
+  po teste: „ideálne aby sa všetky čipy správali jednotne". Teraz **každý čip otvára
+  inline panel** podľa vzoru Zdieľať — vrátane split editora, rozdelenia medzi mesiace
+  (s náhľadom a smerom predchádzajúce / nasledujúce) a pravidla.
+- **Split nemá panel otvorený automaticky** — jeho súhrn je priamo v riadku Kategória
+  (vypnutý select pôsobil „nepekne"), editor sa otvorí klikom.
+- **Pravidlo ≠ Pravidelná.** Pôvodné „+ Pravidlo z transakcie" je kategorizačné pravidlo;
+  inline panel dostal paritu s formulárom Upraviť pravidlo (podmienka sumy, Splátka KK).
+
+Implementačné detaily a stavové funkcie: `docs/finTB_kontext.md` §1 (v171),
+pravidlá pre ďalšie zmeny: `CLAUDE.md` (Architektonické rozhodnutia, Komponenty).

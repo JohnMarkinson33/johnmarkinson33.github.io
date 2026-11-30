@@ -1,6 +1,7 @@
 # finTB — audit UI/UX a návrh zjednotenia (november 2026)
 
-> ✅ **Fázy 1–5 implementované** (v165–v172, 30. 11. 2026) — priebeh v `finTB_kontext.md`.
+> ✅ **Fázy 1–5 implementované** (v165–v172, 30. 11. 2026) — priebeh v `finTB_kontext.md` §1–§2,
+> stav fáz aj v tabuľke §7 nižšie.
 > Pôvodne: návrh s rozhodovacími bodmi.
 > Podklad: prechod celej appky v prehliadači nad mock dátami (676 transakcií, 14 mesiacov)
 > + meranie zdrojového kódu v163.
@@ -255,13 +256,16 @@ top obchodníci, stav účtu v čase, cyklus kreditky (patrí k Transakciám/kre
 
 ## 7. Fázy
 
-| Fáza | Obsah | Prečo v tomto poradí |
-|---|---|---|
-| **1. Dôvera** | jedna definícia spotreby, sporenie a investície von, riadok „nezaradené", klikateľné čísla | najlacnejšie, najväčší dopad, nemení dizajn |
-| **2. Tokeny** | typografická škála, 4px raster, font, komponenty `.card/.stat/.table` | neviditeľné, ale odomyká všetko ďalšie |
-| **3. Pilot** | **jedna obrazovka** (Analýza) prerobená naplno na nových tokenoch | overí systém na reálnej ploche, než sa rozlezie |
-| **4. IA** | Analýza ako domov, Dashboard rozpustiť, moduly za prepínač | až keď je jasné, ako vyzerá hotový pohľad |
-| **5. Grafy** | mesačné rozlíšenie, max 5 sérií, small multiples | najmenej súrne, závisí od 2 a 3 |
+| Fáza | Obsah | Prečo v tomto poradí | Stav |
+|---|---|---|---|
+| **1. Dôvera** | jedna definícia spotreby, sporenie a investície von, riadok „nezaradené", klikateľné čísla | najlacnejšie, najväčší dopad, nemení dizajn | ✅ v165 |
+| **2. Tokeny** | typografická škála, 4px raster, font, komponenty `.card/.stat/.table` | neviditeľné, ale odomyká všetko ďalšie | ✅ v166 |
+| **3. Pilot** | **jedna obrazovka** (Analýza) prerobená naplno na nových tokenoch | overí systém na reálnej ploche, než sa rozlezie | ✅ v168 |
+| **4. IA** | Analýza ako domov, Dashboard rozpustiť, moduly za prepínač | až keď je jasné, ako vyzerá hotový pohľad | ✅ v169–v170 |
+| **5. Grafy** | mesačné rozlíšenie, max 5 sérií, small multiples | najmenej súrne, závisí od 2 a 3 | ✅ v172 |
+
+Medzi fázy 4 a 5 bol vložený **detail transakcie** (v171, `docs/finTB_detail_tx_navrh.md`) —
+formulár sa používa pri každej transakcii, grafy zriedka.
 
 **Fázu 1 sa oplatí spraviť aj vtedy, keď sa redizajn nikdy nezačne.**
 

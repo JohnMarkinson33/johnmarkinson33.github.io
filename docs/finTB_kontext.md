@@ -287,31 +287,47 @@ Teraz: Transakcie majú podzáložky **Zoznam · Kontrola s bankou · Pohľadáv
 Stav účtu a Kreditka v páse čísel vedú na Kontrolu. Nový smoke test stráži, že tieto
 sekcie nie sú v `pg-dashboard`.
 
-**v171 (detail transakcie v troch vrstvách):** podľa `docs/finTB_detail_tx_navrh.md`,
-rozhodnutia 1a / 2a / 3 áno. **Hlavička** (prilepená): názov, suma `--M` veľká, tvoja
-časť cez `txMyAmount`, účtovný dátum · zdroj · kategória. **Časté** vždy viditeľné:
-kategória (+ zámok, ＋, ✂, splity), poznámka, tagy. **Pokročilé** ako čipy
-(`#md-chips .dchip`): Zdieľať / Vrátky pohľadávok (podľa znamienka), Rozdeliť,
-Medzi mesiace, Vylúčiť, Splátka (len kreditka), Pravidlo, Cieľ, Pravidelná. Čip
-s `data-panel` otvára panel (`data-panel-body`), aktívny stav (`.act`) = panel otvorený
-pri otvorení detailu. Stav rieši `_detInitPanels` / `detTogglePanel` / `_detSyncChips`;
-`_openDetShared` už nenastavuje viditeľnosť obalov. **Moduly:** Cieľ len pri zapnutom
-module alebo už priradenej tx, Pravidelná len pri zapnutom module. **Fakty** zbalené
-v `<details>`: Údaje z banky (`#md-f`, meno IBAN) a Upraviť zobrazenie (názov, dátum).
-Suma a Zdroj vypadli z `DET_FIELDS_ALL` (sú v hlavičke). Mobil: bottom sheet na celú
-výšku. Všetky `md-*` id ostali; smoke test to stráži spolu s čipmi a modulmi.
+**v171 (detail transakcie v troch vrstvách, nasadené 30. 11. 2026):** podľa
+`docs/finTB_detail_tx_navrh.md`, rozhodnutia 1a / 2a / 3 áno. Pravidlá pre ďalšiu
+prácu na detaile sú v `CLAUDE.md` (Architektonické rozhodnutia + Komponenty).
 
-*v171 – druhé kolo (po Matovom teste):* **všetky čipy majú jeden vzor** — klik
-rozbalí inline panel (žiadne mini-modály, `prompt`/`alert`). Split editor beží
-inline cez `openSplitModal(id, true)` (`_spEl` prepína `split-*` ↔ `md-split-*`; zo
-zoznamu ostáva modál `m-split`). Medzi mesiace: panel s počtom, smerom
-(predchádzajúce / **nasledujúce** mesiace) a náhľadom častí (`_monthsPlan`), pri
-rozdelenej platbe zoznam častí a Zlúčiť späť. Pravidlo: inline formulár
-(`detSaveRule`) — **oprava** `TypeError` (starý `addRuleFromTx` písal do zmiznutého
-`r-kw`). Vylúčiť a Pravidelná sú tiež panely. Pri splite riadok Kategória namiesto
-vypnutého selectu ukáže súhrn rozdelenia (klik = panel). Ovládacie prvky v detaile
-majú jednotnú výšku 36 px (40 px na mobile), jemný okraj `--bd-soft`, vlastná šípka
-selectu (`.det-sel`); „auto" pri kategórii zmizlo, ostáva len 🔒 pri ručnej.
+- **Hlavička** (prilepená, `_renderDetHead`): názov, suma `--M` veľká, tvoja časť cez
+  `txMyAmount`, účtovný dátum · zdroj · kategória, štítky „časť N/M" a „mimo analýz".
+- **Časté** vždy viditeľné: kategória (+ 🔒 len pri ručnej, ＋, ✂), poznámka, tagy.
+  Pri splite riadok Kategória namiesto vypnutého selectu ukáže súhrn rozdelenia
+  (klik = editor).
+- **Pokročilé ako čipy, všetky jeden vzor — klik rozbalí inline panel:**
+  Zdieľať / Vrátky pohľadávok (podľa znamienka) · Rozdeliť · Medzi mesiace ·
+  Vylúčiť · Splátka (len kreditka) · Pravidlo · Cieľ · Pravidelná. Panely idú
+  v poradí čipov. Aktívna funkcia (`.act`) = panel otvorený pri otvorení detailu
+  (okrem splitu). Stav: `_detAvail` / `_detActive` / `_detInitPanels` /
+  `detTogglePanel` / `detOpenPanel` / `_detSyncChips`.
+  - *Rozdeliť:* split editor inline cez `openSplitModal(id, true)` (`_spEl`); modál
+    `m-split` ostáva pre zoznam. Zrušenie splitu vráti kategóriu najväčšej časti
+    (`splitSave` ju nuluje).
+  - *Medzi mesiace:* počet 2–12, smer **predchádzajúce / nasledujúce** mesiace,
+    náhľad častí (`_monthsPlan`); pri rozdelenej platbe zoznam častí (klik = detail
+    časti) a Zlúčiť späť. Nahradilo `splitTxAcrossMonths` (`prompt`/`alert`).
+  - *Pravidlo:* inline formulár (`detSaveRule`) s paritou k Upraviť pravidlo —
+    kľúčové slovo, pole, podmienka sumy `<`/`>`/`=` (absolútna suma), kategória,
+    Splátka KK (len pri kreditke) a voliteľne „Použiť na existujúce" (`reapplyRules`).
+    **Oprava** `TypeError`: starý `addRuleFromTx` písal do zmiznutého `#r-kw`.
+    Pozor, Pravidlo (kategorizácia) ≠ Pravidelná (pravidelná platba, `markRecurringFromTx`).
+- **Moduly:** Cieľ len pri zapnutom module alebo už priradenej tx, Pravidelná len pri
+  zapnutom module.
+- **Fakty** zbalené v `<details>`: Údaje z banky (`#md-f`, meno IBAN) a Upraviť
+  zobrazenie (názov, dátum; príznak „✎ upravené" naživo). Suma a Zdroj vypadli
+  z `DET_FIELDS_ALL` (sú v hlavičke).
+- **Vzhľad:** ovládacie prvky 36 px (40 px mobil), okraj `--bd-soft`, `.det-sel`.
+  Mobil: bottom sheet na celú výšku.
+- Ukazovateľ „N / M" a šípky ←/→ sa prepočítajú aj po úprave (`_detPos`) — zmena
+  dátumu presunie tx v zozname.
+- Žiadna zmena dátového modelu, golden byte-identický. Smoke testy: čipy a panely,
+  moduly, prítomnosť `md-*` id, uloženie pravidla aj s podmienkou sumy, rozdelenie
+  a zlúčenie medzi mesiace zachová sumu. Prejdené klikaním v prehliadači na desktope
+  aj 375 px; reálny Android nie.
+- Známe drobnosti (pôvodné, nemenené): „Môj podiel" v zdieľaní píše `40.00 €`
+  (bodka, nie `fabs`).
 
 **v172 (grafy Analýzy — fáza 5 UX auditu, posledná):** grafy pod pivotom odpovedali
 na otázky, ktoré si Mato nekladie. Koláč „Podiel príjmov" s jediným zdrojom ukazoval
@@ -341,7 +357,29 @@ dlh sa preberá obrazovka po obrazovke.
 
 ## 2. Stav roadmapy
 
-Balíky **1–10 hotové** (3 zrušený, 2b Share Target odložený).
+> Samostatná roadmapa neexistuje — tento paragraf je jej náhrada. Po každom deployi
+> sem doplň, čo je hotové a čo je ďalší krok.
+
+**UX audit je uzavretý (v172).** Ďalší krok nie je zadaný — kandidát je **zdedený dlh**
+(nižšie). Pri ďalšom zadaní sem zapíš, čo je ďalší krok.
+
+**Redizajn podľa UX auditu** (`docs/finTB_ux_audit.md`):
+
+| Fáza | Stav | Verzia |
+|---|---|---|
+| 1. Dôvera (jedna spotreba, sporenie/investície von, nezaradené, klikateľné čísla) | ✅ | v165 |
+| 2. Tokeny (škála, raster, fonty) | ✅ | v166 |
+| 3. Pilot (Analýza na tokenoch) | ✅ | v168 |
+| 4. IA (Analýza ako domov, moduly za prepínačom) | ✅ | v169–v170 |
+| ➕ Detail transakcie (mimo pôvodných fáz, vložené pred 5) | ✅ | v171 |
+| 5. Grafy (poradie, 12 mesiacov, malé násobky) | ✅ | v172 |
+
+**Zdedený dlh** z `CLAUDE.md`: ostatné obrazovky (zoznam Transakcií, Dáta, Majetok,
+moduly) prebrať na tokeny a komponenty obrazovku po obrazovke. Detail transakcie
+(v171) a Analýza (v168, v172) už sú hotové; staré grafy mimo Analýzy (Majetok,
+Rozpočet, tag report, Kontrola s bankou) ostávajú, kým sa nepreberie ich obrazovka.
+
+**Funkčné balíky 1–10 hotové** (3 zrušený, 2b Share Target odložený).
 
 Vedome vynechané:
 - **Swipe kategorizácia** — VYRADENÁ (robila problémy, appka je primárne desktop).
@@ -452,8 +490,12 @@ k archivovaniu: keďže výpisy bolo treba nahrávať tak či tak, sync pridáva
 sú **uzavreté** — buď hotové, alebo bezpredmetné archivovaním §3.
 
 ### 4.1 🔵 Ostatné
-- `docs/finTB_roadmap.md` **neexistuje**, hoci naň `CLAUDE.md` odkazuje — buď ju založiť
-  (stav v146–v161), alebo odkaz z `CLAUDE.md` odstrániť.
+- ~~`docs/finTB_roadmap.md` neexistuje~~ — vyriešené v171: odkaz z `CLAUDE.md`
+  odstránený, roadmapu nahrádza §2 tohto súboru.
+- **Detail transakcie — možné ďalšie kroky** (nie sú zadané, len zaznamenané):
+  „Môj podiel" v zdieľaní cez `fabs` (dnes `40.00 €`); otestovať bottom sheet na
+  reálnom Androide (PWA cache — po deployi zavrieť a otvoriť appku).
+- `docs/finTB_novy_chat_prompt.md` je zastaraný (v161, starý workflow) — zvážiť zmazanie.
 - Nezdokumentovaná je celá **pre-v134 vrstva funkcií**: Google Drive sync (`gd*`),
   XTB/investície, Majetok, Ciele, opakované platby, shared výdavky a pohľadávky, tagy,
   stávková kniha, bulk režim, edit log a kôš. Kód je živý, popis nikde.
