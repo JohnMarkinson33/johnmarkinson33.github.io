@@ -1,6 +1,7 @@
 # finTB — audit UI/UX a návrh zjednotenia (november 2026)
 
-> Návrh s rozhodovacími bodmi. Nič sa neimplementuje, kým nepríde „poďme".
+> ✅ **Fázy 1–5 implementované** (v165–v172, 30. 11. 2026) — priebeh v `finTB_kontext.md`.
+> Pôvodne: návrh s rozhodovacími bodmi.
 > Podklad: prechod celej appky v prehliadači nad mock dátami (676 transakcií, 14 mesiacov)
 > + meranie zdrojového kódu v163.
 

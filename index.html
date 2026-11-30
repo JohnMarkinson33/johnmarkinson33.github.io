@@ -10214,8 +10214,9 @@ function _renderAnStackM({win,by,tot}){
   }
   const totals=win.map(w=>series.reduce((s,c)=>s+(data[c.id][w.key]||0),0));
   // os Y na „pekných" hodnotách (1·2·2,5·5 × 10^n), nie na surovom maxime
-  const _st=(()=>{const raw=Math.max(...totals,1)/4,p=10**Math.floor(Math.log10(raw));return [1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);})();
-  const maxM=_st*4;
+  const _mx=Math.max(...totals,1);
+  const _st=(()=>{const raw=_mx/5,p=10**Math.floor(Math.log10(raw));return [1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);})();
+  const _nt=Math.max(1,Math.ceil(_mx/_st-1e-9)), maxM=_st*_nt;
   const light=document.body.classList.contains('light');
   const grid=light?'#d0d8e0':'#1c2733', mu=light?'#5a7a95':'#7a9ab5';
   const ctx=cv.getContext('2d');
@@ -10229,7 +10230,7 @@ function _renderAnStackM({win,by,tot}){
   function draw(hov=-1){
     ctx.clearRect(0,0,W,H);
     ctx.strokeStyle=grid;ctx.lineWidth=.5;ctx.fillStyle=mu;ctx.font=`10px 'DM Mono',monospace`;ctx.textAlign='right';
-    for(let i=0;i<=4;i++){const y=pd.t+cH-(cH*i/4);ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(W-pd.r,y);ctx.stroke();ctx.fillText((_st*i).toLocaleString('sk-SK')+' €',pd.l-6,y+3);}
+    for(let i=0;i<=_nt;i++){const y=pd.t+cH-(cH*i/_nt);ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(W-pd.r,y);ctx.stroke();ctx.fillText((_st*i).toLocaleString('sk-SK')+' €',pd.l-6,y+3);}
     const step=slot<30?2:1;
     win.forEach((w,i)=>{
       let y=pd.t+cH; const dim=hasSel&&!w.sel&&i!==hov;

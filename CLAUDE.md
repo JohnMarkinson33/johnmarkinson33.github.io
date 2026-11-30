@@ -80,6 +80,9 @@ zabava, cestovanie, sluzby, sporenie, ostatne. Testovacie dáta **nesmú** kolid
 - Stránka `pg-prehlady` je dnes modul **Pravidelné platby**; porovnanie období,
   cashflow a miera úspor žijú v Analýze → tab **Trendy** (`#an-trends`, `renderTrends()`).
 - Čerpanie cyklu kreditky počíta **jedine** `ccCycleStats()`.
+- **Grafy Analýzy** (v172): mesačné rozlíšenie (nikdy denné), max 5 sérií + „Zvyšok",
+  zvyšok cez malé násobky. Dáta jedine z `_anCatByMonth()`; súčet poradia = spotreba
+  v pivote (stráži test). Žiadne koláče.
 
 ## Dizajnová vrstva (od v166)
 
@@ -100,7 +103,8 @@ Keď číslo nedostane `--M` výslovne, vyjde v sanse — a stĺpce sa rozídu.
 **Komponenty (z pilotu Analýzy, v168)** — pri prerábaní ďalšej obrazovky použiť tieto,
 nie vymýšľať nové: `.pg-head/.pg-title/.pg-sub` (hlavička stránky), `.filter-row` +
 `.chip` (filtre), `.card-hd` (hlavička karty), `.grid-2` (dve karty vedľa seba),
-`.ctip` (tooltip grafu), `.cs` (karta). V pivote: `tr.psec` = hlavička sekcie,
+`.ctip` (tooltip grafu), `.cs` (karta). Grafy Analýzy (v172): `.rank` (poradie — pruhy
+namiesto koláča), `.chart-leg` (HTML legenda), `.sm-grid/.sm` (malé násobky). V pivote: `tr.psec` = hlavička sekcie,
 `td.cat-cell.sub` = podkategória, heatmapu počíta **`_pivotHeat()`** po vykreslení
 (odtieň = sekcia, intenzita = suma / max sekcie) — generátory buniek sa jej netýkajú.
 

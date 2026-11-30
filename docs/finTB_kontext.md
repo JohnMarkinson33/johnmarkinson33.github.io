@@ -1,11 +1,11 @@
-# finTB — referenčný kontext (stav v170, november 2026)
+# finTB — referenčný kontext (stav v172, november 2026)
 
 > Tento súbor sa **nenačítava automaticky**. Otvor ho, len keď je téma relevantná.
 > Trvalé pravidlá sú v `/CLAUDE.md`.
 
 ---
 
-## 1. História v134 → v170
+## 1. História v134 → v172
 
 **v134–v137 (Balík 8 — multibank):** `_anBank` scope ('tatra' default), párové presuny,
 Revolut poplatky, Slsp `bankCat`, `_accClearTxs`, Slsp stávková kniha.
@@ -313,7 +313,29 @@ vypnutého selectu ukáže súhrn rozdelenia (klik = panel). Ovládacie prvky v 
 majú jednotnú výšku 36 px (40 px na mobile), jemný okraj `--bd-soft`, vlastná šípka
 selectu (`.det-sel`); „auto" pri kategórii zmizlo, ostáva len 🔒 pri ručnej.
 
-**Ďalší krok: fáza 5 (grafy).**
+**v172 (grafy Analýzy — fáza 5 UX auditu, posledná):** grafy pod pivotom odpovedali
+na otázky, ktoré si Mato nekladie. Koláč „Podiel príjmov" s jediným zdrojom ukazoval
+100 %, stĺpce aj čiary boli v **dennom** rozlíšení (väčšinu dní nula) a „Vývoj
+kategórií" kreslil 14 čiar cez seba.
+
+- **Koláče → poradie** („Kam idú peniaze" / „Odkiaľ prichádzajú"): vodorovné pruhy,
+  suma + %, klik = drill (`drillCat`), top 6 + „ďalšie N".
+- **Spotreba po mesiacoch:** vždy 12 mesiacov — ročný pohľad = mesiace roka, mesačný =
+  posledných 12 so zvýrazneným zvoleným. Top 5 kategórií + „Zvyšok (N)". Os Y na
+  pekných hodnotách. Príjmový stĺpcový graf vypadol (cashflow žije v Trendoch).
+- **Vývoj kategórií → malé násobky:** každá kategória vlastný mini graf vo vlastnej
+  mierke, suma obdobia, priemer (v mesačnom pohľade **bez** zvoleného mesiaca)
+  a odchýlka; nad 3× priemer ukazuje násobok namiesto „+1180 %". Zmizli selecty
+  rok/mesiac a „Zobraziť/Skryť všetky" — graf sleduje obdobie pivotu.
+- Výpočet: jediný zdroj `_anCatByMonth()` (anTx + getTxCatAmounts, odložené von,
+  podkategórie do rodiča, vrátky znižujú, záporný mesiac = 0). **Test:** súčet poradia
+  = spotreba v pivote (mock nov 2026: 2 410,99 € v oboch). Golden identický.
+- Upratané: `renderAnPie/renderAnStack/renderAnLine`, `anLineHidden`, zatúlaný
+  `</div><!-- /an-charts -->` za `</html>`.
+
+**UX audit (fázy 1–5) je tým uzavretý.** Mimo Analýzy ostávajú staré grafy (Majetok,
+Rozpočet, tag report, Kontrola s bankou) — tie sú na overovanie, nie na prehľad, a
+dlh sa preberá obrazovka po obrazovke.
 
 ---
 
