@@ -1326,7 +1326,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <!-- CASHFLOW CHART -->
   <div class="cs">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">CASHFLOW — PRÍJMY vs VÝDAVKY</div>
+      <div class="st" style="margin:0">CASHFLOW — PRÍJMY vs SPOTREBA</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <select id="cf-year" onchange="renderCashflow()" style="font-size:10px;padding:4px 7px"></select>
         <select id="cf-mon" onchange="renderCashflow()" style="font-size:10px;padding:4px 7px">
@@ -1345,14 +1345,14 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     </div>
     <div style="display:flex;gap:14px;margin-top:10px;font-size:10px;color:var(--mu)">
       <span><span style="color:var(--grn)">■</span> Príjmy</span>
-      <span><span style="color:var(--red)">■</span> Výdavky</span>
+      <span><span style="color:var(--red)">■</span> Spotreba</span>
       <span><span style="color:#c8f060">─</span> Úspora</span>
     </div>
   </div>
   <!-- INCOME VS EXPENSE TREND -->
   <div class="cs">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">PRÍJMY vs VÝDAVKY — SAVINGS RATE</div>
+      <div class="st" style="margin:0">PRÍJMY vs SPOTREBA — MIERA ÚSPOR</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <select id="sv-year" onchange="renderSavings()" style="font-size:10px;padding:4px 7px">
           <option value="">Všetky roky</option>
@@ -9191,9 +9191,9 @@ function renderMonthlyPivot(){
   notSpendCats.forEach(r=>aggNetWeekOf(r).forEach((v,wi)=>{savWeek[wi]+=Math.max(0,v);}));
   const grandSav=notSpendCats.reduce((s,r)=>s+Math.max(0,aggExpT[r.id]-aggIncT[r.id]),0);
   if(notSpendCats.length){
-    html+=secHdr('Odložené — nie je spotreba','#8b5cf60d','#a78bfa');
-    notSpendCats.forEach(cat=>{html+=expRow(cat,'#a78bfa');});
-    html+=`<tr class="stotal"><td class="cat-cell" style="color:#a78bfa">∑ Odložené</td>${savWeek.map(v=>`<td style="color:#a78bfa">${v>0.01?v.toFixed(0)+'€':'—'}</td>`).join('')}<td style="color:#a78bfa;font-weight:700">${fabs(grandSav)}</td></tr>`;
+    html+=secHdr('Odložené — nie je spotreba','#9d74d60d','var(--pur)');
+    notSpendCats.forEach(cat=>{html+=expRow(cat,'var(--pur)');});
+    html+=`<tr class="stotal"><td class="cat-cell" style="color:var(--pur)">∑ Odložené</td>${savWeek.map(v=>`<td style="color:var(--pur)">${v>0.01?v.toFixed(0)+'€':'—'}</td>`).join('')}<td style="color:var(--pur);font-weight:700">${fabs(grandSav)}</td></tr>`;
   }
 
   // PRÍJMY (čisté + zmiešané s prevahou príjmov)
@@ -9345,9 +9345,9 @@ function renderYearlyPivot(){
   const savMo=activeMo.map(mo=>notSpendCats.reduce((s,r)=>s+Math.max(0,aggNetMo(r,mo)),0));
   const grandSavY=notSpendCats.reduce((s,r)=>s+Math.max(0,aggExpT[r.id]-aggIncT[r.id]),0);
   if(notSpendCats.length){
-    html+=secHdrY('Odložené — nie je spotreba','#8b5cf60d','#a78bfa');
-    notSpendCats.forEach(cat=>{html+=expRowY(cat,'#a78bfa');});
-    html+=`<tr class="stotal"><td class="cat-cell" style="color:#a78bfa">∑ Odložené</td>${savMo.map(v=>`<td style="color:#a78bfa">${v>0.01?v.toFixed(0)+'€':'—'}</td>`).join('')}<td class="tc" style="color:#a78bfa">${fabs(grandSavY)}</td></tr>`;
+    html+=secHdrY('Odložené — nie je spotreba','#9d74d60d','var(--pur)');
+    notSpendCats.forEach(cat=>{html+=expRowY(cat,'var(--pur)');});
+    html+=`<tr class="stotal"><td class="cat-cell" style="color:var(--pur)">∑ Odložené</td>${savMo.map(v=>`<td style="color:var(--pur)">${v>0.01?v.toFixed(0)+'€':'—'}</td>`).join('')}<td class="tc" style="color:var(--pur)">${fabs(grandSavY)}</td></tr>`;
   }
 
   // ── PRÍJMY (pure income only) ─────────────────────────────────
@@ -10029,7 +10029,7 @@ function renderCashflow(){
       return `<strong>${d.label||d.m}</strong><br>`+
         `<span style="color:#5bc17c">↑ Príjmy: ${fabs(d.inc)}${pct(d.inc,prev?.inc)}</span><br>`+
         `<span style="color:#e05c5c">↓ Spotreba: ${fabs(d.exp)}${pct(d.exp,prev?.exp)}</span><br>`+
-        (d.odl>0.005?`<span style="color:#a78bfa">⤓ Odložené: ${fabs(d.odl)}</span><br>`:'')+
+        (d.odl>0.005?`<span style="color:var(--pur)">⤓ Odložené: ${fabs(d.odl)}</span><br>`:'')+
         `<span style="color:${diff>=0?'#c8f060':'var(--red)'}">✦ Rozdiel: ${diff>=0?'+':''}${fe(diff)}</span><br>`+
         `<span style="color:#c8f060">📊 Savings rate: ${rate}</span>`;
     },
@@ -10240,7 +10240,7 @@ function renderSavings(){
   document.getElementById('sv-stats').innerHTML=`
     <div class="sc g" style="margin:0"><div class="sc-l">Celkové príjmy</div><div class="sc-v pos">${fabs(totalInc)}</div></div>
     <div class="sc r" style="margin:0"><div class="sc-l">Celková spotreba</div><div class="sc-v neg">${fabs(totalExp)}</div>${totalOdl>0.005?`<div class="sc-s" style="color:var(--pur)">+ odložené ${fabs(totalOdl)}</div>`:''}</div>
-    <div class="sc ${totalSaved>=0?'g':'r'}" style="margin:0"><div class="sc-l">Celková úspora</div><div class="sc-v ${totalSaved>=0?'pos':'neg'}">${totalSaved>=0?'+':''}${fabs(Math.abs(totalSaved))}</div><div class="sc-s">za ${period}${totalOdl>0.005?' · z toho odložené '+fabs(totalOdl):''}</div></div>
+    <div class="sc ${totalSaved>=0?'g':'r'}" style="margin:0"><div class="sc-l">Celková úspora</div><div class="sc-v ${totalSaved>=0?'pos':'neg'}">${totalSaved>=0?'+':''}${fabs(Math.abs(totalSaved))}</div><div class="sc-s">za ${period}</div>${totalOdl>0.005?`<div class="sc-s" style="color:var(--pur)">z toho odložené ${fabs(totalOdl)}</div>`:''}</div>
     <div class="sc ${avgRate>=0?'g':'r'}" style="margin:0"><div class="sc-l">Priem. úspora / mes.</div><div class="sc-v ${avgRate>=0?'pos':'neg'}">${fe(avgSaved)}</div><div class="sc-s">${avgRate.toFixed(1)}% savings rate</div></div>`;
   const cv=document.getElementById('sv-chart');if(!cv)return;
   const tip=document.getElementById('sv-tip');
@@ -10303,7 +10303,7 @@ function renderSavings(){
       return `<strong>${d.label||d.m}</strong><br>`+
         `<span style="color:var(--grn)">↑ Príjmy: ${fabs(d.inc)}${pct(d.inc,prev?.inc)}</span><br>`+
         `<span style="color:var(--red)">↓ Spotreba: ${fabs(d.exp)}${pct(d.exp,prev?.exp)}</span><br>`+
-        (d.odl>0.005?`<span style="color:#a78bfa">⤓ Odložené: ${fabs(d.odl)}</span><br>`:'')+
+        (d.odl>0.005?`<span style="color:var(--pur)">⤓ Odložené: ${fabs(d.odl)}</span><br>`:'')+
         `<span style="color:#c8f060">✦ Savings: ${rate}</span>`;
     },
     positionFn: (e,rect) => ({ left: Math.min((e.clientX||0)-rect.left+14,W-160), top: pd.t+4 }),
