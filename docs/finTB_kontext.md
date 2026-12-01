@@ -460,6 +460,20 @@ dlh sa preberá obrazovka po obrazovke.
   splátku len na kreditke.
 - Golden identický; 5 nových smoke testov (9e).
 
+### v179 — diakritika v menách obchodníkov a popisoch kreditky (december 2026)
+- **Slovník** (`_repairCcWords`, pri načítaní aj po importe kreditky): slovo s „?"/„�"
+  sa nahradí slovom s diakritikou, ktoré má rovnaký „kľúč" (malé písmená, znak mimo
+  ASCII → „?"). Zdroj: slová z ostatných transakcií (váha 3 — staršie čisté importy,
+  vlastné premenovania, poznámky) + zabudovaný zoznam `_SK_WORDS` (mestá, bežné slová
+  z obchodov). Nahrádza sa len jednoznačne (jediný kandidát alebo 5× prevláda);
+  slová s menej ako 2 ASCII písmenami sa nehádajú. Opravuje `merchant`, `place`,
+  `description` len na kreditke; `merchantOverride` sa nemení.
+- **Opätovný import čistého CSV** opraví staré záznamy: `normM` v dedupe kreditky berie
+  „?" a znaky s diakritikou ako zhodné (predtým by „?ILINA" vs „ŽILINA" vytvorilo
+  duplikát), a pri preskočení už evidovanej transakcie `refreshText` prepíše rozbité
+  meno/miesto/popis čistými. Hlásenie importu: „N opravených mien (diakritika)".
+- Golden identický; 3 nové smoke testy (9f).
+
 ---
 
 ## 2. Stav roadmapy
@@ -494,8 +508,9 @@ dlh sa preberá obrazovka po obrazovke.
 
 **Opravy z používania (v178, popri zdedenom dlhu):** cyklus kreditky podľa zmeneného
 dátumu, CSV kreditky s rozbitou diakritikou (aj oprava starých záznamov), čip Splátka
-pre platbu z účtu. Ďalší krok: Mato overí na reálnych dátach, či staré transakcie
-prestali visieť ako „čaká" a či sedia splátky v cykloch.
+pre platbu z účtu; v179 dopĺňanie diakritiky v menách obchodníkov (slovník + opätovný
+import čistého CSV). Ďalší krok: Mato overí na reálnych dátach, koľko „?" ostalo,
+a ak má z banky čisté CSV za postihnuté mesiace, naimportuje ich znova.
 
 **Redizajn podľa UX auditu** (`docs/finTB_ux_audit.md`):
 

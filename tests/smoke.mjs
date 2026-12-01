@@ -640,6 +640,34 @@ if (txCount > 0) {
   ok('detail: čip Splátka aj pre platbu z účtu', r.availAcc && r.repayAcc, JSON.stringify(r));
 }
 
+// --- 9f. v179: „?" v menách obchodníkov — slovník a opätovný import ---
+{
+  const r = JSON.parse(E(`(()=>{
+    const out={};
+    const cc=(id,merchant,extra)=>({id,source:'credit_card',date:new Date(2026,8,3),amount:-7.5,merchant,place:merchant,description:'',isSettled:true,status:'Zúčtovaná',...extra});
+    const arr=[cc('w1','KAVIAREŇ POD HRADOM'),cc('w2','KAVIARE? POD HRADOM'),cc('w3','LEK?RE? DR. MAX ?ILINA'),
+               cc('w4','B??A'),cc('w5','NOV? SVET'),cc('w6','obchod ?')];
+    const n=_repairCcWords(arr);
+    out.fromData = arr[1].merchant==='KAVIAREŇ POD HRADOM';          // slovo z inej transakcie
+    out.builtin  = arr[2].merchant==='LEKÁREŇ DR. MAX ŽILINA';       // zabudovaný slovník
+    out.unknown  = arr[3].merchant==='B??A';                         // neznáme slovo ostane
+    out.ambig    = arr[4].merchant==='NOV? SVET';                    // Nová/Nové — nejednoznačné
+    out.lone     = arr[5].merchant==='obchod ?';
+    out.count    = n===2;
+    // opätovný import čistého CSV opraví existujúci záznam a nepridá duplikát
+    const before=TX.length;
+    TX.push({id:'w_old',source:'credit_card',date:new Date(2026,8,4),amount:-12.3,merchant:'POTRAVINY ?UPA',place:'POTRAVINY ?UPA',description:'',isSettled:true,status:'Zúčtovaná'});
+    const res=mergeTransactions([{source:'credit_card',date:new Date(2026,8,4),amount:-12.3,merchant:'POTRAVINY ŽUPA',place:'POTRAVINY ŽUPA',description:'',isSettled:true,status:'Zúčtovaná'}],'credit_card');
+    const old=TX.find(t=>t.id==='w_old');
+    out.reimport = res.added===0 && res.textFixed===1 && old.merchant==='POTRAVINY ŽUPA' && TX.length===before+1;
+    TX.splice(TX.indexOf(old),1);
+    return JSON.stringify(out);
+  })()`));
+  ok('diakritika: slovo doplnené z inej transakcie aj zo slovníka (v179)', r.fromData && r.builtin && r.count, JSON.stringify(r));
+  ok('diakritika: neznáme, nejednoznačné a osamotené „?" ostanú', r.unknown && r.ambig && r.lone, JSON.stringify(r));
+  ok('diakritika: opätovný import čistého CSV opraví starý záznam bez duplikátu', r.reimport, JSON.stringify(r));
+}
+
 // --- 10. žiadne nezachytené chyby v konzole ---
 console.log(`\n${pass} prešlo, ${fail} zlyhalo`);
 process.exit(fail ? 1 : 0);

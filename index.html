@@ -941,7 +941,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v178</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v179</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie</button>
@@ -3000,7 +3000,7 @@ async function loadAll() {
   const tx = await Store.get('tx');
   if (tx && tx.length) {
     TX = tx.map(dTx);
-    migrateDebtLinks(TX);
+    migrateDebtLinks(TX); _repairCcWords(TX);
     document.getElementById('txc').textContent = TX.length + ' transakcií';
   }
   const del = await Store.get('deleted');
@@ -3232,6 +3232,59 @@ function _repairCcText(t){
   });
   if(t.status && !t.isSettled && _ccIsSettled(t.status)) t.isSettled=true;
   return t;
+}
+// v179: „?" v menách obchodníkov a popisoch — doplnenie zo slovníka čistých slov.
+// Slovník = slová s diakritikou z ostatných transakcií (staršie importy boli v poriadku,
+// vlastné premenovania) + zabudovaný zoznam bežných slov a miest. Slovo s „?" sa nahradí
+// len vtedy, keď mu zodpovedá JEDINÉ slovo (alebo jedno jasne prevláda) — inak ostane.
+// Kľúč slova: malé písmená, každý znak mimo ASCII aj „?"/„�" → „?".
+const _SK_WORDS='Žilina Košice Trenčín Prešov Banská Piešťany Púchov Ružomberok Liptovský Mikuláš Považská Bytča Čadca Námestovo Dolný Kubín Šaľa Nové Zámky Lučenec Rožňava Spišská Nová Humenné Trebišov Topoľčany Partizánske Handlová Levoča Kežmarok Stará Ľubovňa Šamorín Dunajská Petržalka Ružinov Dúbravka Rača Žiar Hronom Štúrovo Šurany Tvrdošín Turčianske Teplice Sereď Brezno Revúca Fiľakovo Veľké Veľký Malý Malé Horné Dolné Námestie námestie ulica Hlavná Mierová Štúrova Hviezdoslavova Kollárova Kukučínova Lekáreň lekáreň Pekáreň pekáreň Kaviareň kaviareň Reštaurácia reštaurácia Čerpacia čerpacia Nákup nákup Nákupné Služby služby Výber výber hotovosti Úrok úrok Splátka splátka Vrátenie vrátenie Zľava zľava Darček Kvetinárstvo Papierníctvo Drogéria Mäso Mäsiarstvo mäsiarstvo Pečivo Cukráreň cukráreň Pizzéria Jedáleň jedáleň Múzeum Kúpalisko Parkovné parkovné Diaľničná diaľničná známka Poisťovňa poisťovňa Zdravotná zdravotná Lekár lekár Zubár Nábytok Záhrada Záhradníctvo Železiarstvo Čistiareň Práčovňa Kaderníctvo kaderníctvo Holičstvo Umyváreň Predajňa predajňa Prevádzka prevádzka potravín Potravín Mliečne Výrobky výrobky Víno víno Vináreň Piváreň Krčma Penzión penzión Súkromný Mestský Mestská mestská Obecný Úrad úrad Pošta pošta Slovensko Slovenská slovenská Slovenský Česko Rakúsko Maďarsko Poľsko Chorvátsko Taliansko Nemecko Vaša Váš kartou Platobná platobná Zúčtovaná Autorizovaná Zamietnutá Bezkontaktná bezkontaktná Ďakujeme Účet účet Príkaz príkaz Prevod prevod Bankomat Obchodné obchodné Domáce domáce Športové Šport šport Hračky hračky Kníhkupectvo Elektronika Stavebniny Doplnky Ovocie Zelenina Čaj Káva káva Kúpele';
+const _BROKEN_TOK=/[\p{L}\d?�]+/gu;
+const _wKey=w=>w.toLowerCase().replace(/[^\x00-\x7F]|\?/g,'?');
+function _buildCcWordDict(txs){
+  const dict=new Map(); // kľúč → Map(slovo malými → počet)
+  const add=(w,n)=>{ if(!/[^\x00-\x7F]/.test(w)||/[?�]/.test(w)) return;
+    const k=_wKey(w), lw=w.toLowerCase(); let m=dict.get(k); if(!m){m=new Map();dict.set(k,m);}
+    m.set(lw,(m.get(lw)||0)+n); };
+  _SK_WORDS.split(' ').forEach(w=>add(w,1));
+  for(const t of txs){
+    for(const k of ['merchant','place','description','info','merchantOverride','noteOverride']){
+      const v=t[k]; if(!v||typeof v!=='string'||/[?�]/.test(v)) continue;
+      (v.match(/[\p{L}\d]+/gu)||[]).forEach(w=>add(w,3)); // reálne dáta vážia viac než zabudovaný zoznam
+    }
+  }
+  return dict;
+}
+function _fixBrokenWord(tok,dict){
+  if(!/[?�]/.test(tok)) return tok;
+  const ascii=tok.replace(/[^A-Za-z]/g,'');
+  if(ascii.length<2) return tok;                       // „?" samotný alebo skoro bez písmen — nehádať
+  const m=dict.get(_wKey(tok)); if(!m) return tok;
+  const c=[...m.entries()].sort((a,b)=>b[1]-a[1]);
+  if(c.length>1 && c[0][1]<c[1][1]*5) return tok;     // nejednoznačné
+  const w=c[0][0];
+  if(ascii===ascii.toUpperCase()) return w.toUpperCase();
+  if(/^[A-Z]/.test(tok)) return w[0].toUpperCase()+w.slice(1);
+  return w;
+}
+function _fixBrokenStr(s,dict){
+  if(!s||typeof s!=='string'||!/[?�]/.test(s)) return s;
+  return s.replace(_BROKEN_TOK,tok=>_fixBrokenWord(tok,dict));
+}
+// Prejde transakcie z kreditky a doplní diakritiku tam, kde je to jednoznačné. Vracia počet opravených.
+function _repairCcWords(txs){
+  const broken=txs.filter(t=>t.source==='credit_card'&&['merchant','place','description'].some(k=>typeof t[k]==='string'&&/[?�]/.test(t[k])));
+  if(!broken.length) return 0;
+  const dict=_buildCcWordDict(txs);
+  let n=0;
+  for(const t of broken){
+    let ch=false;
+    for(const k of ['merchant','place','description']){
+      const f=_fixBrokenStr(t[k],dict); if(f!==t[k]){ t[k]=f; ch=true; }
+    }
+    if(ch) n++;
+  }
+  return n;
 }
 
 function parseAccXLS(data) {
@@ -3577,7 +3630,7 @@ function _monthSplitGroups(source){
 }
 
 function mergeTransactions(newTxs, source) {
-  let added = 0, upgraded = 0, enriched = 0, msCovered = 0, crossFmt = 0;
+  let added = 0, upgraded = 0, enriched = 0, msCovered = 0, crossFmt = 0, textFixed = 0;
   const dupLog = [];
   const msGroups = _monthSplitGroups(source);
   const msUsed = new Set();
@@ -3590,6 +3643,7 @@ function mergeTransactions(newTxs, source) {
     const normM=s=>{
       if(!s)return'';
       return s.toLowerCase()
+        .replace(/[^\x00-\x7F]|\?/g,'?')   // v179: „?"/„�" z rozbitého CSV = ľubovoľné písmeno s diakritikou
         .replace(/[*\-_.,]/g,' ')
         .replace(/\s+/g,' ')
         .trim()
@@ -3605,6 +3659,18 @@ function mergeTransactions(newTxs, source) {
     };
 
     const matchedPendingIds=new Set();
+    // v179: opätovný import čistého CSV opraví staršie záznamy s „?" (meno, miesto, popis).
+    const broken=v=>typeof v==='string'&&/[?�]/.test(v);
+    const refreshText=nw=>{
+      if(broken(nw.merchant)||broken(nw.place)||broken(nw.description)) return;
+      const e=TX.find(e=>e.source==='credit_card'&&
+        e.date?.getTime()===nw.date?.getTime()&&Math.abs(e.amount-nw.amount)<0.005&&
+        (broken(e.merchant)||broken(e.place)||broken(e.description))&&fuzzyMatch(e.merchant,nw.merchant));
+      if(!e) return;
+      e.merchant=nw.merchant; e.place=nw.place; e.description=nw.description;
+      if(nw.status) e.status=nw.status;
+      textFixed++;
+    };
 
     // Count-based dedup: allow N identical transactions if the import file contains N of them.
     // This lets through e.g. 3x same-day same-merchant ticket purchases (all legitimate),
@@ -3636,6 +3702,7 @@ function mergeTransactions(newTxs, source) {
       const procCount=processingSigCount.get(sig)||0;
       if(exCount+procCount>=(batchSigMap.get(sig)||1)){
         // Already have as many copies as appear in this import file → reimport, skip
+        refreshText(nw);
         continue;
       }
       // Pokrytá už rozdelenou platbou (📅)? Časti majú iné sumy, takže sig vyššie ich minie.
@@ -3872,7 +3939,7 @@ function mergeTransactions(newTxs, source) {
       }
     }
   }
-  return {added, upgraded, enriched, msCovered, crossFmt, dupLog};
+  return {added, upgraded, enriched, msCovered, crossFmt, textFixed, dupLog};
 }
 
 // Dátum, podľa ktorého transakcia patrí do cyklu kreditky (mesiac zúčtovania).
@@ -4254,14 +4321,20 @@ async function doImport() {
     try {
       // v178: kódovanie sa zisťuje z bajtov (UTF-8 aj windows-1250), nie natvrdo 1250
       const txs = parseCCcsv(_decodeCsv(await rB(f)));
-      const {added, upgraded, msCovered, dupLog} = mergeTransactions(txs, 'credit_card');
+      const {added, upgraded, msCovered, textFixed, dupLog} = mergeTransactions(txs, 'credit_card');
       lastDupLog.push(...dupLog);
       const upMsg = upgraded ? `, ${upgraded} Autorizovaná→Zúčtovaná` : '';
       const msMsg = msCovered > 0 ? `, ${msCovered} už rozdelených medzi mesiace` : '';
       const existRefreshed = txs.length - added - upgraded - msCovered;
       const refMsg = existRefreshed > 0 ? `, ${existRefreshed} aktualizovaných` : '';
-      msgs.push(`<span class="ok">✓ ${f.name}: ${added} nových${upMsg}${msMsg}${refMsg}</span>`);
+      const fixMsg = textFixed > 0 ? `, ${textFixed} opravených mien (diakritika)` : '';
+      msgs.push(`<span class="ok">✓ ${f.name}: ${added} nových${upMsg}${msMsg}${refMsg}${fixMsg}</span>`);
     } catch(e) { msgs.push(`<span class="err">✗ ${f.name}: ${e.message}</span>`); }
+  }
+  // v179: čo ostalo s „?", doplní slovník (aj zo slov, ktoré priniesol tento import)
+  if (pend.credit_card.length) {
+    const wf=_repairCcWords(TX);
+    if(wf) msgs.push(`<span class="ok">✓ diakritika doplnená v ${wf} transakciách</span>`);
   }
 
   for (const f of pend.account) {
@@ -8082,7 +8155,7 @@ async function importBackup(inp){
     const data=JSON.parse(txt);
     TX=(data.tx||[]).map(dTx);
     deletedTX=(data.deletedTX||[]).map(dTx);
-    migrateDebtLinks(TX); migrateDebtLinks(deletedTX);
+    migrateDebtLinks(TX); migrateDebtLinks(deletedTX); _repairCcWords(TX);
     budgets=data.budgets||{}; budgetLimits=data.budgetLimits||[]; budgetMoves=data.budgetMoves||[]; goals=data.goals||[]; netWorthItems=data.netWorthItems||[]; netWorthSnapshots=data.netWorthSnapshots||[]; fundNames=data.fundNames||{}; openingBalance=data.openingBalance||0;
     recurDefs=data.recurDefs||[]; recurIgnored=data.recurIgnored||[]; rules=data.rules||[]; customCats=data.customCats||[];
     if(data.builtinCats){BUILTIN_CATS.length=0;data.builtinCats.forEach(c=>BUILTIN_CATS.push(c));}
@@ -12324,7 +12397,7 @@ function _gdBuildPayload() {
 async function _gdApplyData(data) {
   TX = (data.tx || []).map(dTx);
   deletedTX = (data.deletedTX || []).map(dTx);
-  migrateDebtLinks(TX); migrateDebtLinks(deletedTX);
+  migrateDebtLinks(TX); migrateDebtLinks(deletedTX); _repairCcWords(TX);
   budgets = data.budgets || {};
   budgetLimits = data.budgetLimits || [];
   budgetMoves = data.budgetMoves || [];
