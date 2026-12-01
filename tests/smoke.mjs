@@ -518,6 +518,28 @@ if (txCount > 0) {
      `v úložisku: ${JSON.stringify(res.mods)}`);
 }
 
+// --- 9b. v174: Za obdobie ráta spotrebu ako pivot (odložené zvlášť) ---
+{
+  const r = JSON.parse(E(`(()=>{
+    TX.push({id:'t174_spor', date:new Date(${Y},${M},15), amount:-80, desc:'Sporenie 174', category:'sporenie', account:'tatra'});
+    _returnMap=null; _selfRefundMap=null; _notSpendSet=null;
+    const from=new Date(${Y},${M},1), to=new Date(${Y},${M + 1},0,23,59,59);
+    const d=_periodCatData(from,to);
+    const vyd=anTx({}).filter(t=>{const x=eDate(t);return x&&x>=from&&x<=to&&t.amount<0;});
+    const p=sumSpendParts(vyd);
+    const res={exp:d.expense, sav:d.saved, pSpend:p.spend, pSaved:p.saved,
+      notSpendInCats:d.cats.some(c=>isNotSpendCat(c.id)),
+      uLeft:!!document.querySelector('#f-typ option[value="u"]'),
+      badge:!!document.getElementById('badge-unreviewed')};
+    TX.splice(TX.findIndex(t=>t.id==='t174_spor'),1); _returnMap=null;
+    return JSON.stringify(res);
+  })()`));
+  ok('Za obdobie: spotreba = sumSpendParts (v174)', Math.abs(r.exp - r.pSpend) < 0.005, JSON.stringify(r));
+  ok('Za obdobie: odložené zvlášť a > 0', Math.abs(r.sav - r.pSaved) < 0.005 && r.sav > 0, JSON.stringify(r));
+  ok('Za obdobie: v rozpade nie sú kategórie „nie spotreba"', !r.notSpendInCats);
+  ok('odznak a filter „Neoverené" sú preč (v174)', !r.uLeft && !r.badge);
+}
+
 // --- 10. žiadne nezachytené chyby v konzole ---
 console.log(`\n${pass} prešlo, ${fail} zlyhalo`);
 process.exit(fail ? 1 : 0);

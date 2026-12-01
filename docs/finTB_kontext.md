@@ -367,6 +367,19 @@ dlh sa preberá obrazovka po obrazovke.
   `_selfRefundMap`, `_notSpendSet` → staré hodnoty do najbližšieho `saveD()`.
 - Hromadný tag s apostrofom rozbil `onclick` (`escA`); log duplicít pri importe cez `esc()`.
 - Nájdené a **neopravené** (čakajú na rozhodnutie) sú v `finTB_funkcie.md` §17.
+
+### v174 — spotreba aj mimo pivotu, preč mŕtvy odznak (december 2026)
+- **Tag report** (jeden aj viac tagov): „Výdavky" → **Spotreba** cez `sumSpendParts`,
+  nová dlaždica **Odložené**, rozpad kategórií a časové stĺpce bez kategórií `notSpend`.
+- **Analýza → Za obdobie:** dlaždica Spotreba + Odložené; „Rozdiel" ostáva peňažný
+  (príjmy − spotreba − odložené), rozpad bez kategórií `notSpend`.
+- **Dashboard → Výdavky v čase:** stĺpce = spotreba.
+- **Tok (Sankey) zámerne bez zmeny** — je to tok peňazí, sporenie je v ňom legitímny
+  výstup (rovnako ako „Úspory"), nie spotreba.
+- Zrušený odznak „neoverené" na Transakciách aj filter „🔵 Neoverené": `reviewed`
+  nikde nebolo nastavené na true, odznak ukazoval počet všetkých transakcií. Pole
+  `reviewed` v dátach ostáva (import ho len prenáša), nič ho nečíta.
+- Test: smoke 9b (Za obdobie = `sumSpendParts`, odznak preč) — na v173 padá. Golden identický.
 - ⚠️ **Golden test závisí od dátumu:** seed je v aktuálnom mesiaci a snapshot ukladá
   týždne, takže v decembri 2026 zlyháva aj na nezmenenom v172 (súčty sedia).
   Výstup v173 je byte-identický s v172. Opravené hneď po v173: testy bežia s pevným dneškom 18. 11. 2026 (`tests/lib/clock.mjs`, prepísať cez `FINTB_NOW`).
@@ -388,7 +401,7 @@ dlh sa preberá obrazovka po obrazovke.
 | # | Krok | Stav | Verzia |
 |---|---|---|---|
 | 0 | Golden test s pevným dátumom (`tests/lib/clock.mjs`) | ✅ | — |
-| 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie, Tok a Výdavky v čase cez `txSpendParts` (odložené zvlášť) | ⏳ | v174 |
+| 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ⏳ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ⏳ | v176 |
 | 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) | ⏳ | v177+ |

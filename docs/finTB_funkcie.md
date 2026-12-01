@@ -518,7 +518,7 @@ navigácie (+ prípadne `_detAvail`).
 | 1 | `autoSaveDet` ~6826 | Vypnutie zdieľania zmaže **všetky** `debtLinks` dotknutých príjmov, aj väzby na iné výdavky / selfRefund.  ✅ **opravené v173** |
 | 2 | `importBackup` ~7972, `_gdApplyData` ~12275 | Nevolajú `saveD()` ani nenulujú `_returnMap`/`_selfRefundMap`/`_notSpendSet` → stará cache po obnove (do najbližšieho `saveD`).  ✅ **opravené v173** |
 | 3 | `findRecurTx` ~10708, `findRecurTxAll` ~10973 | Len `amount<0` → príjmové pravidelné platby sa automaticky nespárujú. |
-| 4 | `renderTagReport` ~5865 | „Minuté" cez `txMyAmount`, nie `sumSpendParts` (zahŕňa sporenie/investície). |
+| 4 | `renderTagReport` ~5865 | „Minuté" cez `txMyAmount`, nie `sumSpendParts` (zahŕňa sporenie/investície). ✅ **opravené v174** |
 | 5 | `deleteTx` ~7135 | Osirotené príspevky cieľov a `debtLinks` po zmazaní tx. |
 | 6 | `_toggleBulkTagInput` ~3890 | Neúčinné escapovanie apostrofu v `onclick`, chýba `escA`.  ✅ **opravené v173** |
 | 7 | `_cpPick` ~12502 | Bulk „Nezaradené" nastaví `categoryLocked=true`. |

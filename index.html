@@ -868,10 +868,10 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v173</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v174</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
-    <button class="nb" onclick="go('transactions')">Transakcie <span id="badge-unreviewed" style="display:none;background:var(--acc);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700;margin-left:3px"></span></button>
+    <button class="nb" onclick="go('transactions')">Transakcie</button>
     <button class="nb" onclick="go('networth')">Majetok</button>
     <button class="nb" data-mod="budget" onclick="go('budget')">Rozpočet</button>
     <button class="nb" data-mod="goals" onclick="go('goals')">Ciele</button>
@@ -1093,7 +1093,6 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
       <option value="">Všetky</option>
       <option value="e">Výdavky</option>
       <option value="i">Príjmy</option>
-      <option value="u">🔵 Neoverené</option>
       <option value="x">⊘ Vylúčené</option>
     </select>
     <select id="f-tag" onchange="renderTx()" style="flex:1;min-width:120px">
@@ -5199,7 +5198,7 @@ function drawInteractiveBars(canvasId,tooltipId,period,txsAll,col,height,getVal)
 
 function rTimeChart(){
   const expTx=anTx().filter(t=>t.amount<0);
-  drawInteractiveBars('c-time','c-time-tip',period,expTx,'#5ea8d8',160,t=>Math.abs(txMyAmount(t)));
+  drawInteractiveBars('c-time','c-time-tip',period,expTx,'#5ea8d8',160,t=>txSpendParts(t).spend); // v174: bez odloženého
 }
 
 let catPeriod='month', topMPeriod='month';
@@ -5862,7 +5861,7 @@ function renderTagReport(){
     .sort((a,b)=>(eDate(a)||a.date)-(eDate(b)||b.date));
 
   // ── Stats ─────────────────────────────────────────────────────
-  const spent=txs.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(txMyAmount(t)),0);
+  const _sp=sumSpendParts(txs.filter(t=>t.amount<0)); const spent=_sp.spend, saved=_sp.saved; // v174: sporenie/investície nie sú spotreba
   const income=txs.filter(t=>t.amount>0).reduce((s,t)=>s+txMyAmount(t),0);
   const dates=txs.map(t=>eDate(t)||t.date).filter(Boolean).sort((a,b)=>a-b);
   const firstD=dates[0], lastD=dates[dates.length-1];
@@ -5877,7 +5876,7 @@ function renderTagReport(){
   const catBreak={};
   txs.filter(t=>t.amount<0).forEach(t=>{
     getTxCatAmounts(t).forEach(({category,amount})=>{
-      if(amount<0){const cid=category||'__none';catBreak[cid]=(catBreak[cid]||0)+Math.abs(amount);}
+      if(amount<0&&!isNotSpendCat(category)){const cid=category||'__none';catBreak[cid]=(catBreak[cid]||0)+Math.abs(amount);}
     });
   });
   const catEntries=Object.entries(catBreak).sort((a,b)=>b[1]-a[1]);
@@ -5910,7 +5909,7 @@ function renderTagReport(){
     const k=getGroupKey(d);
     if(!groups[k]) groups[k]={label:getGroupLabel(k),txs:[],spent:0,income:0};
     groups[k].txs.push(t);
-    if(t.amount<0) groups[k].spent+=Math.abs(txMyAmount(t));
+    if(t.amount<0) groups[k].spent+=txSpendParts(t).spend;
     else groups[k].income+=txMyAmount(t);
   });
   const groupKeys=Object.keys(groups).sort();
@@ -5933,8 +5932,12 @@ function renderTagReport(){
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px">
       ${spent?`<div style="text-align:center;padding:8px;background:var(--s1);border-radius:8px">
-        <div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Výdavky</div>
+        <div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Spotreba</div>
         <div style="font-size:16px;font-weight:700;font-family:var(--M);color:var(--red)">−${fabs(spent)}</div>
+      </div>`:''}
+      ${saved>0.005?`<div style="text-align:center;padding:8px;background:var(--s1);border-radius:8px">
+        <div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Odložené</div>
+        <div style="font-size:16px;font-weight:700;font-family:var(--M);color:var(--mu)">${fabs(saved)}</div>
       </div>`:''}
       ${income?`<div style="text-align:center;padding:8px;background:var(--s1);border-radius:8px">
         <div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Príjmy</div>
@@ -6305,13 +6308,13 @@ function _renderTagReportMulti(tags,allTags,CAT,wrap,selectorHtml){
   const tagData=tags.map(tag=>{
     const txs=TX.filter(t=>(t.tags||[]).includes(tag)&&!isCCRepayment(t)&&!t.excluded&&_inAnScope(t))
       .sort((a,b)=>(eDate(a)||a.date)-(eDate(b)||b.date));
-    const spent=txs.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(txMyAmount(t)),0);
+    const _sp=sumSpendParts(txs.filter(t=>t.amount<0)); const spent=_sp.spend, saved=_sp.saved; // v174: sporenie/investície nie sú spotreba
     const income=txs.filter(t=>t.amount>0).reduce((s,t)=>s+txMyAmount(t),0);
     const dates=txs.map(t=>eDate(t)||t.date).filter(Boolean).sort((a,b)=>a-b);
     const firstD=dates[0],lastD=dates[dates.length-1];
     const catBreak={};
     txs.filter(t=>t.amount<0).forEach(t=>{getTxCatAmounts(t).forEach(({category,amount})=>{
-      if(amount<0){const cid=category||'__none';catBreak[cid]=(catBreak[cid]||0)+Math.abs(amount);}
+      if(amount<0&&!isNotSpendCat(category)){const cid=category||'__none';catBreak[cid]=(catBreak[cid]||0)+Math.abs(amount);}
     });});
     return{tag,txs,spent,income,firstD,lastD,catBreak};
   });
@@ -6327,7 +6330,7 @@ function _renderTagReportMulti(tags,allTags,CAT,wrap,selectorHtml){
 
   tagData.forEach(td=>{
     td.groups={};
-    td.txs.forEach(t=>{const d=eDate(t)||t.date;if(!d)return;const k=gKey(d);if(!td.groups[k])td.groups[k]={spent:0};if(t.amount<0)td.groups[k].spent+=Math.abs(txMyAmount(t));});
+    td.txs.forEach(t=>{const d=eDate(t)||t.date;if(!d)return;const k=gKey(d);if(!td.groups[k])td.groups[k]={spent:0};if(t.amount<0)td.groups[k].spent+=txSpendParts(t).spend;});
   });
   const allGK=[...new Set(tagData.flatMap(td=>Object.keys(td.groups)))].sort();
   const gLabels=Object.fromEntries(allGK.map(k=>[k,gLabel(k)]));
@@ -6481,7 +6484,6 @@ function renderTx(){
     if(mon&&mKey(eDate(t))!==mon)return false;
     if(typ==='e'&&t.amount>=0)return false;
     if(typ==='i'&&t.amount<0)return false;
-    if(typ==='u'&&t.reviewed)return false;
     if(typ==='x'&&!t.excluded)return false;
     if(txFrom){const d=eDate(t);if(!d||d<new Date(txFrom))return false;}
     if(txTo){const d=eDate(t);if(!d||d>new Date(txTo+'T23:59:59'))return false;}
@@ -9433,17 +9435,18 @@ function _periodRange(){
 }
 function _periodCatData(from, to){
   const txns=anTx({}).filter(t=>{ const d=eDate(t); return d && d>=from && d<=to; });
-  let income=0, expense=0; const catMap={};
+  let income=0, expense=0, saved=0; const catMap={};
   txns.forEach(t=>{ const amt=t.amount||0;
     const my=txMyAmount(t); // B10: môj podiel (shared)
     if(amt>0){ income+=my; }
-    else { expense+=-my; getTxCatAmounts(t).forEach(p=>{ const v=Math.abs(p.amount||0); if(v>0){ (catMap[p.category]=catMap[p.category]||{sum:0,cnt:0}); catMap[p.category].sum+=v; catMap[p.category].cnt++; } }); }
+    else { const sp=txSpendParts(t); expense+=sp.spend; saved+=sp.saved; // v174: odložené nie je spotreba
+      getTxCatAmounts(t).forEach(p=>{ const v=Math.abs(p.amount||0); if(v>0&&!isNotSpendCat(p.category)){ (catMap[p.category]=catMap[p.category]||{sum:0,cnt:0}); catMap[p.category].sum+=v; catMap[p.category].cnt++; } }); }
   });
   const cats=Object.entries(catMap).map(([id,o])=>({id, sum:o.sum, cnt:o.cnt})).sort((a,b)=>b.sum-a.sum);
   const months=Math.max(1,(to.getFullYear()-from.getFullYear())*12+(to.getMonth()-from.getMonth())+1);
   const days=Math.max(1,Math.round((to-from)/86400000)+1);
   const avgMonths=days/30.44; // Ø podľa reálnej dĺžky obdobia, nie počtu dotknutých kalendárnych mesiacov
-  return { income, expense, net:income-expense, cats, months, avgMonths, count:txns.length };
+  return { income, expense, saved, net:income-expense-saved, cats, months, avgMonths, count:txns.length };
 }
 function _periodRerender(){ if(anView==='sankey')renderSankey(); else renderPeriodReport(); }
 function _setPeriodPreset(preset){ _periodPreset=preset; _periodRerender(); }
@@ -9479,7 +9482,7 @@ function renderPeriodReport(){
   }
   html+=`<div style="font-size:11px;color:var(--mu);margin-bottom:14px">${_pdDate(rng.from)} – ${_pdDate(rng.to)} · ${d.count} transakcií · ${d.months} ${d.months===1?'mesiac':(d.months<5?'mesiace':'mesiacov')}</div>`;
   const card=(l,v,clr)=>`<div style="flex:1;min-width:108px;padding:10px;background:var(--s2);border-radius:8px;text-align:center"><div style="font-size:9px;color:var(--mu);text-transform:uppercase">${l}</div><div style="font-size:15px;font-weight:700;font-family:var(--M)${clr?';color:'+clr:''}">${v}</div></div>`;
-  html+='<div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">'+card('Príjmy',fabs(d.income),'var(--grn)')+card('Výdavky',fabs(d.expense),'var(--red)')+card('Rozdiel',(d.net>=0?'+':'−')+fabs(d.net),d.net>=0?'var(--grn)':'var(--red)')+card('Ø výdavky / mes.',fabs(d.expense/d.avgMonths))+'</div>';
+  html+='<div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">'+card('Príjmy',fabs(d.income),'var(--grn)')+card('Spotreba',fabs(d.expense),'var(--red)')+(d.saved>0.005?card('Odložené',fabs(d.saved),'var(--mu)'):'')+card('Rozdiel',(d.net>=0?'+':'−')+fabs(d.net),d.net>=0?'var(--grn)':'var(--red)')+card('Ø výdavky / mes.',fabs(d.expense/d.avgMonths))+'</div>';
   if(d.cats.length){
     const maxSum=d.cats[0].sum;
     html+='<div style="display:flex;flex-direction:column;gap:9px">'+d.cats.map((c,i)=>{const clr=_rpCatColor(c.id,i);const pct=c.sum/total*100;const open=_periodOpenCats.has(String(c.id));
@@ -10442,10 +10445,6 @@ function updateBadges(){
   const el=document.getElementById('badge-uncat');
   if(el){el.textContent=uncat.length;el.style.display='none';}
 
-  // Unreviewed badge — show in tab nav
-  const unreviewed=TX.filter(t=>!t.reviewed&&t.date);
-  const er=document.getElementById('badge-unreviewed');
-  if(er){er.textContent=unreviewed.length;er.style.display=unreviewed.length?'inline-flex':'none';}
 
   // Budget warnings
   const now=new Date();const mon=mKey(now);
