@@ -540,6 +540,34 @@ if (txCount > 0) {
   ok('odznak a filter „Neoverené" sú preč (v174)', !r.uLeft && !r.badge);
 }
 
+// --- 9c. v175: jedno obdobie pre celú Analýzu ---
+{
+  const r = JSON.parse(E(`(()=>{
+    const out={};
+    _setPeriodPreset('lastmonth');
+    const d=new Date(${Y},${M - 1},1);
+    out.lastOk = _periodPreset==='month' && anYear===d.getFullYear() && anMonth===d.getMonth();
+    const rg=_periodRange(); out.rangeOk = rg.from.getDate()===1 && rg.to.getMonth()===anMonth;
+    out.chip = _periodChipKey();
+    setAnView('yearly', document.querySelector('.an-tab[onclick*="yearly"]'));
+    out.yearFollows = _periodPreset==='year';
+    out.barHiddenOnPivot = document.getElementById('an-per-bar').style.display==='none';
+    setAnView('period', document.querySelector('.an-tab[onclick*="period"]'));
+    out.barShown = document.getElementById('an-per-bar').style.display==='' &&
+                   document.querySelectorAll('#an-per-bar .chip').length===8;
+    _setPeriodPreset('12m'); out.trend = JSON.stringify(_anTrendSel().range!==null);
+    _setPeriodPreset('thismonth');
+    setAnView('monthly', document.querySelector('.an-tab[onclick*="monthly"]'));
+    out.backToMonth = _periodPreset==='month' && anMonth===${M};
+    return JSON.stringify(out);
+  })()`));
+  ok('obdobie: Minulý mesiac nastaví mesiac pivotu (v175)', r.lastOk && r.rangeOk && r.chip === 'lastmonth', JSON.stringify(r));
+  ok('obdobie: ročný pivot prepne obdobie na rok', r.yearFollows);
+  ok('obdobie: lišta skrytá na pivote, na Za obdobie 8 čipov', r.barHiddenOnPivot && r.barShown, JSON.stringify(r));
+  ok('obdobie: rozsah 12 mes. ide aj do Trendov', r.trend === 'true');
+  ok('obdobie: späť na mesačný pivot = mesiac', r.backToMonth, JSON.stringify(r));
+}
+
 // --- 10. žiadne nezachytené chyby v konzole ---
 console.log(`\n${pass} prešlo, ${fail} zlyhalo`);
 process.exit(fail ? 1 : 0);

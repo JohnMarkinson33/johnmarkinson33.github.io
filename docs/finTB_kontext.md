@@ -380,6 +380,28 @@ dlh sa preberá obrazovka po obrazovke.
   nikde nebolo nastavené na true, odznak ukazoval počet všetkých transakcií. Pole
   `reviewed` v dátach ostáva (import ho len prenáša), nič ho nečíta.
 - Test: smoke 9b (Za obdobie = `sumSpendParts`, odznak preč) — na v173 padá. Golden identický.
+
+### v175 — jedno obdobie pre celú Analýzu (december 2026)
+- **Lišta obdobia** `#an-per-bar` (`renderAnPeriodBar`) pod záložkami Analýzy — na
+  Tagoch, Za obdobie, Toku a Trendoch. Na pivotoch je skrytá, tam ostáva ‹ mesiac ›
+  pivotu. Čipy: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý
+  rok · Všetko · Vlastné…* + ‹ názov › pri mesiaci/roku. Vybraný čip = `.chip.sel`
+  (`.chip.on` je „vylúčený tag", prečiarknutý — iný význam).
+- **Stav:** `_periodPreset` = `month` | `year` | `3m` | `12m` | `all` | `custom`.
+  `month`/`year` čítajú **`anYear`/`anMonth` — ten istý stav ako pivot**, takže
+  zmena mesiaca v pivote sa prenesie všade. „Tento/Minulý mesiac" len nastavia
+  `anYear/anMonth`. Predvolené = `month` (= mesiac pivotu). Prechod na Ročný prehľad
+  prepne `month→year`, späť na Mesačný `year→month`. Rozsah: `_periodRange()`.
+- **Tagy** idú po novom podľa obdobia (predtým celá história tagu); prázdne obdobie
+  ponúkne „Zobraziť všetko". **Trendy:** Cashflow a Miera úspor stratili vlastné
+  selecty rok/mesiac (`_anTrendSel()`); Porovnanie období ostáva A vs B (dva mesiace).
+- Za obdobie a Tok stratili vlastné lišty (`_periodPresetBarHTML` zmazané), predvoľba
+  „6 mes." vypadla zo slovníka. Mŕtve `svMonStep` zmazané.
+- **Mimo Analýzy** len slovník: 7D/1M/3M/1R/∞ → 7 dní · 1 mes. · 3 mes. · 12 mes. ·
+  Všetko (Dashboard, Kontrola s bankou, Rozpočet, projekcia); ◄ ► → ‹ › (Rozpočet,
+  Pravidelné platby). Logika nezmenená; stav účtu má ďalej „4 mes.".
+- Za obdobie ukazovalo nezaradené ako „null" (`_rpCatName`) — opravené.
+- Overené v prehliadači nad mock dátami; test smoke 9c. Golden identický.
 - ⚠️ **Golden test závisí od dátumu:** seed je v aktuálnom mesiaci a snapshot ukladá
   týždne, takže v decembri 2026 zlyháva aj na nezmenenom v172 (súčty sedia).
   Výstup v173 je byte-identický s v172. Opravené hneď po v173: testy bežia s pevným dneškom 18. 11. 2026 (`tests/lib/clock.mjs`, prepísať cez `FINTB_NOW`).
@@ -402,7 +424,7 @@ dlh sa preberá obrazovka po obrazovke.
 |---|---|---|---|
 | 0 | Golden test s pevným dátumom (`tests/lib/clock.mjs`) | ✅ | — |
 | 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
-| 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ⏳ | v175 |
+| 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ⏳ | v176 |
 | 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) | ⏳ | v177+ |
 | 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |

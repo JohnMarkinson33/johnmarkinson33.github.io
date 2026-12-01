@@ -82,6 +82,10 @@ zabava, cestovanie, sluzby, sporenie, ostatne. Testovacie dáta **nesmú** kolid
 - Stránka `pg-prehlady` je dnes modul **Pravidelné platby**; porovnanie období,
   cashflow a miera úspor žijú v Analýze → tab **Trendy** (`#an-trends`, `renderTrends()`).
 - Čerpanie cyklu kreditky počíta **jedine** `ccCycleStats()`.
+- **Obdobie Analýzy je jedno** (v175): `_periodPreset` + `anYear`/`anMonth` (zdieľané
+  s pivotom), rozsah **jedine** cez `_periodRange()`, lišta `renderAnPeriodBar()`.
+  Nová záložka Analýzy si nesmie zaviesť vlastný výber obdobia — číta `_periodRange()`
+  a prekresľuje sa cez `_periodRerender()`.
 - **Detail transakcie** (`#m-det`, v171) má tri vrstvy: prilepená hlavička
   (`_renderDetHead`) · časté polia (kategória, poznámka, tagy) · pokročilé **čipy**
   (`#md-chips .dchip[data-panel]`) · zbalené `<details>` (Údaje z banky, Upraviť
