@@ -568,6 +568,42 @@ if (txCount > 0) {
   ok('obdobie: späť na mesačný pivot = mesiac', r.backToMonth, JSON.stringify(r));
 }
 
+// --- 9d. v176: jeden algoritmus párovania pravidelných platieb ---
+{
+  const r = JSON.parse(E(`(()=>{
+    const Y=${Y}, M=${M}, mo=M+1, out={};
+    const mk=(id,day,amount,merchant)=>({id,date:new Date(Y,M,day),amount,merchant,account:'tatra',source:'account'});
+    TX.push(mk('rc_n1',5,-500,'TSTNAJOM'), mk('rc_n2',6,-499,'TSTNAJOM druhy'),
+            mk('rc_p1',10,1000,'TSTPLAT'),
+            mk('rc_k1',2,-3,'TSTKAV'), mk('rc_k2',9,-3,'TSTKAV'), mk('rc_k3',16,-3,'TSTKAV'), mk('rc_x',20,-3,'INE'));
+    recurDefs.push({id:'rc_najom',name:'Nájom T',keyword:'tstnajom',amount:500,frequency:'monthly',dayOfMonth:5,active:true},
+                   {id:'rc_plat',name:'Plat T',keyword:'tstplat',amount:1000,frequency:'monthly',isIncome:true,active:true},
+                   {id:'rc_kav',name:'Káva T',keyword:'tstkav',amount:3,frequency:'weekly',active:true});
+    const D=id=>recurDefs.find(r=>r.id===id);
+    let m=recurMonthTx(D('rc_najom'),Y,mo);
+    out.autoOne = m.paid && m.txs.length===1 && m.txs[0].id==='rc_n1'; // najbližšia k 5.
+    out.income  = recurMonthTx(D('rc_plat'),Y,mo).paid;               // v176: príjmy sa párujú
+    recurEditMonth('rc_najom',Y,mo);
+    recurToggleMonthTx('rc_n2');                                       // ručne iná platba
+    m=recurMonthTx(D('rc_najom'),Y,mo); out.pin = m.txs.length===1 && m.txs[0].id==='rc_n2' && m.manual.has('rc_n2');
+    recurMonthNone(); m=recurMonthTx(D('rc_najom'),Y,mo); out.none = m.blocked && !m.txs.length && !m.paid;
+    recurEditMonth('rc_najom',Y,mo); recurMonthAuto(); m=recurMonthTx(D('rc_najom'),Y,mo); out.back = m.txs[0]?.id==='rc_n1' && !m.touched;
+    let w=recurMonthTx(D('rc_kav'),Y,mo); out.weekAuto = w.txs.length===3;
+    recurEditMonth('rc_kav',Y,mo); recurToggleMonthTx('rc_k2'); recurToggleMonthTx('rc_x');
+    w=recurMonthTx(D('rc_kav'),Y,mo); out.weekEdit = w.txs.map(t=>t.id).join()==='rc_k1,rc_k3,rc_x';
+    out.listRows = document.querySelectorAll('#rm-list .rm-row').length>=4;
+    recurMonthAuto(); cm('m-recur-match');
+    ['rc_najom','rc_plat','rc_kav'].forEach(id=>recurDefs.splice(recurDefs.findIndex(r=>r.id===id),1));
+    for(let i=TX.length-1;i>=0;i--) if(TX[i].id.startsWith('rc_')) TX.splice(i,1);
+    return JSON.stringify(out);
+  })()`));
+  ok('pravidelné: automatika vyberie platbu najbližšiu k dňu (v176)', r.autoOne, JSON.stringify(r));
+  ok('pravidelné: príjmová definícia sa spáruje', r.income);
+  ok('pravidelné: ručný výber nahradí automatiku', r.pin, JSON.stringify(r));
+  ok('pravidelné: „Žiadna platba" a „Vrátiť automatike"', r.none && r.back, JSON.stringify(r));
+  ok('pravidelné: týždenná — automatika, odobrať, pridať', r.weekAuto && r.weekEdit && r.listRows, JSON.stringify(r));
+}
+
 // --- 10. žiadne nezachytené chyby v konzole ---
 console.log(`\n${pass} prešlo, ${fail} zlyhalo`);
 process.exit(fail ? 1 : 0);

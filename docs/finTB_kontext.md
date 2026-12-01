@@ -402,6 +402,16 @@ dlh sa preberá obrazovka po obrazovke.
   Pravidelné platby). Logika nezmenená; stav účtu má ďalej „4 mes.".
 - Za obdobie ukazovalo nezaradené ako „null" (`_rpCatName`) — opravené.
 - Overené v prehliadači nad mock dátami; test smoke 9c. Golden identický.
+
+### v176 — pravidelné platby: jedno párovanie, jedno okno (december 2026)
+- `recurMonthTx()` = jediný zdroj párovania pre Rozpočet, stránku Pravidelné platby,
+  nadchádzajúce platby, predpoveď a projekciu. `findRecurTx`/`findRecurTxAll` zmazané.
+- Jedno okno **„Upraviť mesiac"** (✎ upraviť) namiesto 4 zásahov; tlačidlá
+  **↺ Vrátiť automatike** a **✕ Žiadna platba**. Dáta (`recurMarks`) bez migrácie.
+- Príjmové definície sa po novom párujú; automatika vyberie platbu najbližšiu k dňu
+  splatnosti; jedna tolerancia 30 %; bez vylúčených tx a splátok KK.
+- Podrobný popis (tabuľka akcií, čo sa môže posunúť): `finTB_funkcie.md` §10.
+- Test smoke 9d. Overené v prehliadači nad mock dátami. Golden identický.
 - ⚠️ **Golden test závisí od dátumu:** seed je v aktuálnom mesiaci a snapshot ukladá
   týždne, takže v decembri 2026 zlyháva aj na nezmenenom v172 (súčty sedia).
   Výstup v173 je byte-identický s v172. Opravené hneď po v173: testy bežia s pevným dneškom 18. 11. 2026 (`tests/lib/clock.mjs`, prepísať cez `FINTB_NOW`).
@@ -425,7 +435,7 @@ dlh sa preberá obrazovka po obrazovke.
 | 0 | Golden test s pevným dátumom (`tests/lib/clock.mjs`) | ✅ | — |
 | 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
-| 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ⏳ | v176 |
+| 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
 | 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) | ⏳ | v177+ |
 | 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
 

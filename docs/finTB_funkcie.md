@@ -333,9 +333,8 @@ nad Analýzou aj pri vypnutom module (`getUpcomingPayments`).
   priradenie tx k výskytu, blokovanie, týždenné vylúčenia/pridania. Starý formát
   `rec_*` v surovom localStorage sa pri štarte jednorazovo migruje (`~2970`).
 
-**Funkcie:** helpery `~3029–3035`; `getUpcomingPayments` `~4523`, `renderForecast` `~4479`;
-`recMonthlyEq` `~10700`, `findRecurTx` (okno ±10 dní, tolerancia 30 %), `findRecurTxAll`
-(celý mesiac, 35 %) `~10973`, `isPaymentMonth`, `detectRefMonth`, `openRecurEdit`,
+**Funkcie:** helpery `~3009–3016`; `getUpcomingPayments`, `renderForecast`;
+`recMonthlyEq`, **`recurMonthTx` + `_recurCands`** (v176, nižšie), `isPaymentMonth`, `detectRefMonth`, `openRecurEdit`,
 `saveRecurEdit` `~10768`; detekcia `_recurKey`, `detectRecurring` `~11056`,
 `getRecurringSuggestions`, `renderRecurSuggestions`, `addRecurFromSuggestion`,
 `ignoreRecurSuggestion`; `renderRecurring` `~11141`.
@@ -344,11 +343,51 @@ nad Analýzou aj pri vypnutom module (`getUpcomingPayments`).
 interval v pásmach (6–8,5 / 25–35 / 84–98 / 350–380 dní), smerodajná odchýlka ≤ 40 %,
 ≥ 60 % súm v ±15 %. Nič sa nepridá automaticky — „+ Pridať" len predvyplní formulár.
 
+### Párovanie s transakciami — zjednotené vo v176
+
+**Jedna funkcia:** `recurMonthTx(rec, rok, mesiac)` (mesiac 1–12) povie, ktoré transakcie
+patria definícii v danom mesiaci. Vracia `{txs, sum, paid, blocked, inPay, expected,
+manual, touched}`. Volajú ju **všetci**: Rozpočet (fixné + jeho grafy), stránka
+Pravidelné platby, nadchádzajúce platby (pás nad Analýzou), predpoveď zostatku aj
+cashflow projekcia. Predtým existovali dve hľadania (`findRecurTx` ±10 dní / 30 % a
+`findRecurTxAll` mesiac / 35 %) a každá obrazovka poznala iný kus ručných zásahov.
+
+**Automatika** (`_recurCands`):
+- Smer podľa definície: výdavok `amount<0`, **príjem `amount>0`** (príjmy sa predtým
+  nepárovali nikdy).
+- Obchodník obsahuje kľúčové slovo; suma v tolerancii **30 %** (ak je suma zadaná).
+- Bez vylúčených transakcií a splátok kreditky.
+- **Jedna platba** (mesačná, štvrťročná, ročná): okno ±10 dní okolo mesiaca, vyberie
+  sa **jedna — najbližšia k dňu splatnosti** (`dayOfMonth`, inak 15.). Predtým prvá
+  v poradí poľa `TX`. Štvrťročná/ročná sa mimo mesiaca platby automaticky nepáruje.
+- **Týždenná:** všetky zhody v kalendárnom mesiaci; „zaplatené" = počet ≥ počet týždňov.
+
+**Ručné zásahy — jedno okno „Upraviť mesiac"** (`recurEditMonth`, modál `#m-recur-match`).
+Otvára sa tlačidlom **✎ upraviť** pri každej definícii (aj ⏳ v Rozpočte). Ukáže
+transakcie mesiaca (±10 dní) so zaškrtnutím; pri vybraných je „automaticky" / „ručne".
+
+| Akcia v okne | Jedna platba | Týždenná |
+|---|---|---|
+| klik na nevybranú | nahradí automatiku touto (pin) | pridá k automatike |
+| klik na vybranú | odoberie ju (ak bola automatická, automatika skúsi ďalšiu) | odoberie |
+| **✕ Žiadna platba** | mesiac je bez platby, zmaže ručné výbery | to isté |
+| **↺ Vrátiť automatike** | zmaže všetky ručné úpravy mesiaca | to isté |
+
+Nahrádza štyri staré mechanizmy (priradiť/↻, „✕ Žiadna platba / Zrušiť", ✕ pri
+týždennom výskyte, „+ pridať" / „✕ vyčistiť" / „↺ obnoviť").
+
+**Dáta sa nemigrovali** — `recurMarks` ostáva, mení sa len jeho čítanie:
+`blocks` = žiadna platba · `pins` + `incl` = ručne vybrané · `excl` = ručne odobrané
+z automatiky. Staré zálohy fungujú bez zmeny.
+
+**Čo sa môže po v176 posunúť:** príjmové definície sa po novom zobrazia ako zaplatené;
+pri viacerých kandidátoch sa môže vybrať iná (bližšia k dňu) transakcia; týždenné
+s odchýlkou sumy 30–35 % sa už nechytia; nadchádzajúce platby a projekcia vynechajú
+aj automaticky spárované (už zaplatené) položky, nielen ručne priradené.
+
 **Pozor:**
-- `findRecurTx` / `findRecurTxAll` / `detectRefMonth` berú len `amount<0` →
-  **príjmová definícia (`isIncome`) sa nikdy automaticky nespáruje** s transakciou
-  (len cez pin). Neoverené, ako to presne zobrazuje `renderRecurring`.
-- Párovanie ide cez `TX`, nie `anTx` (excluded aj iné účty sa môžu chytiť).
+- `detectRefMonth` stále berie len `amount<0` (ref. mesiac štvrťročnej/ročnej príjmovej definície treba zadať ručne).
+- Párovanie ide cez `TX` (bez vylúčených a splátok KK), nie `anTx` — vylúčené tagy a scope účtu nerieši.
 - `saveRecurEdit` prepíše celý objekt a vždy nastaví `active:true`.
 - `openRecurEdit` pri každom otvorení pridá nový `change` listener na `#re-freq` (hromadia sa; neškodné).
 
@@ -517,7 +556,7 @@ navigácie (+ prípadne `_detAvail`).
 |---|---|---|
 | 1 | `autoSaveDet` ~6826 | Vypnutie zdieľania zmaže **všetky** `debtLinks` dotknutých príjmov, aj väzby na iné výdavky / selfRefund.  ✅ **opravené v173** |
 | 2 | `importBackup` ~7972, `_gdApplyData` ~12275 | Nevolajú `saveD()` ani nenulujú `_returnMap`/`_selfRefundMap`/`_notSpendSet` → stará cache po obnove (do najbližšieho `saveD`).  ✅ **opravené v173** |
-| 3 | `findRecurTx` ~10708, `findRecurTxAll` ~10973 | Len `amount<0` → príjmové pravidelné platby sa automaticky nespárujú. |
+| 3 | `findRecurTx` ~10708, `findRecurTxAll` ~10973 | Len `amount<0` → príjmové pravidelné platby sa automaticky nespárujú. ✅ **opravené v176** (`recurMonthTx`) |
 | 4 | `renderTagReport` ~5865 | „Minuté" cez `txMyAmount`, nie `sumSpendParts` (zahŕňa sporenie/investície). ✅ **opravené v174** |
 | 5 | `deleteTx` ~7135 | Osirotené príspevky cieľov a `debtLinks` po zmazaní tx. |
 | 6 | `_toggleBulkTagInput` ~3890 | Neúčinné escapovanie apostrofu v `onclick`, chýba `escA`.  ✅ **opravené v173** |

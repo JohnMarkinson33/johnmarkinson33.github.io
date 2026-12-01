@@ -873,7 +873,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v175</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v176</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie</button>
@@ -1708,7 +1708,8 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <div style="font-size:11px;color:var(--mu);margin-bottom:10px" id="rm-hint">Vyber transakciu z tohto mesiaca</div>
     <div id="rm-list" style="max-height:340px;overflow-y:auto;border:1px solid var(--bd);border-radius:6px"></div>
     <div style="display:flex;gap:8px;margin-top:12px;justify-content:space-between">
-      <button class="btn" onclick="recurClearPin()" style="color:var(--red);border-color:var(--red);font-size:11px" title="Zruší priradenie aj auto-matching pre tento mesiac">✕ Žiadna platba / Zrušiť</button>
+      <button class="btn" onclick="recurMonthAuto()" style="font-size:11px" title="Zmaže ručné úpravy tohto mesiaca">↺ Vrátiť automatike</button>
+        <button class="btn" onclick="recurMonthNone()" style="color:var(--red);border-color:var(--red);font-size:11px" title="Tento mesiac sa nič nepárovalo">✕ Žiadna platba</button>
       <button class="btn" onclick="cm('m-recur-match')" style="color:var(--mu);font-size:11px">Zavrieť</button>
     </div>
   </div>
@@ -4470,7 +4471,7 @@ function renderForecast(){
   recurDefs.filter(r=>r.active&&(!r.startMonth||r.startMonth<=mk)&&(!r.endMonth||r.endMonth>=mk)&&isPaymentMonth(r,ny,nm+1)).forEach(r=>{
     const day=r.dayOfMonth||daysInMonth;
     if(day<=today) return;                 // už mal prísť (alebo dnes) → predpokladáme, že je v zostatku
-    if(getRecPin(r.id,ny,nm+1)) return;    // už napárovaný s transakciou → už v zostatku
+    if(recurMonthTx(r,ny,nm+1).txs.length) return;    // už napárovaný (ručne aj automaticky) → už v zostatku
     if(r.isIncome){ upInc+=r.amount; upIncN++; } else { upExp+=r.amount; upExpN++; }
   });
   // odhad zostávajúcich flexibilných výdavkov = súčet kladných zvyškov flex limitov
@@ -4523,7 +4524,7 @@ function getUpcomingPayments(daysAhead){
       if(inWindow&&isPaymentMonth(r,y,mo)){
         const dim=new Date(y,mo,0).getDate();
         const dt=new Date(y,mo-1,Math.min(r.dayOfMonth||1,dim)); dt.setHours(0,0,0,0);
-        if(dt>=now&&dt<=end&&!getRecPin(r.id,y,mo)) out.push({rec:r,date:dt,isIncome:!!r.isIncome,amount:r.amount});
+        if(dt>=now&&dt<=end&&!recurMonthTx(r,y,mo).txs.length) out.push({rec:r,date:dt,isIncome:!!r.isIncome,amount:r.amount});
       }
       d.setMonth(d.getMonth()+1);
     }
@@ -4589,7 +4590,7 @@ function getCashflowProjection(months, includeFlex){
     let inc=0,exp=0,flex=0;
     (recurDefs||[]).filter(r=>r.active&&(!r.startMonth||r.startMonth<=mk)&&(!r.endMonth||r.endMonth>=mk)&&isPaymentMonth(r,y,mo)).forEach(r=>{
       const day=r.dayOfMonth||dim;
-      if(i===0){ if(day<=today) return; if(getRecPin(r.id,y,mo)) return; }
+      if(i===0){ if(day<=today) return; if(recurMonthTx(r,y,mo).txs.length) return; }
       if(r.isIncome) inc+=r.amount; else exp+=r.amount;
     });
     if(includeFlex){
@@ -8389,16 +8390,13 @@ function renderFlexBudget(){
     &&(!r.endMonth||r.endMonth>=bgMonKey)
   ).map(rec=>{
     const inPayMonth=isPaymentMonth(rec,yr,mo);
-    const isBlocked=isRecBlocked(rec.id,yr,mo);
-    const pinnedId=!isBlocked?getRecPin(rec.id,yr,mo):null;
-    const pinnedTx=pinnedId?TX.find(t=>t.id===pinnedId):null;
-    const autoMatches=inPayMonth&&!isBlocked?findRecurTx(rec,yr,mo):[];
-    const matchTx=pinnedTx||(autoMatches.length>0?autoMatches[0]:null);
-    const isPaid=inPayMonth&&!isBlocked&&!!matchTx;
-    const actualAmt=matchTx?Math.abs(matchTx.amount):null;
+    const rm=recurMonthTx(rec,yr,mo); // v176: jeden algoritmus párovania
+    const matchTx=rm.txs[0]||null;
+    const isPaid=rm.paid;
+    const actualAmt=rm.txs.length?rm.sum:null;
     const mesEq=calcHistoricalMesEq(rec);
     const cat=rec.category?CAT[rec.category]:null;
-    return{rec,isPaid,inPayMonth,lastTx:matchTx,mesEq,actualAmt,cat};
+    return{rec,isPaid,inPayMonth,lastTx:matchTx,txIds:rm.txs.map(t=>t.id),mesEq,actualAmt,cat};
   });
   // Paid: actual tx amount; Unpaid: rec.amount (expected) or mesEq if amount=0
   // Q/Y: always amortized mesEq; Monthly: actual or expected
@@ -8411,7 +8409,7 @@ function renderFlexBudget(){
   // --- FLEXIBLE: budgetLimits with type flexible (monthly) ---
   const catd=getCatD().filter(c=>c.id!=='sporenie');
   // Exclude from flex spending any tx already matched as a fixed recurring item
-  const fixedTxIds=new Set(fixedItems.map(x=>x.lastTx?.id).filter(Boolean));
+  const fixedTxIds=new Set(fixedItems.flatMap(x=>x.txIds));
   const bc={};
   txs.filter(t=>t.amount<0&&!fixedTxIds.has(t.id)).forEach(t=>{
     getTxCatAmounts(t).forEach(({category,amount})=>{
@@ -8567,7 +8565,7 @@ function renderFlexBudget(){
     } else {
       statusIcon='⏳';
       statusText='Čakáme'+(rec.dayOfMonth?' (~'+rec.dayOfMonth+'.)':'');
-      clickAttr=`onclick="recurManualMatch('${rec.id}',${yr},${mo})" style="cursor:pointer"`;
+      clickAttr=`onclick="recurEditMonth('${rec.id}',${yr},${mo})" style="cursor:pointer"`;
     }
     html+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--s2);border-radius:6px;margin-bottom:6px">
       <span style="font-size:18px;flex-shrink:0">${statusIcon}</span>
@@ -8786,7 +8784,7 @@ function renderBudgetCharts(yr, mo, numMonths, flexItems, irregItems, fixedTotal
     let flexSpend=0,irregSpend=0,otherSpend=0;
     const fixedRecs=recurDefs.filter(r=>r.active&&!r.isIncome&&(!r.startMonth||r.startMonth<=mk)&&(!r.endMonth||r.endMonth>=mk));
     const fixedMesEq=fixedRecs.reduce((s,r)=>s+calcHistoricalMesEq(r,myr,mmo),0);
-    const fixedTxIdsM=new Set(fixedRecs.map(r=>getRecPin(r.id,myr,mmo)).filter(Boolean));
+    const fixedTxIdsM=new Set(fixedRecs.flatMap(r=>recurMonthTx(r,myr,mmo).txs.map(t=>t.id)));
     mtxs.filter(t=>t.amount<0&&!fixedTxIdsM.has(t.id)).forEach(t=>{
       getTxCatAmounts(t).forEach(({category,amount})=>{
         if(amount>=0) return;
@@ -8916,7 +8914,7 @@ function renderBudgetCharts(yr, mo, numMonths, flexItems, irregItems, fixedTotal
   if(!flexItems.length){ ctxB.fillStyle=CLR.mu; ctxB.font='11px sans-serif'; ctxB.textAlign='center'; ctxB.fillText('Žiadne flex kategórie',Wb/2,Hb/2); return; }
 
   const catSpends=months.map(({yr:myr,mo:mmo})=>{
-    const fixedTxIdsM2=new Set(recurDefs.filter(r=>r.active).map(r=>getRecPin(r.id,myr,mmo)).filter(Boolean));
+    const fixedTxIdsM2=new Set(recurDefs.filter(r=>r.active).flatMap(r=>recurMonthTx(r,myr,mmo).txs.map(t=>t.id)));
     const mtxs=anTx({year:myr,month:mmo-1});
     const s={};
     mtxs.filter(t=>t.amount<0&&!fixedTxIdsM2.has(t.id)).forEach(t=>{
@@ -10731,23 +10729,95 @@ function recMonthlyEq(rec){
   return rec.amount;
 }
 
-function findRecurTx(rec, yr, mo){
-  // Search window: ±10 days around the expected month
-  const from=new Date(yr,mo-1,-9); // 10 days before month
-  const to=new Date(yr,mo,10);     // 10 days into next month
+// v176: JEDINÝ zdroj „ktoré transakcie patria definícii v mesiaci" (mo = 1–12).
+// Používa ho Rozpočet, stránka Pravidelné platby, nadchádzajúce platby, projekcia aj grafy Rozpočtu.
+// Ručné zásahy žijú v recurMarks pod kľúčom _rmK(rec.id,yr,mo):
+//   blocks = „žiadna platba" · pins/incl = ručne priradené · excl = ručne odobrané z automatiky.
+function _recurCands(rec,yr,mo,wide){
+  // jedna platba: ±10 dní okolo mesiaca (platba môže prísť skôr/neskôr); týždenná: presne kalendárny mesiac
+  const from=wide?new Date(yr,mo-1,-9):new Date(yr,mo-1,1), to=wide?new Date(yr,mo,10,23,59,59):new Date(yr,mo,0,23,59,59);
   const kw=(rec.keyword||rec.name||'').toLowerCase();
-  return TX.filter(tx=>{
-    if(tx.amount>=0) return false;
-    const d=eDate(tx)||tx.date; if(!d||d<from||d>to) return false;
-    const mer=(tx.merchantOverride||tx.merchant||tx.description||tx.info||'').toLowerCase();
+  return TX.filter(t=>{
+    if(t.excluded||isCCRepayment(t)) return false;
+    if(rec.isIncome?!(t.amount>0):!(t.amount<0)) return false; // v176: aj príjmové definície
+    const d=eDate(t); if(!d||d<from||d>to) return false;
+    const mer=(t.merchantOverride||t.merchant||t.description||t.info||'').toLowerCase();
     if(!mer.includes(kw)) return false;
-    if(rec.amount>0){
-      const tol=0.30;
-      if(Math.abs(Math.abs(tx.amount)-rec.amount)/rec.amount>tol) return false;
-    }
+    if(rec.amount>0&&Math.abs(Math.abs(t.amount)-rec.amount)/rec.amount>0.30) return false;
     return true;
   });
 }
+function recurMonthTx(rec,yr,mo){
+  const k=_rmK(rec.id,yr,mo), weekly=rec.frequency==='weekly', inPay=isPaymentMonth(rec,yr,mo);
+  const blocked=!!recurMarks.blocks[k];
+  const manual=[recurMarks.pins[k],...(recurMarks.incl[k]||[])].filter(Boolean)
+    .map(id=>TX.find(t=>t.id===id)).filter(Boolean);
+  const excl=new Set(recurMarks.excl[k]||[]);
+  let txs=[];
+  if(!blocked){
+    let auto=[];
+    // jedna platba: ručné priradenie nahrádza automatiku; týždenná: ručné sa pridáva k automatike
+    if(inPay&&(weekly||!manual.length)){
+      auto=_recurCands(rec,yr,mo,!weekly).filter(t=>!excl.has(t.id));
+      if(!weekly){
+        const exp=new Date(yr,mo-1,rec.dayOfMonth||15).getTime(); // najbližšia k očakávanému dňu
+        auto=auto.sort((a,b)=>Math.abs(eDate(a)-exp)-Math.abs(eDate(b)-exp)).slice(0,1);
+      }
+    }
+    txs=[...manual,...auto.filter(t=>!manual.some(m=>m.id===t.id))].sort((a,b)=>eDate(a)-eDate(b));
+  }
+  const expected=weekly?Math.round(new Date(yr,mo,0).getDate()/7):1;
+  return {txs, sum:txs.reduce((a,t)=>a+Math.abs(t.amount),0), blocked, inPay, expected,
+    paid:inPay&&!blocked&&txs.length>=expected, manual:new Set(manual.map(t=>t.id)),
+    touched:!!(blocked||manual.length||excl.size)};
+}
+// ── Jeden panel „Upraviť mesiac" (nahrádza 4 staré zásahy) ──
+let _rmRecId=null, _rmYr=null, _rmMo=null;
+function recurEditMonth(recId,yr,mo){
+  _rmRecId=recId; _rmYr=yr; _rmMo=mo;
+  const rec=recurDefs.find(r=>r.id===recId); if(!rec) return;
+  const weekly=rec.frequency==='weekly', m=recurMonthTx(rec,yr,mo), on=new Set(m.txs.map(t=>t.id));
+  const from=new Date(yr,mo-1,-9), to=new Date(yr,mo,10,23,59,59);
+  const cands=TX.filter(t=>{const d=eDate(t); return d&&d>=from&&d<=to&&!isCCRepayment(t)&&(rec.isIncome?t.amount>0:t.amount<0);})
+    .sort((a,b)=>((on.has(a.id)?0:1)-(on.has(b.id)?0:1))||(eDate(b)-eDate(a)));
+  document.getElementById('rm-title').textContent=rec.name+' · '+MO_NAMES[mo-1]+' '+yr;
+  document.getElementById('rm-hint').innerHTML=(m.blocked?'<b>Označené „žiadna platba".</b> Výber transakcie to zruší. ':'')
+    +(weekly?'Zaškrtni všetky platby tohto mesiaca.':'Vyber platbu tohto mesiaca — jedna nahradí druhú.')
+    +(m.touched?' Mesiac je upravený ručne.':' Teraz rozhoduje automatika.');
+  document.getElementById('rm-list').innerHTML=cands.length?cands.map(t=>{
+    const sel=on.has(t.id), how=sel?(m.manual.has(t.id)?'ručne':'automaticky'):'';
+    return `<div class="rm-row" onclick="recurToggleMonthTx('${escA(t.id)}')" style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-3);cursor:pointer;font-size:var(--fs-md);border-bottom:1px solid var(--bd-soft);padding:var(--sp-2) var(--sp-3)${sel?';background:color-mix(in srgb,var(--acc) 10%,transparent)':''}">
+      <span>${sel?'☑':'☐'} <span style="font-family:var(--M)">${fd(eDate(t))}</span> ${esc(eMerchant(t))}${how?` <span style="color:var(--mu);font-size:var(--fs-xs)">${how}</span>`:''}</span>
+      <span style="font-family:var(--M);white-space:nowrap">${fabs(t.amount)}</span></div>`;}).join('')
+    :'<div style="padding:var(--sp-5);text-align:center;color:var(--mu)">V tomto mesiaci (±10 dní) nie sú vhodné transakcie.</div>';
+  document.getElementById('m-recur-match').classList.add('on');
+}
+function recurToggleMonthTx(txId){
+  const rec=recurDefs.find(r=>r.id===_rmRecId); if(!rec) return;
+  const k=_rmK(rec.id,_rmYr,_rmMo), m=recurMonthTx(rec,_rmYr,_rmMo), isOn=m.txs.some(t=>t.id===txId);
+  const incl=new Set(recurMarks.incl[k]||[]), excl=new Set(recurMarks.excl[k]||[]);
+  delete recurMarks.blocks[k];
+  if(rec.frequency==='weekly'){
+    if(isOn){ incl.delete(txId); if(recurMarks.pins[k]===txId) delete recurMarks.pins[k]; if(!m.manual.has(txId)) excl.add(txId); }
+    else { excl.delete(txId); incl.add(txId); }
+  } else if(isOn){ // odobrať jedinú platbu
+    if(m.manual.has(txId)){ delete recurMarks.pins[k]; incl.delete(txId); } else excl.add(txId);
+  } else { recurMarks.pins[k]=txId; incl.clear(); excl.delete(txId); }
+  if(incl.size) recurMarks.incl[k]=[...incl]; else delete recurMarks.incl[k];
+  if(excl.size) recurMarks.excl[k]=[...excl]; else delete recurMarks.excl[k];
+  saveD(); recurEditMonth(rec.id,_rmYr,_rmMo); _recurRerender();
+}
+function recurMonthNone(){ // „žiadna platba" — zruší aj ručné výbery
+  const k=_rmK(_rmRecId,_rmYr,_rmMo);
+  delete recurMarks.pins[k]; delete recurMarks.incl[k]; delete recurMarks.excl[k]; recurMarks.blocks[k]=1;
+  saveD(); cm('m-recur-match'); _recurRerender();
+}
+function recurMonthAuto(){ // vrátiť mesiac automatike
+  const k=_rmK(_rmRecId,_rmYr,_rmMo);
+  delete recurMarks.pins[k]; delete recurMarks.incl[k]; delete recurMarks.excl[k]; delete recurMarks.blocks[k];
+  saveD(); recurEditMonth(_rmRecId,_rmYr,_rmMo); _recurRerender();
+}
+function _recurRerender(){ try{ renderRecurring(); }catch(e){} try{ renderBudget(); }catch(e){} }
 
 // Vytvor pravidelnú platbu predvyplnenú z aktuálnej transakcie (z detailu) — bez preťaženia detailu
 function markRecurringFromTx(){
@@ -10818,125 +10888,6 @@ function saveRecurEdit(){
   saveD(); cm('m-recur-edit'); renderRecurring(); renderBudget();
 }
 
-let _rmRecId=null, _rmYr=null, _rmMo=null;
-
-function recurManualMatch(recId, yr, mo){
-  const rec=recurDefs.find(r=>r.id===recId); if(!rec) return;
-  _rmRecId=recId; _rmYr=yr; _rmMo=mo;
-  // All expenses in that month (full month, no window restriction)
-  const from=new Date(yr,mo-1,1), to=new Date(yr,mo,0,23,59,59);
-  const cands=TX.filter(t=>{
-    if(t.amount>=0) return false;
-    const d=eDate(t)||t.date; return d&&d>=from&&d<=to;
-  }).sort((a,b)=>(eDate(b)||b.date)-(eDate(a)||a.date));
-  const curPin=getRecPin(recId,yr,mo);
-  document.getElementById('rm-title').textContent='Priradiť: '+rec.name+' ('+yr+'-'+String(mo).padStart(2,'0')+')';
-  document.getElementById('rm-hint').textContent=cands.length+' výdavkových transakcií v tomto mesiaci';
-  const list=document.getElementById('rm-list');
-  list.innerHTML=cands.map(t=>{
-    const d=eDate(t)||t.date;
-    const mer=t.merchantOverride||t.merchant||t.description||'—';
-    const amt=fabs(Math.abs(t.amount));
-    const isPinned=t.id===curPin;
-    const cat=getCAT()[t.category]||{l:'Nezaradené',c:'var(--mu)'};
-    return`<div onclick="recurSetPin('${t.id}')" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--bd);cursor:pointer;background:${isPinned?'rgba(94,168,216,.1)':'transparent'};transition:background .1s" onmouseover="this.style.background='rgba(94,168,216,.07)'" onmouseout="this.style.background='${isPinned?'rgba(94,168,216,.1)':'transparent'}'">
-      <span style="font-size:14px">${isPinned?'✅':'⬜'}</span>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${mer}</div>
-        <div style="font-size:10px;color:var(--mu)">${fd(d)} · <span style="color:${cat.c}">${cat.l}</span></div>
-      </div>
-      <span style="font-family:var(--M);font-weight:700;font-size:13px;flex-shrink:0">−${amt} €</span>
-    </div>`;
-  }).join('') || '<div style="padding:20px;text-align:center;color:var(--mu)">Žiadne výdavky v tomto mesiaci</div>';
-  document.getElementById('m-recur-match').classList.add('on');
-}
-
-function recurSetPin(txId){
-  if(!_rmRecId) return;
-  setRecPin(_rmRecId,_rmYr,_rmMo,txId);
-  clearRecBlock(_rmRecId,_rmYr,_rmMo); // clear block if manually pinning
-  cm('m-recur-match');
-  renderRecurring(); renderBudget();
-}
-
-// Open match modal in "add" mode for weekly
-function recurAddTx(recId,yr,mo){
-  _rmRecId=recId; _rmYr=yr; _rmMo=mo;
-  _rmWeeklyAdd=true; // add mode vs replace mode
-  const rec=recurDefs.find(r=>r.id===recId); if(!rec) return;
-  const excl=getRecurExcl(recId,yr,mo);
-  const incl=new Set(getRecurIncl(recId,yr,mo));
-  const autoIds=new Set(findRecurTxAll(rec,yr,mo).map(t=>t.id));
-  const from=new Date(yr,mo-1,1),to=new Date(yr,mo,0,23,59,59);
-  const cands=TX.filter(t=>{
-    if(t.amount>=0) return false;
-    const d=eDate(t)||t.date; return d&&d>=from&&d<=to;
-  }).sort((a,b)=>(eDate(b)||b.date)-(eDate(a)||a.date));
-  document.getElementById('rm-title').textContent='Pridať platbu: '+rec.name+' ('+yr+'-'+String(mo).padStart(2,'0')+')';
-  document.getElementById('rm-hint').textContent='Klikni na transakciu pre pridanie do tohto mesiaca';
-  const list=document.getElementById('rm-list');
-  list.innerHTML=cands.map(t=>{
-    const d=eDate(t)||t.date;
-    const mer=t.merchantOverride||t.merchant||t.description||'—';
-    const isActive=(autoIds.has(t.id)&&!excl.has(t.id))||incl.has(t.id);
-    const cat=getCAT()[t.category]||{l:'Nezaradené',c:'var(--mu)'};
-    return`<div onclick="recurToggleWeeklyTx('${t.id}')" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--bd);cursor:pointer;background:${isActive?'rgba(94,168,216,.1)':'transparent'}" onmouseover="this.style.background='rgba(94,168,216,.07)'" onmouseout="this.style.background='${isActive?'rgba(94,168,216,.1)':'transparent'}'">
-      <span style="font-size:14px">${isActive?'✅':'⬜'}</span>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${mer}</div>
-        <div style="font-size:10px;color:var(--mu)">${fd(d)} · <span style="color:${cat.c}">${cat.l}</span></div>
-      </div>
-      <span style="font-family:var(--M);font-weight:700;font-size:13px;flex-shrink:0">−${fabs(Math.abs(t.amount))}</span>
-    </div>`;
-  }).join('') || '<div style="padding:20px;text-align:center;color:var(--mu)">Žiadne výdavky v tomto mesiaci</div>';
-  document.getElementById('m-recur-match').classList.add('on');
-}
-let _rmWeeklyAdd=false;
-
-function recurToggleWeeklyTx(txId){
-  if(!_rmRecId) return;
-  const rec=recurDefs.find(r=>r.id===_rmRecId); if(!rec) return;
-  const excl=getRecurExcl(_rmRecId,_rmYr,_rmMo);
-  const incl=getRecurIncl(_rmRecId,_rmYr,_rmMo);
-  const autoIds=new Set(findRecurTxAll(rec,_rmYr,_rmMo).map(t=>t.id));
-  const isInAuto=autoIds.has(txId);
-  const isExcluded=excl.has(txId);
-  const isIncluded=incl.includes(txId);
-  const isActive=(isInAuto&&!isExcluded)||isIncluded;
-  if(isActive){
-    // Remove it
-    if(isInAuto) excl.add(txId);
-    const newIncl=incl.filter(id=>id!==txId);
-    _setRecurExcl(_rmRecId,_rmYr,_rmMo,[...excl]);
-    _setRecurIncl(_rmRecId,_rmYr,_rmMo,newIncl);
-  } else {
-    // Add it
-    excl.delete(txId);
-    if(!incl.includes(txId)) incl.push(txId);
-    _setRecurExcl(_rmRecId,_rmYr,_rmMo,[...excl]);
-    _setRecurIncl(_rmRecId,_rmYr,_rmMo,incl);
-  }
-  // Refresh the modal list
-  recurAddTx(_rmRecId,_rmYr,_rmMo);
-  renderRecurring(); renderBudget();
-}
-
-function recurRestoreWeeklyAuto(recId,yr,mo){
-  // Clear all overrides and restore auto-matching
-  delete recurMarks.excl[_rmK(recId,yr,mo)];
-  delete recurMarks.incl[_rmK(recId,yr,mo)];
-  clearRecBlock(recId,yr,mo);
-  renderRecurring(); renderBudget();
-}
-
-function recurClearPin(){
-  if(!_rmRecId) return;
-  clearRecPin(_rmRecId,_rmYr,_rmMo);
-  // Block so auto-match is also suppressed
-  setRecBlock(_rmRecId,_rmYr,_rmMo);
-  cm('m-recur-match');
-  renderRecurring(); renderBudget();
-}
 function deleteRecur(id){
   if(!confirm('Zmazať túto pravidelná platbu?')) return;
   recurDefs=recurDefs.filter(r=>r.id!==id);
@@ -10996,43 +10947,8 @@ function nextPaymentMonth(rec,yr,mo){
   }
   return null;
 }
-function findRecurTxAll(rec,yr,mo){
-  const from=new Date(yr,mo-1,1),to=new Date(yr,mo,0,23,59,59);
-  const kw=(rec.keyword||rec.name||'').toLowerCase();
-  return TX.filter(t=>{
-    if(t.amount>=0) return false;
-    const d=eDate(t)||t.date; if(!d||d<from||d>to) return false;
-    const mer=(t.merchantOverride||t.merchant||t.description||t.info||'').toLowerCase();
-    if(!mer.includes(kw)) return false;
-    if(rec.amount>0&&Math.abs(Math.abs(t.amount)-rec.amount)/rec.amount>0.35) return false;
-    return true;
-  }).sort((a,b)=>(eDate(a)||a.date)-(eDate(b)||b.date));
-}
 const MO_NAMES=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'];
 
-// Per-occurrence helpers for weekly recurring
-function getRecurExcl(recId,yr,mo){return new Set(recurMarks.excl[_rmK(recId,yr,mo)]||[]);}
-function getRecurIncl(recId,yr,mo){return [...(recurMarks.incl[_rmK(recId,yr,mo)]||[])];}
-function _setRecurExcl(recId,yr,mo,arr){recurMarks.excl[_rmK(recId,yr,mo)]=arr;saveD();}
-function _setRecurIncl(recId,yr,mo,arr){recurMarks.incl[_rmK(recId,yr,mo)]=arr;saveD();}
-
-function recurExclTx(recId,yr,mo,txId){
-  const s=getRecurExcl(recId,yr,mo);
-  s.add(txId);
-  _setRecurExcl(recId,yr,mo,[...s]);
-  renderRecurring();renderBudget();
-}
-function recurInclTx(recId,yr,mo,txId){
-  const s=getRecurIncl(recId,yr,mo);
-  if(!s.includes(txId)){s.push(txId);_setRecurIncl(recId,yr,mo,s);}
-  renderRecurring();renderBudget();
-}
-function recurClearWeekly(recId,yr,mo){
-  delete recurMarks.excl[_rmK(recId,yr,mo)];
-  delete recurMarks.incl[_rmK(recId,yr,mo)];
-  setRecBlock(recId,yr,mo);
-  renderRecurring();renderBudget();
-}
 
 function calcHistoricalMesEq(rec){
   // When amount is explicitly set → use it directly (reliable, user-defined)
@@ -11191,37 +11107,32 @@ function renderRecurring(){
     const mesEq=calcHistoricalMesEq(rec); // historical avg, falls back to rec.amount/period
     const cat=rec.category?CAT[rec.category]:null;
     const catBadge=cat?`<span style="font-size:10px;color:${cat.c};flex-shrink:0;white-space:nowrap">${cat.l}</span>`:'';
-    const isBlocked=isRecBlocked(rec.id,yr,mo);
-    const pinnedId=getRecPin(rec.id,yr,mo);
-    const pinnedTx=pinnedId?TX.find(t=>t.id===pinnedId):null;
+    const rm=recurMonthTx(rec,yr,mo); // v176: jeden algoritmus párovania
+    const isBlocked=rm.blocked;
+    const editBtn=`<button onclick="recurEditMonth('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--acc2);cursor:pointer;flex-shrink:0" title="Ktoré transakcie patria k tomuto mesiacu">✎ upraviť</button>`;
 
     // WEEKLY: per-occurrence management
     if(rec.frequency==='weekly'){
-      const excl=getRecurExcl(rec.id,yr,mo);
-      const incl=getRecurIncl(rec.id,yr,mo);
       if(isBlocked){
         pending++;totalMes+=mesEq;
-        return`<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--bd);opacity:.7"><span style="font-size:16px">⏳</span><div style="flex:1"><div style="font-size:12px;font-weight:600">${rec.name} <span style="font-size:9px;color:var(--mu)">týžd.</span></div><div style="font-size:10px;color:var(--mu)">Bez priradenia</div></div>${catBadge}<button onclick="recurRestoreWeeklyAuto('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--mu);cursor:pointer" title="Obnoviť auto-matching">↺ obnoviť</button></div>`;
+        return`<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--bd);opacity:.7"><span style="font-size:16px">⏳</span><div style="flex:1"><div style="font-size:12px;font-weight:600">${rec.name} <span style="font-size:9px;color:var(--mu)">týžd.</span></div><div style="font-size:10px;color:var(--mu)">Bez priradenia</div></div>${catBadge}<button onclick="recurEditMonth('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--mu);cursor:pointer" title="Obnoviť auto-matching">↺ obnoviť</button></div>`;
       }
-      const autoMatches=findRecurTxAll(rec,yr,mo).filter(t=>!excl.has(t.id));
-      const inclTxs=incl.map(id=>TX.find(t=>t.id===id)).filter(Boolean).filter(t=>!autoMatches.find(m=>m.id===t.id));
-      const allShown=[...autoMatches,...inclTxs].sort((a,b)=>(eDate(a)||a.date)-(eDate(b)||b.date));
+      const allShown=rm.txs;
       const actualSpend=allShown.reduce((s,t)=>s+Math.abs(t.amount),0);
       const daysInMonth=new Date(yr,mo,0).getDate();
-      const expectedCount=Math.round(daysInMonth/7);
+      const expectedCount=rm.expected;
       const gotCount=allShown.length;
       totalMes+=actualSpend>0?actualSpend:mesEq;
       if(gotCount>=expectedCount) paid++; else pending++;
       const rows=allShown.map(t=>{
-        const isManual=inclTxs.find(m=>m.id===t.id);
+        const isManual=rm.manual.has(t.id);
         return`<div style="display:flex;align-items:center;gap:8px;padding:5px 12px 5px 46px;border-top:1px solid var(--bd);font-size:11px;color:var(--mu)">
           <span style="flex:1;cursor:pointer" onclick="openDet('${t.id}')">${fd(eDate(t)||t.date)}: ${(t.merchantOverride||t.merchant||'—').slice(0,30)}${isManual?' <span style="font-size:9px;color:var(--acc2)">ručne</span>':''}</span>
           <span style="font-family:var(--M);color:var(--txt)">−${fabs(Math.abs(t.amount))}</span>
-          <button onclick="recurExclTx('${rec.id}',${yr},${mo},'${t.id}')" style="font-size:10px;padding:0 5px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--red);cursor:pointer;flex-shrink:0" title="Odstrániť z tohto mesiaca">✕</button>
         </div>`;
       }).join('');
-      const addBtn=`<button onclick="recurAddTx('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--acc2);cursor:pointer;flex-shrink:0">+ pridať</button>`;
-      const clearBtn=`<button onclick="recurClearWeekly('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--mu);cursor:pointer;flex-shrink:0">✕ vyčistiť</button>`;
+      const addBtn=editBtn;
+      const clearBtn='';
       return`<div style="border-bottom:1px solid var(--bd)"><div style="display:flex;align-items:center;gap:7px;padding:8px 12px"><span style="font-size:16px;flex-shrink:0">${gotCount>=expectedCount?'✅':'⏳'}</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">${rec.name} <span style="font-size:9px;color:var(--mu);font-weight:400">týžd. · ${fabs(mesEq)}/mes</span></div><div style="font-size:10px;color:var(--mu)">${gotCount}/${expectedCount} platieb · ${fabs(actualSpend)} minutých</div></div>${catBadge}${addBtn}${clearBtn}<span style="font-family:var(--M);font-weight:700;font-size:12px;flex-shrink:0">${fabs(actualSpend>0?actualSpend:rec.amount)}</span></div>${rows}</div>`;
     }
 
@@ -11231,15 +11142,14 @@ function renderRecurring(){
       const next=nextPaymentMonth(rec,yr,mo);
       const nextStr=next?MO_NAMES[next.mo-1]+' '+next.yr:'—';
       const mesEqLabel=mesEq>0?fabs(mesEq):'<span style="color:var(--acc);font-size:9px">⚠ nastav sumu</span>';
-      const pinBtnOff=`<button onclick="recurManualMatch('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--mu);cursor:pointer;flex-shrink:0">↩ priradiť</button>`;
+      const pinBtnOff=editBtn;
       return`<div style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--bd)"><span style="font-size:16px;flex-shrink:0">📅</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">${rec.name} <span style="font-size:9px;color:var(--mu);font-weight:400">${freqLbl[rec.frequency]||''}</span></div><div style="font-size:10px;color:var(--mu)">Ďalšia platba: ${nextStr}</div></div>${catBadge}${pinBtnOff}<span style="font-family:var(--M);font-size:12px;font-weight:600;flex-shrink:0;min-width:48px;text-align:right;color:var(--mu)">${mesEqLabel}</span></div>`;
     }
 
     // ACTIVE payment month (monthly + correct Q/Y month)
-    const autoMatches=isBlocked?[]:findRecurTx(rec,yr,mo);
-    const matchTx=pinnedTx||(!isBlocked&&autoMatches.length>0?autoMatches[0]:null);
-    const isPaid=!isBlocked&&!!matchTx;
-    const actualAmt=matchTx?Math.abs(matchTx.amount):null;
+    const matchTx=rm.txs[0]||null;
+    const isPaid=rm.paid;
+    const actualAmt=rm.txs.length?rm.sum:null;
     const isAmortized=rec.frequency==='quarterly'||rec.frequency==='yearly';
     // Q/Y: always amortized (amount/period) regardless of payment month
     // Monthly: paid→actual, pending→rec.amount
@@ -11248,13 +11158,13 @@ function renderRecurring(){
     else totalMes+=isPaid&&actualAmt?actualAmt:pendingAmt;
     if(isPaid) paid++; else pending++;
     const d=matchTx?fd(eDate(matchTx)||matchTx.date):'';
-    const pinNote=pinnedTx?' · ručne':'';
+    const pinNote=rm.manual.size?' · ručne':'';
     // For Q/Y: show amortized on right, actual payment as clickable button
     const displayAmt=isAmortized?fabs(mesEq):(isPaid&&actualAmt?fabs(actualAmt):fabs(rec.amount>0?rec.amount:mesEq));
     const freqNote=isAmortized?` <span style="font-size:9px;color:var(--mu)">${freqLbl[rec.frequency]||''}</span>`:'';
     const paidSubNote=isPaid&&actualAmt&&isAmortized?` · zaplatené ${fabs(actualAmt)}`:'';
     const txBtn=matchTx?`<button onclick="event.stopPropagation();openDet('${matchTx.id}')" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--acc2);cursor:pointer;flex-shrink:0;white-space:nowrap">⧉ ${fabs(actualAmt)}</button>`:'';
-    const pinBtn=`<button onclick="recurManualMatch('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--mu);cursor:pointer;flex-shrink:0">${isPaid?'↻':'↩ priradiť'}</button>`;
+    const pinBtn=editBtn;
     return`<div style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--bd)"><span style="font-size:16px;flex-shrink:0;cursor:${matchTx?'pointer':'default'}" onclick="${matchTx?`openDet('${matchTx.id}')`:''}">${isPaid?'✅':'⏳'}</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${rec.name}${freqNote}</div><div style="font-size:10px;color:var(--mu)">${isPaid?'Zaplatené '+d+pinNote+paidSubNote:(isBlocked?'Bez priradenia':'Čakáme'+(rec.dayOfMonth?' (~'+rec.dayOfMonth+'.)':''))}</div></div>${catBadge}${txBtn}${pinBtn}<span style="font-family:var(--M);font-size:12px;font-weight:600;flex-shrink:0;min-width:48px;text-align:right;color:var(--txt)">${displayAmt}</span></div>`;
   }).join('');
 
