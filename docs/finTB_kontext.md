@@ -369,7 +369,7 @@ dlh sa preberá obrazovka po obrazovke.
 - Nájdené a **neopravené** (čakajú na rozhodnutie) sú v `finTB_funkcie.md` §17.
 - ⚠️ **Golden test závisí od dátumu:** seed je v aktuálnom mesiaci a snapshot ukladá
   týždne, takže v decembri 2026 zlyháva aj na nezmenenom v172 (súčty sedia).
-  Výstup v173 je byte-identický s v172. Treba v teste zafixovať dátum.
+  Výstup v173 je byte-identický s v172. Opravené hneď po v173: testy bežia s pevným dneškom 18. 11. 2026 (`tests/lib/clock.mjs`, prepísať cez `FINTB_NOW`).
 - Zmazaný `docs/finTB_novy_chat_prompt.md` — zastaraný a obsahoval `APP_KEY`
   v čitateľnej podobe (repo je verejné, kľúč ostáva v git histórii → **vymeniť
   alebo zrušiť worker**).
@@ -382,8 +382,30 @@ dlh sa preberá obrazovka po obrazovke.
 > Samostatná roadmapa neexistuje — tento paragraf je jej náhrada. Po každom deployi
 > sem doplň, čo je hotové a čo je ďalší krok.
 
-**UX audit je uzavretý (v172).** Ďalší krok nie je zadaný — kandidát je **zdedený dlh**
-(nižšie). Pri ďalšom zadaní sem zapíš, čo je ďalší krok.
+**UX audit je uzavretý (v172).** Po code review (v173) Mato 1. 12. 2026 schválil
+ďalší plán. Poradie a stav:
+
+| # | Krok | Stav | Verzia |
+|---|---|---|---|
+| 0 | Golden test s pevným dátumom (`tests/lib/clock.mjs`) | ✅ | — |
+| 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie, Tok a Výdavky v čase cez `txSpendParts` (odložené zvlášť) | ⏳ | v174 |
+| 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ⏳ | v175 |
+| 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ⏳ | v176 |
+| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) | ⏳ | v177+ |
+| 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
+
+**Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
+1. Zoznam Transakcií (filtre, tabuľka, karty, hromadný režim) — používa sa najviac.
+2. Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
+3. Dáta (import, účty, kategórie, pravidlá, záloha).
+4. Majetok (koláč → poradie `.rank`, graf vývoja na `.chart-leg`).
+5. Moduly — Pravidelné platby, Ciele, Rozpočet, Dashboard (posledné, sú vypnuté).
+
+**Rozhodnuté nechať / odložiť (1. 12. 2026):**
+- **Rozpočet** ostáva ako „pokrytie plánu" — neprerábať na súčet transakcií.
+- **Bottom sheet** detailu na Androide — odložené (Mato testuje mobil sám a nahlási).
+- **PDF report s presetmi období** — odložené.
+- **2b Share Target** — nahradí ho nový spôsob zberu dát, rieši sa v samostatnej session.
 
 **Redizajn podľa UX auditu** (`docs/finTB_ux_audit.md`):
 
@@ -409,8 +431,7 @@ Vedome vynechané:
   zhodujú len na ~26 %, výpočtové jadro (`buildPivotData`) už zdieľajú; líšia sa buckety
   (týždne vs 12 mesiacov), navigácia a sekcia „Vyrovnané".
 
-Neschválené nápady: PDF report s periódovými presetmi, Word (docx) export, dedikované
-porovnanie účtov vedľa seba.
+Neschválené nápady: Word (docx) export.
 
 ---
 

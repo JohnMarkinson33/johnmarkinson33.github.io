@@ -1,3 +1,4 @@
+import './lib/clock.mjs'; // pevný dnešok — musí byť pred seedom
 // Golden snapshot pivotu.
 //   node golden.mjs --write   → vygeneruje/prepíše pivot_golden.json
 //   node golden.mjs           → porovná; rozdiel = exit 1

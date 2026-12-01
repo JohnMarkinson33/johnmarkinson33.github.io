@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { FixedDate } from './clock.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // FINTB_APP umožní pustiť testy proti inej verzii súboru (napr. `git show HEAD:index.html`)
@@ -27,6 +28,7 @@ export async function loadApp(seed = {}) {
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     beforeParse(w) {
+      w.Date = FixedDate; // pevný dnešok (lib/clock.mjs)
       // --- canvas stub ---
       w.HTMLCanvasElement.prototype.getContext = function () {
         return new Proxy({}, {

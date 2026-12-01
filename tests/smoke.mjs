@@ -1,3 +1,4 @@
+import './lib/clock.mjs'; // pevný dnešok — musí byť pred seedom
 // Smoke testy — appka sa naštartuje a invarianty dátového modelu držia.
 //
 // ⚠️ PRVÝ BEH: názvy kľúčov v lib/seed.mjs a niektoré ID elementov je nutné overiť
