@@ -259,12 +259,61 @@ canvas{display:block;width:100%;max-width:100%}
 .cy-arr:hover{border-color:var(--acc);color:var(--acc)}
 .cy-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 
-/* TRANSACTIONS */
-.tx-tb{display:flex;gap:7px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
-.tx-q{flex:1;min-width:140px;background:var(--s2);border:1px solid var(--bd);color:var(--txt);padding:7px 10px;border-radius:4px;font-family:var(--S);font-size:11px;outline:none}
+/* TRANSACTIONS — v177: zoznam na tokenoch (zdedený dlh, časť 1) */
+.tx-tb{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-3);align-items:center;flex-wrap:wrap}
+.tx-tb>select,.tx-date{flex:1;min-width:120px}
+.tx-tb>select,.tx-q,.tx-date-btn{font-size:var(--fs-sm);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-2)}
+.tx-pgsize{font-size:var(--fs-sm);font-family:var(--M);padding:var(--sp-1) var(--sp-2);border-radius:var(--r-2)}
+.tx-q{flex:2;min-width:160px;background:var(--s2);border:1px solid var(--bd);color:var(--txt);font-family:var(--S);outline:none}
 .tx-q:focus{border-color:var(--acc)}
+.tx-date{position:relative}
+.tx-date-btn{width:100%;display:flex;align-items:center;gap:var(--sp-1);text-align:left;background:var(--s2);border:1px solid var(--bd);color:var(--mu);font-family:var(--S);cursor:pointer}
+.tx-date-btn.act{color:var(--acc);border-color:var(--acc)}
+.tx-date-lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-date-btn.act .tx-date-lbl{font-family:var(--M)}
+.tx-date-pop{position:fixed;z-index:400;background:var(--s1);border:1px solid var(--bd-soft);border-radius:var(--r-3);padding:var(--sp-3);width:280px;max-width:calc(100vw - 20px);box-shadow:var(--el-2)}
+.tx-pop-lbl{font-size:var(--fs-xs);color:var(--mu);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:var(--sp-2)}
+.tx-pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.tx-pop-grid .chip{justify-content:center}
+.tx-pop-grid input[type=date]{width:100%;color-scheme:dark}
+body.light .tx-pop-grid input[type=date]{color-scheme:light}
+.tx-pop-sec{border-top:1px solid var(--bd-soft);margin-top:var(--sp-3);padding-top:var(--sp-3)}
+.tx-pop-clear{width:100%;margin-top:var(--sp-3)}
+.tx-actions{margin-bottom:var(--sp-3)}
+@media(max-width:700px){
+  /* účty v jednom riadku s posunom (ako pred v177), nie tri riadky čipov */
+  #tx-bank-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #tx-bank-tabs::-webkit-scrollbar{display:none}
+  #tx-bank-tabs .chip{flex-shrink:0}
+}
+.tx-cnt{font-family:var(--M);font-size:var(--fs-sm);color:var(--mu)}
+.chip.warn{border-color:color-mix(in srgb,var(--acc3) 55%,transparent);background:color-mix(in srgb,var(--acc3) 12%,transparent);color:var(--acc3);font-weight:600}
+.tx-tools{display:inline-flex;align-items:center;gap:var(--sp-1);margin-left:auto}
 .icon-b{background:var(--s2);border:1px solid var(--bd);color:var(--txt);padding:6px 9px;border-radius:var(--r-1);cursor:pointer;font-size:var(--fs-md)}
 .icon-b:hover{border-color:var(--acc);color:var(--acc)}
+.icon-b.mu{color:var(--mu)}
+.icon-b.on{color:var(--acc);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.tx-table-scroll{overflow-x:auto}
+#tx-tbl{min-width:500px}
+#tx-tbl th{font-size:var(--fs-xs);letter-spacing:.06em;padding:var(--sp-2) var(--sp-3);border-bottom-color:var(--bd-soft)}
+#tx-tbl td{padding:var(--sp-2) var(--sp-3);border-bottom-color:color-mix(in srgb,var(--bd) 30%,transparent)}
+#tx-tbl .td{font-size:var(--fs-sm)}
+#tx-tbl .tm{font-size:var(--fs-md);gap:var(--sp-1)}
+#tx-tbl .ts{font-size:var(--fs-sm)}
+#tx-tbl .ta{font-size:var(--fs-md)}
+#tx-tbl .src{font-size:var(--fs-xs);border-radius:var(--r-1)}
+#tx-tbl tr.sel{outline:2px solid var(--acc);outline-offset:-2px}
+#tx-tbl td.tx-chk{width:28px;text-align:center;padding:var(--sp-1) var(--sp-2)}
+.tx-chk input,.txc-chk{width:var(--sp-4);height:var(--sp-4);flex-shrink:0;accent-color:var(--acc);cursor:pointer;pointer-events:none}
+.tx-flag{color:var(--acc2);font-size:var(--fs-xs)}
+.tx-empty{text-align:center;padding:var(--sp-6) var(--sp-4);color:var(--mu);font-size:var(--fs-md)}
+/* štítky stavu (zdieľaná, vrátka, presun…) a tagy — tabuľka aj karty */
+.tx-badge{display:inline-flex;align-items:center;font-size:var(--fs-xs);font-weight:600;line-height:1.4;padding:0 var(--sp-1);border-radius:var(--r-1);vertical-align:middle;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.tx-badge.sh,.tx-badge.tp{--c:var(--acc2)}
+.tx-badge.dl{--c:var(--grn)}
+.tx-badge.ms{--c:var(--acc)}
+.tx-badge.ex{--c:var(--red)}
+.tx-tag{display:inline-flex;align-items:center;font-size:var(--fs-xs);line-height:1.4;padding:0 var(--sp-1);border-radius:999px;vertical-align:middle;white-space:nowrap;color:var(--acc2);background:color-mix(in srgb,var(--acc) 13%,transparent);border:1px solid color-mix(in srgb,var(--acc) 27%,transparent)}
 .tbl{width:100%;border-collapse:collapse}
 .tbl th.sticky-r,.tbl td.sticky-r{position:sticky;right:0;background:var(--s1);z-index:1}
 .tbl tr:hover td.sticky-r{background:var(--s2)}
@@ -291,8 +340,21 @@ canvas{display:block;width:100%;max-width:100%}
 .src.credit_card{background:rgba(255,107,53,.13);color:var(--acc2)}
 .cs2{background:var(--s2);border:1px solid var(--bd);color:var(--txt);padding:3px 5px;border-radius:3px;font-family:var(--S);font-size:10px;cursor:pointer;outline:none;min-width:110px}
 .cs2:focus{border-color:var(--acc)}
-.pg{display:flex;gap:5px;justify-content:flex-end;margin-top:10px;align-items:center}
-.pgb{background:var(--s2);border:1px solid var(--bd);color:var(--mu);padding:4px 9px;border-radius:3px;cursor:pointer;font-family:var(--S);font-size:10px}
+.pg{display:flex;gap:var(--sp-1);justify-content:flex-end;margin-top:var(--sp-3);align-items:center}
+.pgb{background:var(--s2);border:1px solid var(--bd);color:var(--mu);padding:var(--sp-1) var(--sp-2);border-radius:var(--r-1);cursor:pointer;font-family:var(--M);font-size:var(--fs-sm)}
+.pg-ell{color:var(--mu);font-size:var(--fs-sm)}
+.tx-more{text-align:center;margin-top:var(--sp-3)}
+.bulk-bar{position:fixed;bottom:0;left:0;right:0;z-index:500;align-items:center;gap:var(--sp-2);flex-wrap:wrap;background:var(--s1);border-top:2px solid var(--acc);padding:var(--sp-3) var(--sp-4);box-shadow:var(--el-2)}
+.bulk-cnt{font-size:var(--fs-md);font-weight:600;color:var(--acc2);min-width:90px}
+.bulk-bar .btn:disabled{opacity:.4;cursor:default}
+.bulk-bar .btn:disabled:hover{border-color:var(--bd);color:var(--txt)}
+.bulk-x{margin-left:auto;color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,transparent)}
+.bulk-tag-pk{position:fixed;z-index:9999;min-width:180px;max-width:260px;overflow:hidden;background:var(--s1);border:1px solid var(--bd-soft);border-radius:var(--r-2);box-shadow:var(--el-2)}
+.bulk-tag-pk .tx-pop-lbl{margin:0;padding:var(--sp-2);border-bottom:1px solid var(--bd-soft)}
+.bulk-tag-list{max-height:220px;overflow-y:auto;padding:var(--sp-1) 0}
+.bulk-tag-list .chip-empty{padding:var(--sp-2) var(--sp-3)}
+.bulk-tag-new{display:flex;gap:var(--sp-1);align-items:center;padding:var(--sp-2);border-top:1px solid var(--bd-soft)}
+.bulk-tag-new .inp{flex:1;min-width:0;font-size:var(--fs-sm);padding:var(--sp-1) var(--sp-2)}
 .pgb.on{border-color:var(--acc);color:var(--acc)}
 .pgb:hover{color:var(--txt)}
 
@@ -632,20 +694,26 @@ input[type=color]{width:36px;height:32px;border:1px solid var(--bd);border-radiu
 .drow-amt.neg{color:var(--red)} .drow-amt.pos{color:var(--grn)}
 .drow-sub{padding-left:14px}
 /* Category quick badge (tx table) */
-.cat-qb{display:inline-block;border:1px solid;border-radius:3px;padding:2px 8px;font-size:10px;cursor:pointer;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s;vertical-align:middle}
+.cat-qb{display:inline-block;border:1px solid;border-radius:var(--r-1);padding:calc(var(--sp-1)/2) var(--sp-2);font-size:var(--fs-xs);cursor:pointer;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s;vertical-align:middle}
+.cat-qb.dl{border-color:var(--grn);color:var(--grn);cursor:default}
+#tx-hd th:not(.sticky-r){position:relative}
+.cat-emo{margin-right:var(--sp-1)}
+.cat-lk{font-size:.7em;opacity:.6;margin-left:calc(var(--sp-1)/2)}
+.cat-dot{display:inline-block;width:var(--sp-2);height:var(--sp-2);border-radius:50%;vertical-align:middle;margin:0 1px}
 /* Mobilné karty transakcií — na desktope skryté (min-width), na mobile zapnuté media query vyššie */
 @media(min-width:701px){#tx-cards{display:none}}
-.tx-card{background:var(--s1);border:1px solid var(--bd-soft);box-shadow:var(--el-1);border-radius:var(--r-3);padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.tx-card{background:var(--s1);border:1px solid var(--bd-soft);border-left:3px solid var(--tc,var(--bd));box-shadow:var(--el-1);border-radius:var(--r-3);padding:var(--sp-3);margin-bottom:var(--sp-2);cursor:pointer}
 .tx-card:active{background:var(--s2)}
 .tx-card.sel{outline:2px solid var(--acc);outline-offset:-2px}
-.txc-row1{display:flex;align-items:center;gap:9px}
-.txc-name{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.txc-amt{flex-shrink:0;font-family:var(--M);font-weight:700;font-size:15px}
+.txc-row1{display:flex;align-items:center;gap:var(--sp-2)}
+.txc-name{flex:1;min-width:0;font-weight:600;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.txc-amt{flex-shrink:0;font-family:var(--M);font-weight:600;font-size:var(--fs-lg)}
 .txc-amt.pos{color:var(--grn)}.txc-amt.neg{color:var(--red)}
-.txc-meta{font-size:11px;color:var(--mu);margin-top:3px}
-.txc-sub{font-size:11px;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
-.txc-cat{margin-top:9px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.txc-cat .cat-qb{max-width:none;font-size:11px;padding:3px 9px}
+.txc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);font-size:var(--fs-sm);color:var(--mu);margin-top:var(--sp-1)}
+.txc-date{font-family:var(--M)}
+.txc-sub{font-size:var(--fs-sm);color:var(--mu);margin-top:calc(var(--sp-1)/2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.txc-cat{margin-top:var(--sp-2);display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center}
+.txc-cat .cat-qb{max-width:none;font-size:var(--fs-sm);padding:var(--sp-1) var(--sp-2)}
 .cat-qb:hover,.cat-qb:active{opacity:.7}
 tr.tx-shared>td:first-child{border-left:3px solid var(--acc2)}
 tr.tx-debtlink>td:first-child{border-left:3px solid var(--grn)}
@@ -873,7 +941,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v176</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v177</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie</button>
@@ -1084,58 +1152,57 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <button class="snb" data-sub="debts" onclick="txSub('debts')">Pohľadávky</button>
   </div>
   <div class="data-sec on" id="ts-list">
-  <div id="tx-bank-tabs" style="display:none"></div>
+  <div class="pg-head">
+    <div class="pg-sub">Klikni na transakciu pre detail. Podrž ju alebo klikni pravým pre hromadný výber.</div>
+  </div>
+  <div id="tx-bank-tabs" class="filter-row tx-actions" style="display:none"></div>
   <div class="tx-tb">
-    <input type="text" class="tx-q" id="tx-q" placeholder="Hľadaj..." oninput="renderTx()" style="flex:2;min-width:160px">
-    <select id="f-src" onchange="renderTx()" style="flex:1;min-width:130px">
+    <input type="text" class="tx-q" id="tx-q" placeholder="Hľadaj..." oninput="renderTx()">
+    <select id="f-src" onchange="renderTx()">
       <option value="">Všetky zdroje</option>
       <option value="account">Bežný účet</option>
       <option value="credit_card">Kreditka</option>
     </select>
-    <select id="f-cat" onchange="renderTx()" style="flex:1;min-width:130px"><option value="">Všetky kat.</option></select>
-    <select id="f-mon" onchange="renderTx()" style="flex:1;min-width:130px"><option value="">Všetky mesiace</option></select>
-    <select id="f-typ" onchange="renderTx()" style="flex:1;min-width:120px">
+    <select id="f-cat" onchange="renderTx()"><option value="">Všetky kat.</option></select>
+    <select id="f-mon" onchange="renderTx()"><option value="">Všetky mesiace</option></select>
+    <select id="f-typ" onchange="renderTx()">
       <option value="">Všetky</option>
       <option value="e">Výdavky</option>
       <option value="i">Príjmy</option>
       <option value="x">⊘ Vylúčené</option>
     </select>
-    <select id="f-tag" onchange="renderTx()" style="flex:1;min-width:120px">
+    <select id="f-tag" onchange="renderTx()">
       <option value="">Všetky tagy</option>
     </select>
-    <!-- Date range picker -->
-    <div style="position:relative;flex:1;min-width:130px">
-      <button id="f-date-btn" onclick="toggleDatePicker(event)"
-        style="width:100%;text-align:left;padding:6px 10px;font-size:11px;background:var(--s2);border:1px solid var(--bd);border-radius:4px;color:var(--mu);cursor:pointer;display:flex;align-items:center;gap:5px;font-family:var(--M)">
-        <span>📅</span><span id="f-date-label" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Rozsah dátumov</span>
+    <!-- Rozsah dátumov -->
+    <div class="tx-date">
+      <button id="f-date-btn" class="tx-date-btn" onclick="toggleDatePicker(event)">
+        <span>📅</span><span id="f-date-label" class="tx-date-lbl">Rozsah dátumov</span>
       </button>
-      <div id="f-date-picker" style="display:none;position:fixed;z-index:400;background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:12px;width:280px;max-width:calc(100vw - 20px);box-shadow:0 8px 32px rgba(0,0,0,.5)">
-        <div style="font-size:10px;color:var(--mu);margin-bottom:7px;font-weight:600;letter-spacing:.5px">RÝCHLY VÝBER</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px">
-          <button class="btn" onclick="setDatePreset('thisYear')" style="font-size:10px;padding:5px">Tento rok</button>
-          <button class="btn" onclick="setDatePreset('lastYear')" style="font-size:10px;padding:5px">Minulý rok</button>
-          <button class="btn" onclick="setDatePreset('thisMonth')" style="font-size:10px;padding:5px">Tento mesiac</button>
-          <button class="btn" onclick="setDatePreset('lastMonth')" style="font-size:10px;padding:5px">Minulý mesiac</button>
+      <div id="f-date-picker" class="tx-date-pop" style="display:none">
+        <div class="tx-pop-lbl">Rýchly výber</div>
+        <div class="tx-pop-grid">
+          <button class="chip" onclick="setDatePreset('thisYear')">Tento rok</button>
+          <button class="chip" onclick="setDatePreset('lastYear')">Minulý rok</button>
+          <button class="chip" onclick="setDatePreset('thisMonth')">Tento mesiac</button>
+          <button class="chip" onclick="setDatePreset('lastMonth')">Minulý mesiac</button>
         </div>
-        <div style="border-top:1px solid var(--bd);padding-top:10px">
-          <div style="font-size:10px;color:var(--mu);margin-bottom:7px;font-weight:600;letter-spacing:.5px">VLASTNÝ ROZSAH</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <div>
-              <div style="font-size:9px;color:var(--mu);margin-bottom:4px">OD</div>
-              <input type="date" id="f-from" onchange="onDateFromChange()"
-                style="width:100%;background:var(--s2);border:1px solid var(--bd);color:var(--txt);padding:5px;border-radius:4px;font-size:11px;font-family:var(--M);outline:none;color-scheme:dark">
-            </div>
-            <div>
-              <div style="font-size:9px;color:var(--mu);margin-bottom:4px">DO</div>
-              <input type="date" id="f-to" onchange="renderTx();updateDateLabel()"
-                style="width:100%;background:var(--s2);border:1px solid var(--bd);color:var(--txt);padding:5px;border-radius:4px;font-size:11px;font-family:var(--M);outline:none;color-scheme:dark">
-            </div>
+        <div class="tx-pop-sec">
+          <div class="tx-pop-lbl">Vlastný rozsah</div>
+          <div class="tx-pop-grid">
+            <label><div class="tx-pop-lbl">Od</div><input type="date" id="f-from" onchange="onDateFromChange()"></label>
+            <label><div class="tx-pop-lbl">Do</div><input type="date" id="f-to" onchange="renderTx();updateDateLabel()"></label>
           </div>
-          <button class="btn" onclick="clearDateRange()" style="margin-top:8px;width:100%;font-size:10px;color:var(--mu);border-color:var(--bd)">✕ Zrušiť rozsah</button>
+          <button class="btn tx-pop-clear" onclick="clearDateRange()">✕ Zrušiť rozsah</button>
         </div>
       </div>
     </div>
-    <select id="f-pgsize" onchange="txPgSize=+this.value;txPage=1;renderTxPage();renderPgBtns()" title="Počet záznamov" style="width:72px">
+  </div>
+  <div class="filter-row tx-actions">
+    <span class="tx-cnt" id="txcnt"></span>
+    <button class="chip warn" id="uncat-badge" onclick="filterUncat()" style="display:none" title="Klikni pre zobrazenie nezaradených transakcií"></button>
+    <button class="chip" onclick="resetTxFilters()" title="Zrušiť filtre">✕ Reset</button>
+    <select id="f-pgsize" class="tx-pgsize" onchange="txPgSize=+this.value;txPage=1;renderTxPage();renderPgBtns()" title="Počet záznamov na stránku">
       <option value="30">30</option>
       <option value="75">75</option>
       <option value="150">150</option>
@@ -1143,26 +1210,23 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
       <option value="500">500</option>
       <option value="99999">Všetky</option>
     </select>
-    <!-- Force new row for actions -->
-    <div style="width:100%;height:0;margin:0;padding:0"></div>
-    <button class="btn" onclick="resetTxFilters()" style="font-size:10px;padding:5px 12px;color:var(--acc2);border-color:var(--acc2)" title="Zrušiť filtre">✕ Reset</button>
-    <button class="icon-b" onclick="openColCfg()" title="Stĺpce">⚙</button>
-    <button class="icon-b" onclick="openDeletedModal()" title="Zmazané transakcie" style="color:var(--mu)">🗑</button>
-    <button class="icon-b" onclick="openEditedModal()" title="História úprav" style="color:var(--mu)">📝</button>
-    <button class="icon-b" id="bulk-mode-btn" onclick="toggleBulkMode()" title="Hromadná editácia (alebo podrž prst / pravý klik na transakciu)" style="color:var(--mu)">☑</button>
-    <button class="icon-b" onclick="openCatEditModal()" title="Nová kategória" style="color:var(--acc)">＋🏷</button>
-    <span style="color:var(--mu);font-size:10px;margin-left:4px" id="txcnt"></span>
-    <span id="uncat-badge" onclick="filterUncat()" style="display:none;cursor:pointer;font-size:10px;margin-left:6px;padding:2px 9px;border-radius:10px;background:rgba(224,160,60,.18);color:#e0a03c;border:1px solid rgba(224,160,60,.5);font-weight:600" title="Klikni pre zobrazenie nezaradených transakcií"></span>
+    <span class="tx-tools">
+      <button class="icon-b" onclick="openColCfg()" title="Stĺpce">⚙</button>
+      <button class="icon-b mu" onclick="openDeletedModal()" title="Zmazané transakcie">🗑</button>
+      <button class="icon-b mu" onclick="openEditedModal()" title="História úprav">📝</button>
+      <button class="icon-b mu" id="bulk-mode-btn" onclick="toggleBulkMode()" title="Hromadná editácia (alebo podrž prst / pravý klik na transakciu)">☑</button>
+      <button class="icon-b" onclick="openCatEditModal()" title="Nová kategória">＋🏷</button>
+    </span>
   </div>
-  <div class="tx-table-scroll" style="overflow-x:auto">
+  <div class="tx-table-scroll">
     <div class="tx-table-wrap">
-    <table class="tbl" id="tx-tbl" style="min-width:500px"><thead><tr id="tx-hd"></tr></thead><tbody id="tx-bd"></tbody></table>
+    <table class="tbl" id="tx-tbl"><thead><tr id="tx-hd"></tr></thead><tbody id="tx-bd"></tbody></table>
   </div>
   </div>
   <div id="tx-cards"></div>
   <div class="pg" id="pg-btns"></div>
-  <div id="load-more-wrap" style="display:none;text-align:center;margin-top:10px">
-    <button class="btn" onclick="txLoadMore()" style="font-size:11px;padding:6px 20px">Zobraziť viac ↓</button>
+  <div id="load-more-wrap" class="tx-more" style="display:none">
+    <button class="btn" onclick="txLoadMore()">Zobraziť viac ↓</button>
   </div>
   </div><!-- /ts-list -->
   <!-- KONTROLA S BANKOU (v170: presunuté z Dashboardu) — stav účtu v čase + cyklus kreditky,
@@ -3790,7 +3854,7 @@ function toggleBulkMode(){
   const bar=document.getElementById('bulk-bar');
   bar.style.display=bulkMode?'flex':'none';
   const btn=document.getElementById('bulk-mode-btn');
-  if(btn){btn.style.color=bulkMode?'var(--acc2)':'var(--mu)';btn.style.background=bulkMode?'var(--acc)22':'';}
+  if(btn) btn.classList.toggle('on',bulkMode);
   const _btr=document.getElementById('bulk-tag-picker'); if(_btr) _btr.style.display='none';
   renderTxPage();
   if(bulkMode) _updateBulkBar();
@@ -3798,12 +3862,12 @@ function toggleBulkMode(){
 
 function _bulkToggle(id){
   if(bulkSelected.has(id)) bulkSelected.delete(id); else bulkSelected.add(id);
-  const row=document.querySelector(`#tx-bd tr[data-txid="${id}"]`);
-  if(row){
-    const cb=row.querySelector('input[type=checkbox]'); if(cb) cb.checked=bulkSelected.has(id);
-    row.style.outline=bulkSelected.has(id)?'2px solid var(--acc)':'';
-    row.style.outlineOffset=bulkSelected.has(id)?'-2px':'';
-  }
+  // riadok tabuľky aj mobilná karta (karta sa predtým neprekresľovala)
+  const on=bulkSelected.has(id);
+  document.querySelectorAll(`#tx-bd tr[data-txid="${id}"],#tx-cards .tx-card[data-txid="${id}"]`).forEach(el=>{
+    const cb=el.querySelector('input[type=checkbox]'); if(cb) cb.checked=on;
+    el.classList.toggle('sel',on);
+  });
   _updateBulkBar();
 }
 
@@ -3812,7 +3876,7 @@ function _updateBulkBar(){
   const cnt=document.getElementById('bulk-count');
   if(cnt) cnt.textContent=n===0?'0 vybraných':n===1?'1 vybraná':n<5?`${n} vybrané`:`${n} vybraných`;
   const dis=n===0;
-  ['bulk-apply-cat','bulk-tag-btn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.opacity=dis?'.4':'1';});
+  ['bulk-apply-cat','bulk-tag-btn','bulk-share-btn'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=dis;});
 }
 
 function bulkSelectAll(){
@@ -3871,7 +3935,7 @@ function _toggleBulkTagInput(){
   const allTags=[...getAllTags()].sort();
   document.getElementById('bulk-tag-list').innerHTML=
     allTags.length?allTags.map(t=>`<div class="cp-item" onclick="_bulkTagPick('${escA(t)}')">🏷 ${esc(t)}</div>`).join('')
-    :'<div style="padding:8px 10px;font-size:11px;color:var(--mu)">Žiadne tagy. Zadaj nový nižšie.</div>';
+    :'<div class="chip-empty">Žiadne tagy. Zadaj nový nižšie.</div>';
   document.getElementById('bulk-tag-new').value='';
   // Position above bulk bar
   const bar=document.getElementById('bulk-bar');
@@ -3985,7 +4049,7 @@ function uncatCount(){ return TX.filter(isGenuinelyUncat).length; }
 function updateUncatBadge(){
   const el=document.getElementById('uncat-badge'); if(!el) return;
   const n=uncatCount();
-  if(n>0){ el.style.display='inline-block'; el.textContent='⚠ '+n+(n===1?' nezaradená':(n<5?' nezaradené':' nezaradených')); }
+  if(n>0){ el.style.display=''; el.textContent='⚠ '+n+(n===1?' nezaradená':(n<5?' nezaradené':' nezaradených')); }
   else { el.style.display='none'; }
 }
 function filterUncat(){
@@ -5504,7 +5568,7 @@ function updateFilters(){
 function resetTxFilters(){
   txFilters={q:'',src:'',cat:'',mon:'',typ:''};
   const setV=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
-  setV('tx-q','');setV('f-src','');setV('f-cat','');setV('f-mon','');setV('f-typ','');
+  setV('tx-q','');setV('f-src','');setV('f-cat','');setV('f-mon','');setV('f-typ','');setV('f-tag','');
   setV('f-from','');setV('f-to','');
   updateDateLabel();
   document.getElementById('f-date-picker')?.style && (document.getElementById('f-date-picker').style.display='none');
@@ -5519,9 +5583,9 @@ function toggleDatePicker(e){
   if(p.style.display!=='none'){p.style.display='none';return;}
   // Position below button, clamped to viewport
   const r=btn.getBoundingClientRect();
-  const W=window.innerWidth;
+  const W=document.documentElement.clientWidth||window.innerWidth; // bez posuvníka
   let left=r.left;
-  const pickerW=280;
+  const pickerW=p.offsetWidth||280;
   if(left+pickerW>W-10) left=Math.max(10,W-pickerW-10);
   p.style.top=(r.bottom+6)+'px';
   p.style.left=left+'px';
@@ -5567,10 +5631,10 @@ function updateDateLabel(){
     const fmt=s=>{if(!s)return'';const d=new Date(s);return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==new Date().getFullYear()?d.getFullYear():'');};
     const fStr=fmt(from);const tStr=fmt(to);
     label.textContent=(fStr&&tStr)?fStr+' – '+tStr:(fStr||tStr);
-    if(btn){btn.style.color='var(--acc)';btn.style.borderColor='var(--acc)';}
+    if(btn) btn.classList.add('act');
   } else {
     label.textContent='Rozsah dátumov';
-    if(btn){btn.style.color='';btn.style.borderColor='';}
+    if(btn) btn.classList.remove('act');
   }
 }
 
@@ -6435,19 +6499,19 @@ function _renderTxBankTabs(){
   if(_txBankFilter!=='tatra' && _txBankFilter!=='__all' && !accounts.find(a=>a.id===_txBankFilter)) _txBankFilter='tatra';
   host.style.display='';
   const tabs=[{id:'tatra',name:'Tatra banka'},...accounts.map(a=>({id:a.id,name:a.name})),{id:'__all',name:'Všetko'}];
-  host.innerHTML='<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px">'+tabs.map(t=>{
-    const active=_txBankFilter===t.id;
+  // v177: čipy z pilotu Analýzy (.chip.sel = vybraný účet), zostatok v mono (.chip-n)
+  host.innerHTML=tabs.map(t=>{
     const bal=t.id==='__all'?null:accountBalance(t.id);
-    return `<button onclick="_txSetBank('${t.id}')" style="flex-shrink:0;padding:6px 12px;border-radius:8px;border:1px solid ${active?'var(--acc)':'var(--bd)'};background:${active?'var(--acc)':'var(--s2)'};color:${active?'#fff':'var(--txt)'};font-size:12px;cursor:pointer;white-space:nowrap;font-weight:${active?'600':'400'}">${esc(t.name)}${bal!=null?` <span style="font-size:10px;opacity:.85;font-family:var(--M)">${fe(bal)}</span>`:''}</button>`;
-  }).join('')+'</div>';
+    return `<button class="chip${_txBankFilter===t.id?' sel':''}" onclick="_txSetBank('${t.id}')">${esc(t.name)}${bal!=null?`<span class="chip-n">${fe(bal)}</span>`:''}</button>`;
+  }).join('');
 }
 function _txSetBank(id){ _txBankFilter=id; _renderTxBankTabs(); renderTx(); }
 function renderTx(){
   _renderTxBankTabs();
   if(!TX.length){
     document.getElementById('tx-hd').innerHTML='';
-    document.getElementById('tx-bd').innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--mu);font-size:12px">Žiadne transakcie</td></tr>';
-    const cb=document.getElementById('tx-cards'); if(cb) cb.innerHTML='<div style="text-align:center;padding:36px;color:var(--mu);font-size:12px">Žiadne transakcie</div>';
+    document.getElementById('tx-bd').innerHTML='<tr><td colspan="8" class="tx-empty">Žiadne transakcie</td></tr>';
+    const cb=document.getElementById('tx-cards'); if(cb) cb.innerHTML='<div class="tx-empty">Žiadne transakcie</div>';
     return;
   }
   // Read filters and persist them
@@ -6483,11 +6547,13 @@ function renderTx(){
   document.getElementById('txcnt').textContent=fTx.length+' txn';
   updateUncatBadge();
   txPage=1; txLoadedCount=txPgSize; renderTxPage(); renderPgBtns();
-  const cv=COLS_DEF.filter(c=>visCols.includes(c.id));
-  document.getElementById('tx-hd').innerHTML=cv.map(c=>{
+}
+// Hlavička tabuľky — volá ju renderTxPage, aby v hromadnom režime sedel stĺpec so zaškrtávatkom
+function _renderTxHead(cv){
+  document.getElementById('tx-hd').innerHTML=(bulkMode?'<th class="tx-chk"></th>':'')+cv.map(c=>{
     const w=colWidths[c.id]; const wSt=w?`width:${w}px;`:'';
     const sticky=c.id==='amount'||c.id==='cat';
-    return`<th${sticky?' class="sticky-r"':''} data-col="${c.id}" style="${wSt}position:relative">${c.l}<span class="cr" onpointerdown="startColResize(event,'${c.id}')"></span></th>`;
+    return`<th${sticky?' class="sticky-r"':''} data-col="${c.id}"${wSt?` style="${wSt}"`:''}>${c.l}<span class="cr" onpointerdown="startColResize(event,'${c.id}')"></span></th>`;
   }).join('');
 }
 
@@ -6498,7 +6564,7 @@ function _catChipInner(tx){
     const rem=tx.amount-lnkd;
     const n=getDebtLinks(tx).length;
     const lbl=rem>0.01?`↩ Vrátka(${n}) +${fabs(rem)}`:(n>1?`↩ Vrátky (${n})`:'↩ Vrátka');
-    return`<span class="cat-qb" style="border-color:var(--grn);color:var(--grn);cursor:default">${lbl}</span>`;
+    return`<span class="cat-qb dl">${lbl}</span>`;
   }
   if(tx.splits&&tx.splits.length){
     const catD=getCatD();
@@ -6507,7 +6573,7 @@ function _catChipInner(tx){
     const inconsistent=splitsSum>effAmt+0.01;
     const dots=tx.splits.map(s=>{
       const c=catD.find(c=>c.id===s.category);
-      return`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c?.c||'var(--mu)'};vertical-align:middle;margin:0 1px" title="${c?.l||'Nezaradené'}: ${fabs(s.amount)}"></span>`;
+      return`<span class="cat-dot" style="background:${c?.c||'var(--mu)'}" title="${esc(c?.l||'Nezaradené')}: ${fabs(s.amount)}"></span>`;
     }).join('');
     const col=inconsistent?'var(--red)':'var(--acc2)';
     const warn=inconsistent?'⚠ ':'';
@@ -6517,18 +6583,19 @@ function _catChipInner(tx){
   const parentCatForRow=catForRow?.parentId?getCatD().find(p=>p.id===catForRow.parentId):null;
   const lbl=catForRow?(parentCatForRow?`${parentCatForRow.l} › ${catForRow.l}`:catForRow.l):'Nezaradené';
   const clr=catForRow?catForRow.c:'var(--mu)';
-  const emojiPfx=catForRow?.emoji?`<span style="margin-right:3px">${catForRow.emoji}</span>`:'';
-  const lkIco=tx.categoryLocked?'<span style="font-size:7px;opacity:.6;margin-left:2px" title="Ručne nastavená">🔒</span>':'';
+  const emojiPfx=catForRow?.emoji?`<span class="cat-emo">${catForRow.emoji}</span>`:'';
+  const lkIco=tx.categoryLocked?'<span class="cat-lk" title="Ručne nastavená">🔒</span>':'';
   return`<span class="cat-qb" style="border-color:${clr};color:${clr}" onclick="event.stopPropagation();openCatPicker('${tx.id}',this)">${emojiPfx}${lbl}${lkIco}</span>`;
 }
 function _txStatusBadges(tx){
-  return (tx.shared?.people?.length?`<span style="display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(100,160,255,.18);color:var(--acc2);margin-left:5px;vertical-align:middle;letter-spacing:.3px">÷ zdieľaná</span>`:'')
-    +(isDebtLink(tx)?`<span style="display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(91,193,124,.18);color:var(--grn);margin-left:5px;vertical-align:middle;letter-spacing:.3px">↩ vrátka</span>`:'')
-    +(tx.monthSplitPart?`<span style="display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(94,168,216,.16);color:var(--acc);margin-left:5px;vertical-align:middle;letter-spacing:.3px">📅 ${tx.monthSplitPart}</span>`:'')
-    +(tx.transferPair?`<span style="display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(140,140,200,.2);color:var(--acc2);margin-left:5px;vertical-align:middle;letter-spacing:.3px">↔ presun</span>`:(tx.excluded?`<span style="display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(180,80,80,.18);color:var(--red);margin-left:5px;vertical-align:middle;letter-spacing:.3px">⊘ vylúčená</span>`:''));
+  // v177: .tx-badge + modifikátor nesie farbu (sh zdieľaná · dl vrátka · ms rozdelenie v čase · tp presun · ex vylúčená)
+  return (tx.shared?.people?.length?`<span class="tx-badge sh">÷ zdieľaná</span>`:'')
+    +(isDebtLink(tx)?`<span class="tx-badge dl">↩ vrátka</span>`:'')
+    +(tx.monthSplitPart?`<span class="tx-badge ms">📅 ${esc(tx.monthSplitPart)}</span>`:'')
+    +(tx.transferPair?`<span class="tx-badge tp">↔ presun</span>`:(tx.excluded?`<span class="tx-badge ex">⊘ vylúčená</span>`:''));
 }
 function _txTagBadges(tx){
-  return (tx.tags||[]).map(tag=>`<span style="display:inline-block;font-size:9px;padding:1px 5px;border-radius:10px;background:var(--acc)22;color:var(--acc2);margin-left:4px;vertical-align:middle;border:1px solid var(--acc)44">🏷 ${esc(tag)}</span>`).join('');
+  return (tx.tags||[]).map(tag=>`<span class="tx-tag">🏷 ${esc(tag)}</span>`).join('');
 }
 // Mobilná karta transakcie (div-based — Chrome Android nepodporuje flex na <tr>)
 function _txCardHTML(tx){
@@ -6543,14 +6610,14 @@ function _txCardHTML(tx){
   const catForRow=getCatD().find(c=>c.id===tx.category);
   const accent=catForRow?.c||'var(--bd)';
   const click=bulkMode?`onclick="_bulkToggle('${tx.id}')"`:`onclick="openDet('${tx.id}')"`;
-  const checkbox=bulkMode?`<input type="checkbox" ${isSel?'checked':''} style="width:18px;height:18px;cursor:pointer;accent-color:var(--acc);flex-shrink:0;pointer-events:none">`:'';
-  return`<div class="tx-card${isSel?' sel':''}" data-txid="${tx.id}" style="border-left:3px solid ${accent}" ${click}>
+  const checkbox=bulkMode?`<input type="checkbox" class="txc-chk" ${isSel?'checked':''}>`:'';
+  return`<div class="tx-card${isSel?' sel':''}" data-txid="${tx.id}" style="--tc:${accent}" ${click}>
     <div class="txc-row1">
       ${checkbox}
       <span class="txc-name">${esc(name)}</span>
       <span class="txc-amt ${amtCls}">${amtStr}</span>
     </div>
-    <div class="txc-meta">${dateStr}${dateFlag} · ${srcLbl}${_txStatusBadges(tx)}</div>
+    <div class="txc-meta"><span class="txc-date">${dateStr}${dateFlag}</span><span>· ${srcLbl}</span>${_txStatusBadges(tx)}</div>
     ${sub?`<div class="txc-sub">${esc(sub)}</div>`:''}
     <div class="txc-cat">${_catChipInner(tx)}${_txTagBadges(tx)}</div>
   </div>`;
@@ -6565,13 +6632,14 @@ function renderTxPage(){
   const pageStart = txPage>1 ? start : 0;
   const pg=fTx.slice(pageStart, pageStart+showCount);
   const cv=COLS_DEF.filter(c=>visCols.includes(c.id));
+  _renderTxHead(cv);
   document.getElementById('tx-bd').innerHTML=pg.map(tx=>{
     const catForRow=getCatD().find(c=>c.id===tx.category);
     let cells=cv.map(col=>{
       const _cell=(()=>{
       if(col.id==='date'){
         const d=tx.dateOverride||tx.date;
-        const flag=tx.dateOverride?` <span style="color:var(--acc2);font-size:9px" title="Ručne zmenený dátum">✎</span>`:'';
+        const flag=tx.dateOverride?` <span class="tx-flag" title="Ručne zmenený dátum">✎</span>`:'';
         return`<td class="td">${fd(d)}${flag}</td>`;
       }
       if(col.id==='main'){
@@ -6582,11 +6650,12 @@ function renderTxPage(){
         return`<td><div class="tm"><span class="tm-name">${esc(d)}</span>${tags}${txTagBadges}</div>${s?`<div class="ts">${esc(s)}</div>`:''}</td>`;
       }
       if(col.id==='recipient')return`<td class="ts">${esc(tx.merchant||'—')}</td>`;
-      if(col.id==='info')return`<td class="ts">${tx.info||'—'}</td>`;
-      if(col.id==='place')return`<td class="ts">${tx.place||'—'}</td>`;
-      if(col.id==='iban')return`<td class="ts">${tx.iban||'—'}</td>`;
-      if(col.id==='vs')return`<td class="ts">${tx.vs||'—'}</td>`;
-      if(col.id==='ref')return`<td class="ts">${tx.ref||'—'}</td>`;
+      // texty z výpisu → esc() (rovnako ako názov a poznámka)
+      if(col.id==='info')return`<td class="ts">${esc(tx.info||'—')}</td>`;
+      if(col.id==='place')return`<td class="ts">${esc(tx.place||'—')}</td>`;
+      if(col.id==='iban')return`<td class="ts">${esc(tx.iban||'—')}</td>`;
+      if(col.id==='vs')return`<td class="ts">${esc(tx.vs||'—')}</td>`;
+      if(col.id==='ref')return`<td class="ts">${esc(tx.ref||'—')}</td>`;
       if(col.id==='source')return`<td><span class="src ${tx.source}">${tx.source==='account'?'účet':'karta'}</span></td>`;
       if(col.id==='cat'){
         return`<td class="sticky-r">${_catChipInner(tx)}</td>`;
@@ -6598,16 +6667,16 @@ function renderTxPage(){
     }).join('');
     const rowBg=catForRow?.c?`background:${catForRow.c}08`:'background:transparent';
     const isSel=bulkSelected.has(tx.id);
-    const selBg=isSel?`;outline:2px solid var(--acc);outline-offset:-2px`:'';
     if(bulkMode){
-      cells=`<td style="padding:4px 8px;width:28px;text-align:center;vertical-align:middle"><input type="checkbox" ${isSel?'checked':''} style="width:16px;height:16px;cursor:pointer;accent-color:var(--acc);pointer-events:none"></td>`+cells;
+      cells=`<td class="tx-chk"><input type="checkbox" ${isSel?'checked':''}></td>`+cells;
     }
     const rowClick=bulkMode?`onclick="_bulkToggle('${tx.id}')"`:`onclick="openDet('${tx.id}')"`;
-    return`<tr data-txid="${tx.id}" class="${tx.shared?.people?.length?'tx-shared':isDebtLink(tx)?'tx-debtlink':tx.excluded?'tx-excluded':''}" style="${rowBg}${selBg}" ${rowClick}>${cells}</tr>`;
-  }).join('');
+    const rowCls=(tx.shared?.people?.length?'tx-shared':isDebtLink(tx)?'tx-debtlink':tx.excluded?'tx-excluded':'')+(isSel?' sel':'');
+    return`<tr data-txid="${tx.id}" class="${rowCls.trim()}" style="${rowBg}" ${rowClick}>${cells}</tr>`;
+  }).join('')||`<tr><td colspan="${cv.length+(bulkMode?1:0)}" class="tx-empty">Filtru nezodpovedá žiadna transakcia</td></tr>`;
   // Mobilné karty — rovnaké dáta, iný layout (CSS rozhodne, čo sa zobrazí)
   const cardBox=document.getElementById('tx-cards');
-  if(cardBox) cardBox.innerHTML=pg.length?pg.map(tx=>_txCardHTML(tx)).join(''):'<div style="text-align:center;padding:36px;color:var(--mu);font-size:12px">Žiadne transakcie</div>';
+  if(cardBox) cardBox.innerHTML=pg.length?pg.map(tx=>_txCardHTML(tx)).join(''):'<div class="tx-empty">Filtru nezodpovedá žiadna transakcia</div>';
 }
 
 
@@ -6638,9 +6707,9 @@ function renderPgBtns(){
   if(tot<=1){pgBtns.innerHTML='';return;}
   let h='';
   const fr=Math.max(1,txPage-3),to=Math.min(tot,txPage+3);
-  if(fr>1)h+=`<button class="pgb" onclick="gP(1)">1</button><span style="color:var(--mu);font-size:10px">…</span>`;
+  if(fr>1)h+=`<button class="pgb" onclick="gP(1)">1</button><span class="pg-ell">…</span>`;
   for(let i=fr;i<=to;i++)h+=`<button class="pgb ${i===txPage?'on':''}" onclick="gP(${i})">${i}</button>`;
-  if(to<tot)h+=`<span style="color:var(--mu);font-size:10px">…</span><button class="pgb" onclick="gP(${tot})">${tot}</button>`;
+  if(to<tot)h+=`<span class="pg-ell">…</span><button class="pgb" onclick="gP(${tot})">${tot}</button>`;
   pgBtns.innerHTML=h;
 }
 function gP(n){txPage=n;txLoadedCount=txPgSize;renderTxPage();renderPgBtns();window.scrollTo({top:document.getElementById('pg-transactions')?.offsetTop||0,behavior:'smooth'});}
@@ -12615,22 +12684,21 @@ document.addEventListener('scroll', e => {
 <div id="cat-picker" style="display:none;position:fixed;z-index:9999;background:var(--s1);border:1px solid var(--bd);border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,.65);min-width:200px;max-width:270px;overflow:hidden">
   <div id="cat-picker-list" style="max-height:300px;overflow-y:auto;padding:4px 0"></div>
 </div>
-<div id="bulk-tag-picker" style="display:none;position:fixed;z-index:9999;background:var(--s1);border:1px solid var(--bd);border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.7);min-width:180px;max-width:260px;overflow:hidden">
-  <div style="padding:6px 8px;font-size:9px;color:var(--mu);border-bottom:1px solid var(--bd);letter-spacing:.5px;text-transform:uppercase">Vyber alebo pridaj tag</div>
-  <div id="bulk-tag-list" style="max-height:220px;overflow-y:auto;padding:4px 0"></div>
-  <div style="border-top:1px solid var(--bd);padding:6px 8px;display:flex;gap:4px;align-items:center">
-    <input id="bulk-tag-new" type="text" placeholder="Nový tag…" style="flex:1;font-size:11px;padding:4px 6px;background:var(--s2);border:1px solid var(--bd);color:var(--txt);border-radius:4px;outline:none" onkeydown="if(event.key==='Enter')_bulkTagPickNew();if(event.key==='Escape')document.getElementById('bulk-tag-picker').style.display='none'">
-    <button class="btn" onclick="_bulkTagPickNew()" style="font-size:10px;padding:4px 8px;color:var(--grn);border-color:var(--grn)">✓</button>
+<div id="bulk-tag-picker" class="bulk-tag-pk" style="display:none">
+  <div class="tx-pop-lbl">Vyber alebo pridaj tag</div>
+  <div id="bulk-tag-list" class="bulk-tag-list"></div>
+  <div class="bulk-tag-new">
+    <input id="bulk-tag-new" class="inp" type="text" placeholder="Nový tag…" onkeydown="if(event.key==='Enter')_bulkTagPickNew();if(event.key==='Escape')document.getElementById('bulk-tag-picker').style.display='none'">
+    <button class="btn" onclick="_bulkTagPickNew()" title="Pridať tag">✓</button>
   </div>
 </div>
-<div id="bulk-bar"  style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:2px solid var(--acc);padding:10px 14px;z-index:500;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 -4px 20px rgba(0,0,0,.5)">
-  <span id="bulk-count" style="font-size:12px;color:var(--acc2);font-weight:700;min-width:90px">0 vybraných</span>
-  <button class="btn" onclick="bulkSelectAll()" style="font-size:10px;padding:5px 10px">Vybrať všetky</button>
-  <button class="btn" id="bulk-apply-cat" onclick="bulkApplyCat()" style="font-size:10px;padding:5px 10px;color:var(--acc2);border-color:var(--acc2)">Kategória</button>
-  <button class="btn" id="bulk-tag-btn" onclick="_toggleBulkTagInput()" style="font-size:10px;padding:5px 10px;color:var(--grn);border-color:var(--grn)">🏷 Tag</button>
-  <button class="btn" id="bulk-share-btn" onclick="openBulkShare()" style="font-size:10px;padding:5px 10px;color:var(--acc2);border-color:var(--acc2)">👥 Rozdeliť</button>
-
-  <button class="btn" onclick="toggleBulkMode()" style="font-size:10px;padding:5px 10px;margin-left:auto;color:var(--red);border-color:var(--red)">✕ Zrušiť</button>
+<div id="bulk-bar" class="bulk-bar" style="display:none">
+  <span id="bulk-count" class="bulk-cnt">0 vybraných</span>
+  <button class="btn" onclick="bulkSelectAll()">Vybrať všetky</button>
+  <button class="btn" id="bulk-apply-cat" onclick="bulkApplyCat()">Kategória</button>
+  <button class="btn" id="bulk-tag-btn" onclick="_toggleBulkTagInput()">🏷 Tag</button>
+  <button class="btn" id="bulk-share-btn" onclick="openBulkShare()">👥 Rozdeliť</button>
+  <button class="btn bulk-x" onclick="toggleBulkMode()">✕ Zrušiť</button>
 </div>
 <div class="modal-bg" id="m-pwa">
   <div class="modal" style="width:480px;max-width:calc(100vw - 32px)">

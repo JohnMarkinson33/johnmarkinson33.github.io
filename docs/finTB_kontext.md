@@ -420,6 +420,27 @@ dlh sa preberá obrazovka po obrazovke.
   alebo zrušiť worker**).
 - Nový `docs/finTB_funkcie.md` — dokumentácia funkcií spred v134.
 
+### v177 — zoznam Transakcií na tokenoch (zdedený dlh, časť 1) (december 2026)
+- Stránka `#pg-transactions` → Zoznam prebratá na dizajnovú vrstvu: v statickom HTML
+  ostali len `style="display:none"`, ktoré prepína JS; v `renderTx`, `renderTxPage`,
+  `_txCardHTML`, `_renderTxBankTabs` len dynamické farby kategórií.
+- Hlavička `.pg-head/.pg-sub`; účty sú `.chip` (`.sel` = vybraný, zostatok `.chip-n`
+  v mono; na mobile jeden riadok s posunom); filtre v jednom riadku, pod nimi riadok
+  akcií (počet v mono · `.chip.warn` nezaradené · Reset · počet na stránku · nástroje
+  vpravo). Rozsah dátumov: rýchle voľby sú čipy, aktívny rozsah = `.tx-date-btn.act`.
+- Nové triedy: `.tx-badge` (+ `sh/dl/ms/tp/ex`) a `.tx-tag` namiesto inline štítkov,
+  `.icon-b.on` (zapnutý hromadný režim), `tr.sel` / `.tx-card.sel`, `.bulk-bar`,
+  `.bulk-tag-pk`, `.cat-dot/.cat-emo/.cat-lk`, `.tx-empty`, `.pg-ell`. Tabuľka
+  zoznamu má škálu cez `#tx-tbl …` (spoločné `.tbl/.td/.ts` sa inde nemenia).
+- Opravy popri tom: hlavička tabuľky v hromadnom režime nemala stĺpec zaškrtávatka
+  (posunuté nadpisy) → hlavičku kreslí `renderTxPage` (`_renderTxHead`); na mobile
+  sa ťuknutím v hromadnom režime karta neoznačila (menil sa len riadok tabuľky);
+  Reset nezrušil filter tagu; prázdny výsledok filtra v tabuľke ukazoval prázdno →
+  „Filtru nezodpovedá žiadna transakcia"; stĺpce Info/Miesto/IBAN/VS/Ref idú cez
+  `esc()`; hlavičky stĺpcov Kategória/Suma sú prilepené rovnako ako bunky.
+- Výpočty nezmenené, golden identický. Overené v prehliadači nad mock dátami
+  (desktop, 375 px, svetlý režim, hromadný režim, výber dátumov).
+
 ---
 
 ## 2. Stav roadmapy
@@ -436,12 +457,12 @@ dlh sa preberá obrazovka po obrazovke.
 | 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
-| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) | ⏳ | v177+ |
+| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časť 1 ✅ v177, ďalej **časť 2 Kontrola s bankou** | ⏳ | v177+ |
 | 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
 
 **Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
-1. Zoznam Transakcií (filtre, tabuľka, karty, hromadný režim) — používa sa najviac.
-2. Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
+1. ✅ v177 — Zoznam Transakcií (filtre, tabuľka, karty, hromadný režim).
+2. **Ďalší krok:** Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
 3. Dáta (import, účty, kategórie, pravidlá, záloha).
 4. Majetok (koláč → poradie `.rank`, graf vývoja na `.chart-leg`).
 5. Moduly — Pravidelné platby, Ciele, Rozpočet, Dashboard (posledné, sú vypnuté).

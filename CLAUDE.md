@@ -130,6 +130,9 @@ namiesto koláča), `.chart-leg` (HTML legenda), `.sm-grid/.sm` (malé násobky)
 `.det-sub` (panel), `.det-check` (zaškrtávatko s popisom), `.det-actions` (tlačidlá
 panelu), `.det-grid2`, `.det-list/.det-li` (zoznam s číslami vpravo), `.det-sel`
 (select s vlastnou šípkou). Ovládacie prvky v detaile majú výšku **36 px** (40 px mobil).
+**Zo zoznamu Transakcií (v177):** `.tx-badge` + `sh/dl/ms/tp/ex` (štítok stavu),
+`.tx-tag` (tag), `.chip.warn` (upozornenie, napr. nezaradené), `.icon-b.on` (zapnutý
+nástroj), `tr.sel`/`.tx-card.sel` (výber), `.tx-empty` (prázdny stav), `.bulk-bar`.
 
 **Zdedený dlh:** inline `font-size` a paddingy mimo rastra mimo Analýzy ostali po starom. Prepisovať ich plošne je horšie než ich nechať — CSS by bežalo na
 škále a inline štýly na starých hodnotách. Preberajú sa **obrazovka po obrazovke**.
