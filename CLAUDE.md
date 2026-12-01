@@ -147,6 +147,7 @@ Secrets workera žijú výhradne v Cloudflare env. `syncCfg` žije v localStorag
   a ďalší krok do §2.
 - `docs/finTB_ux_audit.md` — audit UI/UX a fázy redizajnu (§7 má stav fáz).
 - `docs/finTB_detail_tx_navrh.md` — návrh detailu transakcie (implementovaný v171).
+- `docs/finTB_funkcie.md` — popis funkcií spred v134 (Drive sync, Majetok, Ciele,
+  pravidelné platby, pohľadávky, tagy, kôš…). Čítaj, keď sa ich týka zmena.
 - Samostatná roadmapa neexistuje — jej úlohu plní `finTB_kontext.md` §2.
-  `docs/finTB_novy_chat_prompt.md` je zastaraný historický záznam, nepoužívať.
 - `fintb_worker/worker.js` — Cloudflare Worker (Enable Banking adaptér).

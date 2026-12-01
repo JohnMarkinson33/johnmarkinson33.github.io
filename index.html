@@ -868,7 +868,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v172</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v173</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie <span id="badge-unreviewed" style="display:none;background:var(--acc);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700;margin-left:3px"></span></button>
@@ -1286,7 +1286,6 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
           <option value="6">Júl</option><option value="7">Aug</option><option value="8">Sep</option>
           <option value="9">Okt</option><option value="10">Nov</option><option value="11">Dec</option>
         </select>
-        <button class="btn" onclick="svMonStep(1)" style="font-size:10px;padding:4px 7px" title="Nasledujúci mesiac">►</button>
       </div>
     </div>
     <div style="position:relative">
@@ -1315,6 +1314,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
           <option value="6">Júl</option><option value="7">Aug</option><option value="8">Sep</option>
           <option value="9">Okt</option><option value="10">Nov</option><option value="11">Dec</option>
         </select>
+        <button class="btn" onclick="svMonStep(1)" style="font-size:10px;padding:4px 7px" title="Nasledujúci mesiac">►</button>
       </div>
     </div>
     <div style="position:relative">
@@ -3888,7 +3888,7 @@ function _toggleBulkTagInput(){
   // Populate with existing tags
   const allTags=[...getAllTags()].sort();
   document.getElementById('bulk-tag-list').innerHTML=
-    allTags.length?allTags.map(t=>`<div class="cp-item" onclick="_bulkTagPick('${t.replace(/'/g,"\'")}')">🏷 ${esc(t)}</div>`).join('')
+    allTags.length?allTags.map(t=>`<div class="cp-item" onclick="_bulkTagPick('${escA(t)}')">🏷 ${esc(t)}</div>`).join('')
     :'<div style="padding:8px 10px;font-size:11px;color:var(--mu)">Žiadne tagy. Zadaj nový nižšie.</div>';
   document.getElementById('bulk-tag-new').value='';
   // Position above bulk bar
@@ -4222,7 +4222,7 @@ async function doImport() {
     document.getElementById('dup-tbody').innerHTML = lastDupLog.map(({tx,reason,type}) =>
       `<tr>
         <td>${fd(tx.date)}</td>
-        <td>${(tx.merchant||'—').slice(0,30)}</td>
+        <td>${esc((tx.merchant||'—').slice(0,30))}</td>
         <td style="color:${type==='upgrade'?'var(--grn)':'var(--acc2)'}">${tx.amount>=0?'+':''}${tx.amount.toFixed(2)}€</td>
         <td>${reason}</td>
       </tr>`).join('');
@@ -5968,7 +5968,7 @@ function renderTagReport(){
           <div onclick="openDet('${t.id}')" style="display:flex;align-items:center;gap:8px;padding:5px 8px;cursor:pointer;border-radius:4px;margin:1px 0" 
             onmouseover="this.style.background='var(--s1)'" onmouseout="this.style.background=''">
             <span style="font-size:10px;color:var(--mu);flex-shrink:0;min-width:55px">${fd(eDate(t)||t.date)}</span>
-            <span style="font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.merchantOverride||t.merchant||'—'}</span>
+            <span style="font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.merchantOverride||t.merchant||'—')}</span>
             <span style="font-size:11px;font-family:var(--M);flex-shrink:0;text-align:right">${_shareNote(shareAbs,grossAbs)}<span style="color:var(--red)">−${fabs(shareAbs)}</span></span>
           </div>`;}).join('');
         return`<div style="margin-bottom:10px">
@@ -6019,8 +6019,8 @@ function renderTagReport(){
             return`<div onclick="openDet('${t.id}')" style="display:flex;align-items:center;gap:8px;padding:5px 4px;cursor:pointer;border-radius:4px;margin:1px 0"
               onmouseover="this.style.background='var(--s1)'" onmouseout="this.style.background=''">
               <div style="flex:1;min-width:0">
-                <div style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.merchantOverride||t.merchant||'—'}</div>
-                ${t.noteOverride?`<div style="font-size:9px;color:var(--mu)">${t.noteOverride}</div>`:''}
+                <div style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.merchantOverride||t.merchant||'—')}</div>
+                ${t.noteOverride?`<div style="font-size:9px;color:var(--mu)">${esc(t.noteOverride)}</div>`:''}
               </div>
               ${cat?`<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:${cat.c}22;color:${cat.c};flex-shrink:0;white-space:nowrap">${cat.l}</span>`:''}
               <span style="font-family:var(--M);font-size:12px;flex-shrink:0;text-align:right">${_shareNote(Math.abs(txMyAmount(t)),Math.abs(t.amount))}<span style="font-weight:700;color:${neg?'var(--red)':'var(--grn)'}">${neg?'−':'+'}${fabs(Math.abs(txMyAmount(t)))}</span></span>
@@ -6047,7 +6047,7 @@ function renderTagReport(){
           return`<div onclick="openDet('${t.id}')" style="display:flex;align-items:center;gap:8px;padding:5px 8px;cursor:pointer;border-radius:4px;margin:1px 0"
             onmouseover="this.style.background='var(--s1)'" onmouseout="this.style.background=''">
             <span style="font-size:10px;color:var(--mu);flex-shrink:0;min-width:55px">${fd(eDate(t)||t.date)}</span>
-            <span style="font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.merchantOverride||(t.iban&&ibanNames[t.iban])||t.merchant||'—'}</span>
+            <span style="font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.merchantOverride||(t.iban&&ibanNames[t.iban])||t.merchant||'—')}</span>
             <span style="font-size:11px;font-family:var(--M);color:var(--grn);flex-shrink:0">+${fabs(shown)}</span>
           </div>`;}).join('');
         return`<div style="margin-bottom:10px">
@@ -6556,11 +6556,11 @@ function _txCardHTML(tx){
   return`<div class="tx-card${isSel?' sel':''}" data-txid="${tx.id}" style="border-left:3px solid ${accent}" ${click}>
     <div class="txc-row1">
       ${checkbox}
-      <span class="txc-name">${name}</span>
+      <span class="txc-name">${esc(name)}</span>
       <span class="txc-amt ${amtCls}">${amtStr}</span>
     </div>
     <div class="txc-meta">${dateStr}${dateFlag} · ${srcLbl}${_txStatusBadges(tx)}</div>
-    ${sub?`<div class="txc-sub">${sub}</div>`:''}
+    ${sub?`<div class="txc-sub">${esc(sub)}</div>`:''}
     <div class="txc-cat">${_catChipInner(tx)}${_txTagBadges(tx)}</div>
   </div>`;
 }
@@ -6588,9 +6588,9 @@ function renderTxPage(){
         const s=tx.noteOverride||tx.place||tx.description||'';
         const tags=_txStatusBadges(tx);
         const txTagBadges=_txTagBadges(tx);
-        return`<td><div class="tm"><span class="tm-name">${d}</span>${tags}${txTagBadges}</div>${s?`<div class="ts">${s}</div>`:''}</td>`;
+        return`<td><div class="tm"><span class="tm-name">${esc(d)}</span>${tags}${txTagBadges}</div>${s?`<div class="ts">${esc(s)}</div>`:''}</td>`;
       }
-      if(col.id==='recipient')return`<td class="ts">${tx.merchant||'—'}</td>`;
+      if(col.id==='recipient')return`<td class="ts">${esc(tx.merchant||'—')}</td>`;
       if(col.id==='info')return`<td class="ts">${tx.info||'—'}</td>`;
       if(col.id==='place')return`<td class="ts">${tx.place||'—'}</td>`;
       if(col.id==='iban')return`<td class="ts">${tx.iban||'—'}</td>`;
@@ -6827,7 +6827,9 @@ function autoSaveDet(){
       if(tx.shared) TX.forEach(t=>{
         const links=getDebtLinks(t);
         if(links.some(l=>l.expTxId===tx.id)){
-          delete t.debtLinks; delete t.debtLink;
+          const keep=links.filter(l=>l.expTxId!==tx.id);
+          delete t.debtLink;
+          if(keep.length) t.debtLinks=keep; else delete t.debtLinks;
         }
       });
       delete tx.shared;
@@ -7145,7 +7147,7 @@ function openDeletedModal(){
   document.getElementById('deleted-body').innerHTML=deletedTX.length
     ?deletedTX.map(tx=>`<tr>
         <td class="td">${fd(tx.date)}</td>
-        <td class="tm">${tx.merchantOverride||tx.merchant||'—'}</td>
+        <td class="tm">${esc(tx.merchantOverride||tx.merchant||'—')}</td>
         <td><span class="src ${tx.source}">${tx.source==='account'?'účet':'karta'}</span></td>
         <td class="ta ${tx.amount>=0?'pos':'neg'}">${tx.amount>=0?'+':''}${tx.amount.toFixed(2).replace('.',',')} €</td>
         <td><button class="btn" style="font-size:10px;padding:3px 8px" onclick="restoreTx('${tx.id}')">↩ Obnoviť</button></td>
@@ -8012,6 +8014,7 @@ async function importBackup(inp){
     await Store.set('modules',modules); applyModules();
     await Store.set('syncCfg',syncCfg);
     await Store.set('cclim',document.getElementById('cc-lim')?.value||'');
+    _returnMap=null; _selfRefundMap=null; _notSpendSet=null; // cache zo starých dát
     updateFilters(); updateBkInfo(); renderCatGrid(); initRuleCatSelect();
     alert(`Záloha načítaná: ${TX.length} transakcií, ${rules.length} pravidiel.`);
     go(homePage());
@@ -8551,7 +8554,7 @@ function renderFlexBudget(){
     <div style="font-size:10px;color:${_bvaDiff>=-0.005?'var(--grn)':'var(--red)'};margin-top:6px">${_bvaDiff>=-0.005?'✓ Si '+fabs(_bvaDiff)+' pod plánom':'⚠ Prekročil si plán o '+fabs(Math.abs(_bvaDiff))}</div>
   </div>`;
   // FIXED SECTION
-  html+=secHdr('🔒 Fixné',fabs(fixedTotal)+' €/mes');
+  html+=secHdr('🔒 Fixné',fabs(fixedTotal)+'/mes');
   if(fixedItems.length===0) html+=`<div style="color:var(--mu);font-size:11px;padding:8px 0">Žiadne definície. Pridaj ich v záložke Prehľady → Pravidelné platby.</div>`;
   fixedItems.forEach(({rec,isPaid,inPayMonth,lastTx,mesEq,actualAmt,cat})=>{
     const d=lastTx?fd(eDate(lastTx)||lastTx.date):'';
@@ -8590,7 +8593,7 @@ function renderFlexBudget(){
   });
 
   // FLEXIBLE SECTION
-  html+=secHdr('📊 Flexible',fabs(flexTotal)+' / '+fabs(flexLimitTotal)+' €');
+  html+=secHdr('📊 Flexible',fabs(flexTotal)+' / '+fabs(flexLimitTotal));
   if(flexItems.length===0) html+=`<div style="color:var(--mu);font-size:11px;padding:8px 0">Nastav mesačné limity v Klasickom zobrazení.</div>`;
   flexItems.sort((a,b)=>(b.spent/b.limit)-(a.spent/a.limit)).forEach(({cat,limit,spent,conflict,rollover,carry,movedIn,movedOut})=>{
     const movedNet=(movedIn||0)-(movedOut||0);
@@ -9238,8 +9241,8 @@ function openBudgetDrill(catId,catLabel,period,isYearly){
     <div class="sc b" style="margin:0"><div class="sc-l">Priemer/txn</div><div class="sc-v b">${txs.length?fabs(total/txs.length):'—'}</div></div>`;
   document.getElementById('bdr-body').innerHTML=txs.map(tx=>`<tr style="cursor:pointer" onclick="cm('m-budget-drill');openDet('${tx.id}')">
     <td class="td">${fd(tx.dateOverride||tx.date)}</td>
-    <td class="tm">${tx.merchantOverride||tx.merchant||'—'}</td>
-    <td class="ts">${tx.description||tx.info||tx.place||'—'}</td>
+    <td class="tm">${esc(tx.merchantOverride||tx.merchant||'—')}</td>
+    <td class="ts">${esc(tx.description||tx.info||tx.place||'—')}</td>
     <td class="ta neg">${tx.amount.toFixed(2).replace('.',',')} €</td>
   </tr>`).join('');
   document.getElementById('m-budget-drill').classList.add('on');
@@ -10069,12 +10072,12 @@ function drillCat(catId,scope){
       const lAmt=typeof l.amount==='number'?l.amount:dlAmt;
       return '<div class="drow drow-sub" style="opacity:.75" onclick="openDet(\''+(expTx?.id||tx.id)+'\')">' +
         '<div class="drow-main"><span class="drow-date"></span>' +
-        '<span class="drow-name" style="font-size:11px;color:var(--mu)">↩ vrátka za: '+expName+(expD?' ('+expD+')':'')+' · '+(l.selfRefund?'neminuté':l.personName)+'</span></div>' +
+        '<span class="drow-name" style="font-size:11px;color:var(--mu)">↩ vrátka za: '+esc(expName)+(expD?' ('+expD+')':'')+' · '+esc(l.selfRefund?'neminuté':l.personName)+'</span></div>' +
         '<div class="drow-amt" style="color:var(--mu);font-weight:500">−'+fabs(lAmt)+'</div></div>';
     }).join(''):'';
     const expRow='<div class="drow" onclick="openDet(\'' +tx.id+ '\')">'+
       '<div class="drow-main"><span class="drow-date">'+fd(eDate(tx)||tx.date)+'</span>'+
-      '<span class="drow-name"><span class="tm-name">'+(tx.merchantOverride||(tx.iban&&ibanNames[tx.iban])||tx.merchant||'—')+'</span>'+icons+tagBadges+'</span></div>'+
+      '<span class="drow-name"><span class="tm-name">'+esc(tx.merchantOverride||(tx.iban&&ibanNames[tx.iban])||tx.merchant||'—')+'</span>'+icons+tagBadges+'</span></div>'+
       '<div class="drow-amt '+(isPos?'pos':'neg')+'">'+(isPos?'+':'−')+fabs(amt)+splitNote+shareNote+effectiveNote+'</div></div>';
     return expRow+dlRows+retRows;
   }).join('');
@@ -11758,8 +11761,8 @@ function sharedCalcMyShare(){
   const returned=getReturnMap()[tx.id]||0;
   const effective=Math.max(0,total-returned);
   const hasReturns=returned>0.01;
-  lbl.innerHTML=`<span style="font-family:var(--M)">${my.toFixed(2)} €</span>`
-    +(hasReturns?`<span style="display:block;font-size:9px;color:var(--mu);font-weight:400;margin-top:1px">→ ${effective.toFixed(2)} € po vrátení</span>`:'');
+  lbl.innerHTML=`<span style="font-family:var(--M)">${my<0?'−':''}${fabs(my)}</span>`
+    +(hasReturns?`<span style="display:block;font-size:9px;color:var(--mu);font-weight:400;margin-top:1px">→ ${fabs(effective)} po vrátení</span>`:'');
   lbl.style.color=my>=0?'var(--txt)':'var(--red)';
 }
 
@@ -12319,6 +12322,7 @@ async function _gdApplyData(data) {
   await Store.set('modules', modules); applyModules();
   await Store.set('syncCfg', syncCfg);
   await Store.set('cclim', document.getElementById('cc-lim')?.value || '');
+  _returnMap=null; _selfRefundMap=null; _notSpendSet=null; // cache zo starých dát
   updateFilters(); updateBkInfo(); renderCatGrid(); initRuleCatSelect();
 }
 function _gdFmtTime(iso) {

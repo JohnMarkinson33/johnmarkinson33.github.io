@@ -353,6 +353,28 @@ kategórií" kreslil 14 čiar cez seba.
 Rozpočet, tag report, Kontrola s bankou) — tie sú na overovanie, nie na prehľad, a
 dlh sa preberá obrazovka po obrazovke.
 
+### v173 — opravy z code review (december 2026)
+- **XSS:** názvy obchodníkov, poznámky, popisy a mená v pohľadávkach z importovaných
+  výpisov išli do `innerHTML` bez `esc()` (zoznam transakcií, karty na mobile,
+  drilldowny, kôš, drill Rozpočtu, vrátky). Teraz všade cez `esc()`.
+- **Rozpočet:** hlavičky „Fixné" a „Flexible" mali dvojité „€" (`fabs()+' €'`).
+- **Môj podiel** v zdieľaní cez `fabs` (`1 234,56 €` namiesto `40.00 €`).
+- **Trendy:** tlačidlo ► bolo v karte Cashflow, ale posúvalo mesiac v karte Miera
+  úspor (tá mala len ◄). Presunuté k `#sv-month`.
+- **Zrušenie zdieľania** výdavku mazalo príjmu **všetky** `debtLinks` (aj väzby na iné
+  výdavky a neminuté vrátky). Teraz sa odstránia len väzby na tento výdavok.
+- **Obnova zálohy** (súbor aj Drive) nulovala nič z cache `_returnMap`,
+  `_selfRefundMap`, `_notSpendSet` → staré hodnoty do najbližšieho `saveD()`.
+- Hromadný tag s apostrofom rozbil `onclick` (`escA`); log duplicít pri importe cez `esc()`.
+- Nájdené a **neopravené** (čakajú na rozhodnutie) sú v `finTB_funkcie.md` §17.
+- ⚠️ **Golden test závisí od dátumu:** seed je v aktuálnom mesiaci a snapshot ukladá
+  týždne, takže v decembri 2026 zlyháva aj na nezmenenom v172 (súčty sedia).
+  Výstup v173 je byte-identický s v172. Treba v teste zafixovať dátum.
+- Zmazaný `docs/finTB_novy_chat_prompt.md` — zastaraný a obsahoval `APP_KEY`
+  v čitateľnej podobe (repo je verejné, kľúč ostáva v git histórii → **vymeniť
+  alebo zrušiť worker**).
+- Nový `docs/finTB_funkcie.md` — dokumentácia funkcií spred v134.
+
 ---
 
 ## 2. Stav roadmapy
@@ -492,12 +514,17 @@ sú **uzavreté** — buď hotové, alebo bezpredmetné archivovaním §3.
 ### 4.1 🔵 Ostatné
 - ~~`docs/finTB_roadmap.md` neexistuje~~ — vyriešené v171: odkaz z `CLAUDE.md`
   odstránený, roadmapu nahrádza §2 tohto súboru.
-- **Detail transakcie — možné ďalšie kroky** (nie sú zadané, len zaznamenané):
-  „Môj podiel" v zdieľaní cez `fabs` (dnes `40.00 €`); otestovať bottom sheet na
-  reálnom Androide (PWA cache — po deployi zavrieť a otvoriť appku).
-- `docs/finTB_novy_chat_prompt.md` je zastaraný (v161, starý workflow) — zvážiť zmazanie.
-- Nezdokumentovaná je celá **pre-v134 vrstva funkcií**: Google Drive sync (`gd*`),
-  XTB/investície, Majetok, Ciele, opakované platby, shared výdavky a pohľadávky, tagy,
-  stávková kniha, bulk režim, edit log a kôš. Kód je živý, popis nikde.
+- ~~„Môj podiel" cez `fabs`~~ — v173.
+- **Mobil:** Mato prejde appku na Androide sám (vrátane bottom sheetu detailu) a
+  nahlási nálezy. Audit (§9) prebehol len na desktope.
+- ~~`finTB_novy_chat_prompt.md`~~ — zmazaný v173. 🔐 **Overiť, či je `APP_KEY`
+  vymenený alebo worker zrušený** — hodnota bola vo verejnom repe.
+- ~~Nezdokumentovaná pre-v134 vrstva~~ — `docs/finTB_funkcie.md` (v173).
+- **Jeden prepínač obdobia** s jednotným slovníkom (audit §5.4 bod 4) — Mato chce,
+  čaká na návrh s rozhodovacími bodmi.
+- Odložené z fázy 1 (`finTB_faza1_spec.md` §8): tag report a grafy cez novú
+  definíciu spotreby; Rozpočet ako súčet transakcií; splátka istiny ako „nie spotreba".
+- Z auditu §4.4, nerealizované: kategorizácia len pri nových obchodníkoch / sume nad
+  prahom; zjednotiť override mechanizmy pravidelných platieb.
 - Voliteľné: PDF report s periódovými presetmi, Word export, porovnanie účtov vedľa seba.
 - ~~Webhooky~~ — odpadá spolu s archivovaným syncom (§3).
