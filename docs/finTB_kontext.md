@@ -441,6 +441,25 @@ dlh sa preberá obrazovka po obrazovke.
 - Výpočty nezmenené, golden identický. Overené v prehliadači nad mock dátami
   (desktop, 375 px, svetlý režim, hromadný režim, výber dátumov).
 
+### v178 — opravy z používania: cyklus kreditky, rozbitá diakritika v CSV, splátka z účtu (december 2026)
+- **Zmena dátumu nezmenila cyklus kreditky.** `cycDate()` brala vždy `dateProcParsed`
+  (dátum zúčtovania), `dateOverride` ignorovala. Teraz má ručne zmenený dátum prednosť
+  → transakcia sa presunie do cyklu toho mesiaca (`cycMKey`, `ccCycleStats`, pás na Domov).
+  Platí aj pre časti „Medzi mesiace" na kreditke — rozídu sa do svojich cyklov.
+- **CSV kreditky s „Z??tovan?".** Import čítal súbor natvrdo ako windows-1250; teraz
+  `_decodeCsv` (striktné UTF-8, inak 1250) ako pri účte. Pevné texty banky (stav,
+  „Vaša platba") opravuje `_repairCcText` — pri importe aj pri každom načítaní (`dTx`),
+  takže sa opravia aj staré záznamy; stav „Zúčtovaná" sa rozpozná aj s „?"/„�"
+  (`_ccIsSettled`) → staré transakcie prestanú visieť ako „čaká", rozbité „Va?a platba"
+  sa opäť ráta ako splátka. Mojibake („ZĂşÄŤtovanĂˇ") cez `_fixCp1250`.
+  Mená obchodníkov s „?" sa nehádajú — tá informácia v súbore nie je.
+  Najčastejšia príčina „?": CSV otvorené a uložené v Exceli (ANSI).
+- **Čip „Splátka" v detaile** aj pre odchádzajúcu platbu z účtu (`_detAvail.splatka`) —
+  `isCCRepayment` príznak `isSplatka` rešpektoval vždy, len UI ho ponúkalo iba na kreditke.
+  Popis panelu sa mení podľa zdroja (`#md-splatka-sub`). Pravidlá stále nastavujú
+  splátku len na kreditke.
+- Golden identický; 5 nových smoke testov (9e).
+
 ---
 
 ## 2. Stav roadmapy
@@ -472,6 +491,11 @@ dlh sa preberá obrazovka po obrazovke.
 - **Bottom sheet** detailu na Androide — odložené (Mato testuje mobil sám a nahlási).
 - **PDF report s presetmi období** — odložené.
 - **2b Share Target** — nahradí ho nový spôsob zberu dát, rieši sa v samostatnej session.
+
+**Opravy z používania (v178, popri zdedenom dlhu):** cyklus kreditky podľa zmeneného
+dátumu, CSV kreditky s rozbitou diakritikou (aj oprava starých záznamov), čip Splátka
+pre platbu z účtu. Ďalší krok: Mato overí na reálnych dátach, či staré transakcie
+prestali visieť ako „čaká" a či sedia splátky v cykloch.
 
 **Redizajn podľa UX auditu** (`docs/finTB_ux_audit.md`):
 

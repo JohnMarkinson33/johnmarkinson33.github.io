@@ -941,7 +941,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v177</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v178</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie</button>
@@ -1922,8 +1922,8 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <div id="md-splatka-row" class="det-panel det-box" data-panel-body="splatka" style="display:none">
       <label class="det-check">
         <input type="checkbox" id="md-splatka" onchange="autoSaveDet();_detSyncChips()">
-        <span><strong>Zaradiť ako splátku</strong>
-          <span class="det-sub">Zobrazí sa v cykle kreditky pod Splátky, nie Čerpanie.</span></span>
+        <span><strong>Zaradiť ako splátku kreditky</strong>
+          <span class="det-sub" id="md-splatka-sub">Zobrazí sa v cykle kreditky pod Splátky, nie Čerpanie.</span></span>
       </label>
     </div>
     <div id="md-rule-panel" class="det-panel det-box" data-panel-body="rule" style="display:none">
@@ -2992,7 +2992,7 @@ async function _doAccImport(inp){
   }catch(e){ alert('Chyba pri importe: '+e.message); }
 }
 function sTx(t) { return {...t, date: t.date?.toISOString(), dateProcParsed: t.dateProcParsed?.toISOString(), dateOverride: t.dateOverride?.toISOString(), dateBank: t.dateBank?.toISOString()}; }
-function dTx(t) { return {...t, date: t.date ? new Date(t.date) : null, dateProcParsed: t.dateProcParsed ? new Date(t.dateProcParsed) : null, dateOverride: t.dateOverride ? new Date(t.dateOverride) : undefined, dateBank: t.dateBank ? new Date(t.dateBank) : undefined}; }
+function dTx(t) { return _repairCcText({...t, date: t.date ? new Date(t.date) : null, dateProcParsed: t.dateProcParsed ? new Date(t.dateProcParsed) : null, dateOverride: t.dateOverride ? new Date(t.dateOverride) : undefined, dateBank: t.dateBank ? new Date(t.dateBank) : undefined}); }
 // Legacy singular debtLink -> debtLinks[] (used by loadAll, importBackup, gdLoad)
 function migrateDebtLinks(arr){ (arr||[]).forEach(t=>{ if(t.debtLink && !t.debtLinks){ t.debtLinks=[t.debtLink]; delete t.debtLink; } }); }
 
@@ -3195,11 +3195,43 @@ function parseCCcsv(txt) {
     const date = pDate(dateStr); if (!date) continue;
     const dateProcParsed = pDate(dateProcStr);
     const amount = (typ==='Debet'||typ==='Debit') ? -Math.abs(sumE) : Math.abs(sumE);
-    txs.push({date, amount, merchant:merch||desc, description:desc, place:merch,
+    txs.push(_repairCcText({date, amount, merchant:merch||desc, description:desc, place:merch,
       dateProcStr, dateProcParsed, status, cardNo:card, source:'credit_card',
-      isSettled: status==='Zúčtovaná'||status.toLowerCase().includes('účtov')});
+      isSettled: _ccIsSettled(status)}));
   }
   return txs;
+}
+// Stav „Zúčtovaná" tolerantne aj pri rozbitej diakritike („Z??tovan?", „Z��tovan�").
+function _ccIsSettled(status){
+  const s=(status||'').toLowerCase();
+  return s.includes('účtov') || /^z[^a-z]{1,3}tovan/.test(s);
+}
+// v178: CSV kreditky s rozbitou diakritikou. Typické príčiny: súbor otvorený a uložený
+// v Exceli (ANSI → znaky mimo kódovej stránky sa zmenia na „?"), alebo zlé kódovanie
+// (→ „�", resp. mojibake „ZĂşÄŤtovanĂˇ"). Pevné texty banky (stav, „Vaša platba")
+// sa dajú obnoviť; mená obchodníkov s „?" nie — tie informácie v súbore už nie sú.
+const _CC_FIXED_WORDS=['Zúčtovaná','Autorizovaná','Zamietnutá','Vaša platba'].map(w=>({w,
+  re:new RegExp(w.replace(/[^\x00-\x7F]/g,'[?\\uFFFD]'),'g')}));
+const _MOJIBAKE_RE=/[ĂÄĹÂ][\u0080-˿‐-›]/;
+function _repairCcStr(s){
+  if(!s||typeof s!=='string') return s;
+  if(_MOJIBAKE_RE.test(s)){
+    const f=_fixCp1250(s);
+    if(f&&f!==s&&!f.includes('�')) s=f;
+  }
+  if(/[?�]/.test(s)) _CC_FIXED_WORDS.forEach(({w,re})=>{ s=s.replace(re,w); });
+  return s;
+}
+// Opraví textové polia transakcie z kreditky na mieste; pri zmene stavu prepočíta isSettled.
+// Idempotentné — beží pri importe aj pri každom načítaní (dTx), na čistých dátach nič nemení.
+function _repairCcText(t){
+  if(t.source!=='credit_card') return t;
+  ['status','description','merchant','place'].forEach(k=>{
+    const v=t[k], f=_repairCcStr(v);
+    if(f!==v) t[k]=f;
+  });
+  if(t.status && !t.isSettled && _ccIsSettled(t.status)) t.isSettled=true;
+  return t;
 }
 
 function parseAccXLS(data) {
@@ -3843,7 +3875,14 @@ function mergeTransactions(newTxs, source) {
   return {added, upgraded, enriched, msCovered, crossFmt, dupLog};
 }
 
-function cycDate(tx) { return tx.source==='credit_card' && tx.dateProcParsed ? tx.dateProcParsed : tx.date; }
+// Dátum, podľa ktorého transakcia patrí do cyklu kreditky (mesiac zúčtovania).
+// v178: ručne zmenený dátum (dateOverride) má prednosť — inak by presun transakcie
+// do iného mesiaca zmenil Analýzu, ale cyklus kreditky by ostal na pôvodnom zúčtovaní.
+function cycDate(tx) {
+  if (tx.source!=='credit_card') return tx.date;
+  if (tx.dateOverride) return tx.dateOverride;
+  return tx.dateProcParsed || tx.date;
+}
 // Local date key — avoids UTC timezone shift (toISOString gives previous day in CE(S)T)
 function localDateKey(d){ return d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:''; }
 
@@ -4209,12 +4248,12 @@ function rmF(t,i) { pend[t].splice(i,1); renderPend(); }
 async function doImport() {
   openingBalance = parseFloat(document.getElementById('ob').value)||0;
   const msgs = []; lastDupLog = [];
-  const rT = f => new Promise(res => { const r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsText(f,'windows-1250'); });
   const rB = f => new Promise(res => { const r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsArrayBuffer(f); });
 
   for (const f of pend.credit_card) {
     try {
-      const txs = parseCCcsv(await rT(f));
+      // v178: kódovanie sa zisťuje z bajtov (UTF-8 aj windows-1250), nie natvrdo 1250
+      const txs = parseCCcsv(_decodeCsv(await rB(f)));
       const {added, upgraded, msCovered, dupLog} = mergeTransactions(txs, 'credit_card');
       lastDupLog.push(...dupLog);
       const upMsg = upgraded ? `, ${upgraded} Autorizovaná→Zúčtovaná` : '';
@@ -6732,7 +6771,7 @@ function openDet(id){
   const flds=[
     {l:'Dátum transakcie',v:fd(tx.date)+(tx.dateOverride?' → '+fd(tx.dateOverride)+' ✎':'')+(tx.dateBank?' (banka: '+fd(tx.dateBank)+')':'')},
     {l:'Stav',v:tx.status||'—'},
-    {l:'Cyklus (zúčt.)',v:tx.dateProcParsed?fd(tx.dateProcParsed)+' → '+cycMKey(tx):'—'},
+    {l:'Cyklus (zúčt.)',v:tx.dateProcParsed?fd(tx.dateProcParsed)+' → '+cycMKey(tx)+(tx.dateOverride?' (podľa zmeneného dátumu ✎)':''):'—'},
     {l:'Obchodník (raw)',v:tx.merchant||'—'},
     {l:'Popis transakcie',v:tx.description||'—'},
     {l:'Informácia pre príjemcu',v:tx.info||'—'},
@@ -6798,6 +6837,10 @@ function openDet(id){
   const splatkaRow=document.getElementById('md-splatka-row');
   const splatkaChk=document.getElementById('md-splatka');
   if(splatkaRow&&splatkaChk) splatkaChk.checked=!!tx.isSplatka; // viditeľnosť panelu rieši _detSyncChips
+  const splatkaSub=document.getElementById('md-splatka-sub');
+  if(splatkaSub) splatkaSub.textContent=tx.source==='credit_card'
+    ? 'Zobrazí sa v cykle kreditky pod Splátky, nie Čerpanie.'
+    : 'Platba z účtu na kreditku — nepočíta sa do výdavkov ani analýz (výdavky sa rátajú z transakcií na karte).';
   // Shared / debtLink sections
   _openDetShared(tx);
   _openDetGoal(tx);  // 5b-2: priradenie k sporiacemu cieľu
@@ -6873,7 +6916,7 @@ function autoSaveDet(){
   tx.merchantOverride=document.getElementById('md-mer').value||undefined;
   tx.noteOverride=document.getElementById('md-note').value||undefined;
   const splatkaChk=document.getElementById('md-splatka');
-  if(splatkaChk&&tx.source==='credit_card') tx.isSplatka=splatkaChk.checked||undefined;
+  if(splatkaChk&&_detAvail(tx).splatka) tx.isSplatka=splatkaChk.checked||undefined;
   // Shared — call _refreshLinkedSection immediately after
   if(tx.amount<0){
     const on=document.getElementById('md-shared-on');
@@ -6989,7 +7032,8 @@ function _detAvail(tx){
     split:  true,
     months: true,
     excl:   true,
-    splatka:tx.source==='credit_card',
+    // v178: aj platba z účtu na kreditku (heuristika isCCRepayment ju nemusí spoznať)
+    splatka:tx.source==='credit_card' || tx.amount<0 || !!tx.isSplatka,
     rule:   true,
     goal:   !!modules.goals || !!_txGoal(tx.id),
     recur:  !!modules.recurring,

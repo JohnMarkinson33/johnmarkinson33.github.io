@@ -604,6 +604,42 @@ if (txCount > 0) {
   ok('pravidelné: týždenná — automatika, odobrať, pridať', r.weekAuto && r.weekEdit && r.listRows, JSON.stringify(r));
 }
 
+// --- 9e. v178: cyklus kreditky, rozbitá diakritika v CSV, splátka z účtu ---
+{
+  const r = JSON.parse(E(`(()=>{
+    const out={};
+    // zmenený dátum presúva transakciu aj do iného cyklu kreditky
+    const cc={id:'v178_cc',source:'credit_card',date:new Date(2026,9,30),dateProcParsed:new Date(2026,10,2),amount:-10,merchant:'X'};
+    out.cycBase = cycMKey(cc)==='2026-11';
+    cc.dateOverride=new Date(2026,9,30,12); out.cycOverride = cycMKey(cc)==='2026-10';
+    // CSV s „?" namiesto diakritiky (Excel/ANSI): stav sa opraví a transakcia je zúčtovaná
+    const csv='h\\nDebet,x,"12,50",x,x,Z??tovan?,01.11.2026,03.11.2026,1234,Va?a platba,SHOP ?ILINA\\n';
+    const p=parseCCcsv(csv)[0]||{};
+    out.csvSettled = p.isSettled===true && p.status==='Zúčtovaná';
+    out.csvDesc = p.description==='Vaša platba';
+    out.csvMerch = p.place==='SHOP ?ILINA'; // meno obchodníka sa neháda
+    // migrácia pri načítaní (dTx) — staré rozbité záznamy aj mojibake
+    const d=dTx({source:'credit_card',date:'2026-11-01T00:00:00.000Z',status:'Z\\uFFFD\\uFFFDtovan\\uFFFD',isSettled:false,amount:-1});
+    out.migrate = d.isSettled===true && d.status==='Zúčtovaná';
+    const mj=dTx({source:'credit_card',date:null,status:'Z\\u0102\\u015F\\u00C4\\u0164tovan\\u0102\\u02C7',amount:-1});
+    out.mojibake = mj.status==='Zúčtovaná' && mj.isSettled===true;
+    out.clean = JSON.stringify(dTx({source:'credit_card',status:'Zúčtovaná',merchant:'Čerpacia ?',isSettled:true,amount:-1}).merchant)==='"Čerpacia ?"';
+    // UTF-8 aj windows-1250 bajty sa dekódujú správne
+    out.utf8 = _decodeCsv(new TextEncoder().encode('Zúčtovaná'))==='Zúčtovaná';
+    out.cp1250 = _decodeCsv(new Uint8Array([0x5A,0xFA,0xE8,0x74]))==='Zúčt';
+    // čip Splátka aj pre platbu z účtu
+    const acc={id:'v178_acc',source:'account',amount:-300,merchant:'Platba na kartu'};
+    out.availAcc = _detAvail(acc).splatka===true && _detAvail({source:'account',amount:50}).splatka===false;
+    acc.isSplatka=true; out.repayAcc = isCCRepayment(acc);
+    return JSON.stringify(out);
+  })()`));
+  ok('cyklus kreditky: zmenený dátum zmení cyklus (v178)', r.cycBase && r.cycOverride, JSON.stringify(r));
+  ok('CSV kreditky: „Z??tovan?" → zúčtovaná, „Va?a platba" opravená', r.csvSettled && r.csvDesc && r.csvMerch, JSON.stringify(r));
+  ok('CSV kreditky: oprava existujúcich záznamov pri načítaní (� aj mojibake)', r.migrate && r.mojibake && r.clean, JSON.stringify(r));
+  ok('CSV: dekódovanie UTF-8 aj windows-1250', r.utf8 && r.cp1250, JSON.stringify(r));
+  ok('detail: čip Splátka aj pre platbu z účtu', r.availAcc && r.repayAcc, JSON.stringify(r));
+}
+
 // --- 10. žiadne nezachytené chyby v konzole ---
 console.log(`\n${pass} prešlo, ${fail} zlyhalo`);
 process.exit(fail ? 1 : 0);
