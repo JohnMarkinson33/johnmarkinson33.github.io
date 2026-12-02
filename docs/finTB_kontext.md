@@ -504,6 +504,21 @@ dlh sa preberá obrazovka po obrazovke.
 - Výpočty nezmenené, golden identický. Overené v prehliadači nad mock dátami
   (import, kategórie v zozname aj dlaždiciach s panelom, tagy, záloha; desktop aj 375 px).
 
+### v182 — Majetok na komponentoch (zdedený dlh, časť 4) (december 2026)
+- Hlavička `.pg-head` s akciami vpravo; súhrn = tri dlaždice `.sc` (`.nw-strip`: čistý
+  majetok, aktíva, pasíva) namiesto centrovaného 30 px čísla.
+- Aktíva a pasíva: karta `.cs` + `.card-hd` + zoznam `.det-list/.det-li` (sumy v mono).
+- **Koláč pozícií zrušený → poradie `.rank`**: pruh = hodnota pozície voči najväčšej,
+  vpravo výnos v %; klik na riadok rozbalí podrobnosti (podiel na portfóliu, zisk,
+  objem, ceny, dátumy, „Zadať názov fondu"). Predtým bol koláč a pod ním zvlášť zoznam.
+  `_drawNwPie` zmazaný.
+- Investície: súhrn `.drill-sum`, prepínače „Vývoj hodnoty" / „Pozície" sú čipy
+  (`.sel` = otvorené, `_nwToggle`). Grafy vývoja majetku a investícií: tooltip `.ctip`,
+  legenda `.chart-leg` (nová čiarkovaná značka `i.dash`).
+- Modál položky (`#m-nwitem`) ostal po starom. Výpočty nezmenené, golden identický.
+  Overené v prehliadači nad mock dátami (pozície XTB doplnené len dočasne v pamäti),
+  desktop aj 375 px.
+
 ---
 
 ## 2. Stav roadmapy
@@ -520,15 +535,15 @@ dlh sa preberá obrazovka po obrazovke.
 | 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
-| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časti 1–3 ✅ v177, v180, v181; ďalej **časť 4 Majetok** | ⏳ | v177+ |
+| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časti 1–4 ✅ v177, v180–v182; ďalej **časť 5 Moduly** | ⏳ | v177+ |
 | 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
 
 **Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
 1. ✅ v177 — Zoznam Transakcií (filtre, tabuľka, karty, hromadný režim).
 2. ✅ v180 — Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
 3. ✅ v181 — Dáta (import, kategórie, pravidlá, tagy, záloha; modál účtov ostal).
-4. **Ďalší krok:** Majetok (koláč → poradie `.rank`, graf vývoja na `.chart-leg`).
-5. Moduly — Pravidelné platby, Ciele, Rozpočet, Dashboard (posledné, sú vypnuté).
+4. ✅ v182 — Majetok (koláč → poradie `.rank`, grafy s `.chart-leg`).
+5. **Ďalší krok:** Moduly — Pravidelné platby, Ciele, Rozpočet, Dashboard (posledné, sú vypnuté).
 
 **Rozhodnuté nechať / odložiť (1. 12. 2026):**
 - **Rozpočet** ostáva ako „pokrytie plánu" — neprerábať na súčet transakcií.

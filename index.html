@@ -276,9 +276,31 @@ canvas{display:block;width:100%;max-width:100%}
 .cy-txlist .card-hd{margin-bottom:var(--sp-2)}
 .cy-txlist .drow-name .tx-badge{margin-left:var(--sp-1)}
 .cy-sum{margin-top:var(--sp-3);font-size:var(--fs-sm)}
-.cy-sum-row{display:flex;justify-content:space-between;gap:var(--sp-3)}
-.cy-sum-row>span:first-child{color:var(--mu)}
-.cy-sum .neg{color:var(--red)}.cy-sum .pos{color:var(--grn)}
+.cy-sum-row,.sum-row{display:flex;justify-content:space-between;gap:var(--sp-3)}
+.cy-sum-row>span:first-child,.sum-row>span:first-child{color:var(--mu)}
+.cy-sum .neg,.nw-sum .neg{color:var(--red)}.cy-sum .pos,.nw-sum .pos{color:var(--grn)}
+/* MAJETOK — v182: na komponentoch (zdedený dlh, časť 4) */
+.nw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3);flex-wrap:wrap}
+.nw-acts{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.nw-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.nw-strip .sc{margin:0}
+.nw-strip .sc-l{font-size:var(--fs-xs);margin-bottom:var(--sp-1)}
+.nw-strip .sc-v{font-size:var(--fs-xl)}
+.nw-amt{font-family:var(--M);font-weight:600;white-space:nowrap}
+.nw-amt.pos{color:var(--grn)}.nw-amt.neg{color:var(--red)}
+.nw-num{font-family:var(--M)}
+.nw-li-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-auto{font-size:var(--fs-xs);color:var(--mu)}
+#pg-networth .det-list{margin-top:0}
+.drill-sum.nw-sum{max-width:none;margin-left:0;font-size:var(--fs-md)}
+.nw-tgl{margin-top:var(--sp-3)}
+.nw-sec{margin-top:var(--sp-3)}
+.nw-pd{padding:var(--sp-2) var(--sp-2) var(--sp-3) var(--sp-5);font-size:var(--fs-sm);color:var(--mu)}
+.nw-pd .det-grid2{gap:var(--sp-1) var(--sp-4);margin-bottom:var(--sp-2)}
+.nw-pd b{color:var(--txt);font-weight:500}
+.nw-hint{font-size:var(--fs-sm);color:var(--mu);margin-top:var(--sp-2);line-height:1.5}
+.nw-hint-c{text-align:center;margin:0 0 var(--sp-4)}
+.chart-leg i.dash{width:10px;height:0;border-top:2px dashed var(--mu);border-radius:0;background:none}
 
 /* TRANSACTIONS — v177: zoznam na tokenoch (zdedený dlh, časť 1) */
 .tx-tb{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-3);align-items:center;flex-wrap:wrap}
@@ -980,7 +1002,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v181</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v182</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie</button>
@@ -1627,19 +1649,22 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
 
 <!-- MAJETOK / NET WORTH -->
 <div id="pg-networth" class="page">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-    <h2 style="margin:0;font-size:18px">Čistý majetok</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <div class="pg-head nw-head">
+    <div>
+      <div class="pg-title">Čistý majetok</div>
+      <div class="pg-sub">Bežný účet sa počíta automaticky, ostatné položky pridávaš ručne. Sporiace ciele sa nezarátavajú.</div>
+    </div>
+    <div class="nw-acts">
       <button class="btn" onclick="document.getElementById('xtb-file').click()" title="Nahraj XTB xlsx export — automaticky aktualizuje hodnotu položky XTB">📥 Import z XTB</button>
       <button class="btn prim" onclick="openNetWorthItem(null)">+ Pridať položku</button>
     </div>
     <input type="file" id="xtb-file" accept=".xlsx" style="display:none" onchange="importXTB(this.files[0]);this.value=''">
   </div>
   <div id="nw-summary"></div>
-  <div id="nw-chart-sec" style="margin-top:14px"></div>
-  <div id="nw-assets" style="margin-top:14px"></div>
-  <div id="nw-liabilities" style="margin-top:14px"></div>
-  <div id="nw-invest" style="margin-top:14px"></div>
+  <div id="nw-chart-sec"></div>
+  <div id="nw-assets"></div>
+  <div id="nw-liabilities"></div>
+  <div id="nw-invest"></div>
   <div id="nw-empty"></div>
 </div>
 <div class="modal-bg" id="m-nwitem">
@@ -4978,40 +5003,44 @@ function deleteNetWorthItem(){
   netWorthItems=netWorthItems.filter(x=>x.id!==_nwEditId);
   _nwSnapshotNow(); saveD(); cm('m-nwitem'); renderNetWorth();
 }
+// v182: Majetok na komponentoch — súhrn .sc, zoznamy .det-list, pozície .rank (namiesto koláča)
+function _nwToggle(id,btn,after){
+  const el=document.getElementById(id); if(!el) return;
+  const open=el.style.display==='none';
+  el.style.display=open?'':'none';
+  if(btn) btn.classList.toggle('sel',open);
+  if(open&&after) after();
+}
 function renderNetWorth(){
   const t=_nwTotals();
-  // summary
+  // súhrn — tri dlaždice ako pás nad Analýzou
   const sumEl=document.getElementById('nw-summary');
-  if(sumEl) sumEl.innerHTML=`<div class="cs" style="text-align:center;padding:20px">
-    <div style="font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Čistý majetok</div>
-    <div style="font-family:var(--M);font-weight:700;font-size:30px;color:${t.net>=0?'var(--grn)':'var(--red)'}">${fe(t.net)}</div>
-    <div style="display:flex;justify-content:center;gap:24px;margin-top:12px;font-size:12px">
-      <div><div style="color:var(--mu);font-size:10px">Aktíva</div><div style="font-family:var(--M);font-weight:600;color:var(--grn)">${fabs(t.assets)}</div></div>
-      <div><div style="color:var(--mu);font-size:10px">Pasíva</div><div style="font-family:var(--M);font-weight:600;color:var(--red)">${fabs(t.liabilities)}</div></div>
-    </div>
+  if(sumEl) sumEl.innerHTML=`<div class="nw-strip">
+    <div class="sc ${t.net>=0?'g':'r'}"><div class="sc-l">Čistý majetok</div><div class="sc-v ${t.net>=0?'pos':'neg'}">${fe(t.net)}</div></div>
+    <div class="sc g"><div class="sc-l">Aktíva</div><div class="sc-v pos">${fabs(t.assets)}</div></div>
+    <div class="sc r"><div class="sc-l">Pasíva</div><div class="sc-v neg">${fabs(t.liabilities)}</div></div>
   </div>`;
-  // chart
+  // graf
   _renderNwChart();
-  // assets list (účet auto + ručné aktíva)
+  // aktíva (účet automaticky + ručné) a pasíva
   const assetItems=(netWorthItems||[]).filter(i=>i.side==='asset');
   const liabItems=(netWorthItems||[]).filter(i=>i.side==='liability');
-  const _row=(it)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font-size:12px;cursor:pointer" onclick="openNetWorthItem('${it.id}')">
-      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${_nwKindLabel(it.side,it.kind)} · ${esc(it.name)}</span>
-      <span style="font-family:var(--M);font-weight:600;flex-shrink:0;color:${it.side==='liability'?'var(--red)':'var(--txt)'}">${it.side==='liability'?'−':''}${fabs(+it.value||0)}</span>
+  const _row=(it)=>`<div class="det-li" onclick="openNetWorthItem('${it.id}')">
+      <span class="nw-li-n">${_nwKindLabel(it.side,it.kind)} · ${esc(it.name)}</span>
+      <span class="det-li-r nw-amt${it.side==='liability'?' neg':''}">${it.side==='liability'?'−':''}${fabs(+it.value||0)}</span>
     </div>`;
   const aEl=document.getElementById('nw-assets');
   if(aEl) aEl.innerHTML=`<div class="cs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="st" style="margin:0">AKTÍVA</div><span style="font-family:var(--M);font-weight:700;color:var(--grn)">${fabs(t.assets)}</span></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font-size:12px">
-      <span style="flex:1">🏦 Bežný účet <span style="font-size:9px;color:var(--mu)">· automaticky</span></span>
-      <span style="font-family:var(--M);font-weight:600;color:${t.account>=0?'var(--txt)':'var(--red)'}">${fe(t.account)}</span>
+    <div class="card-hd"><div class="st">AKTÍVA</div><span class="nw-amt pos">${fabs(t.assets)}</span></div>
+    <div class="det-list">
+      <div class="det-li"><span class="nw-li-n">🏦 Bežný účet <span class="nw-auto">· automaticky</span></span><span class="det-li-r nw-amt${t.account<0?' neg':''}">${fe(t.account)}</span></div>
+      ${assetItems.map(_row).join('')}
     </div>
-    ${assetItems.map(_row).join('')}
   </div>`;
   const lEl=document.getElementById('nw-liabilities');
   if(lEl) lEl.innerHTML=liabItems.length?`<div class="cs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="st" style="margin:0">PASÍVA</div><span style="font-family:var(--M);font-weight:700;color:var(--red)">−${fabs(t.liabilities)}</span></div>
-    ${liabItems.map(_row).join('')}
+    <div class="card-hd"><div class="st">PASÍVA</div><span class="nw-amt neg">−${fabs(t.liabilities)}</span></div>
+    <div class="det-list">${liabItems.map(_row).join('')}</div>
   </div>`:'';
   // investície agregát
   const invItems=assetItems.filter(i=>i.kind==='investment');
@@ -5030,56 +5059,71 @@ function renderNetWorth(){
       agg.forEach(p=>{ p.avgBuyPrice=p.volume>0?p.purchaseValue/p.volume:0; });
       _nwPosAgg=agg;
       const xtbItem=invItems.find(i=>i.xtbUpdated);
-      const updNote=xtbItem?` <span style="font-size:9px;color:var(--mu)">· XTB aktualizované ${fd(new Date(xtbItem.xtbUpdated))}</span>`:'';
+      const updNote=xtbItem?`XTB aktualizované <span class="nw-num">${fd(new Date(xtbItem.xtbUpdated))}</span>`:'';
+      const sgn=v=>v>=0?'+':'−';
+      // pozície: poradie podľa hodnoty (pruh = hodnota voči najväčšej pozícii), vpravo výnos v %
+      const posTotal=agg.reduce((s,p)=>s+Math.max(0,p.marketValue),0)||1;
+      const posMax=Math.max(...agg.map(p=>Math.max(0,p.marketValue)),1);
+      const fmtD=ts=>ts?fd(new Date(ts)):'—';
+      const posRows=agg.map((p,i)=>{
+        const nm=fundNames[p.symbol]; const pct=p.purchaseValue>0?(p.grossPL/p.purchaseValue*100):0;
+        const share=Math.max(0,p.marketValue)/posTotal*100; const hasD=p.count!=null&&p.count>0;
+        const col=p.grossPL>=0?'var(--grn)':'var(--red)';
+        return `<div class="rank-row" onclick="_nwToggle('nw-pd-${i}')" title="${esc(nm||p.symbol)} — podrobnosti">
+          <span class="rank-n"><span class="rank-dot" style="background:var(--acc)"></span><span>${esc(nm||p.symbol)}</span></span>
+          <span class="rank-bar"><i style="width:${(Math.max(0,p.marketValue)/posMax*100).toFixed(1)}%;background:var(--acc)"></i></span>
+          <span class="rank-a">${fabs(p.marketValue)}</span>
+          <span class="rank-p" style="color:${col}">${p.purchaseValue>0?`${sgn(pct)}${Math.abs(pct).toFixed(1)} %`:''}</span>
+        </div>
+        <div id="nw-pd-${i}" class="nw-pd" style="display:none">
+          <div class="det-grid2">
+            ${nm?`<span>Symbol <b>${esc(p.symbol)}</b></span>`:''}
+            <span>Podiel <b class="nw-num">${share.toFixed(1)} %</b></span>
+            <span>Zisk / strata <b class="nw-num" style="color:${col}">${sgn(p.grossPL)}${fabs(Math.abs(p.grossPL))}</b></span>
+            ${hasD?`<span>Objem <b class="nw-num">${p.volume.toFixed(4)}</b></span>
+            <span>Počet nákupov <b class="nw-num">${p.count}</b></span>
+            <span>Priem. nákup. cena <b class="nw-num">${fabs(p.avgBuyPrice)}</b></span>
+            <span>Aktuálna cena <b class="nw-num">${fabs(p.marketPrice)}</b></span>
+            <span>Vložené <b class="nw-num">${fabs(p.purchaseValue)}</b></span>
+            <span>Prvý nákup <b class="nw-num">${fmtD(p.firstBuy)}</b></span>
+            <span>Posledný nákup <b class="nw-num">${fmtD(p.lastBuy)}</b></span>`:''}
+          </div>
+          <button class="chip" onclick="event.stopPropagation();setFundName('${escA(p.symbol)}')">✎ ${nm?'Upraviť názov fondu':'Zadať názov fondu'}</button>
+        </div>`;
+      }).join('');
+      const tglChart=invSnaps.length>=2?`<button class="chip" onclick="_nwToggle('nw-inv-chart',this,_renderInvChart)">📈 Vývoj hodnoty <span class="chip-n">${invSnaps.length} mes.</span></button>`:'';
+      const tglPos=agg.length?`<button class="chip" onclick="_nwToggle('nw-pos-list',this)">Pozície <span class="chip-n">${agg.length}</span></button>`:'';
       invEl.innerHTML=`<div class="cs">
-        <div class="st" style="margin:0 0 8px">📈 INVESTÍCIE${updNote}</div>
-        <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px"><span style="color:var(--mu)">Vložené (zo súčtu tvojich tokov)</span><span style="font-family:var(--M)">${fabs(invested)}</span></div>
-        <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px"><span style="color:var(--mu)">Aktuálna hodnota</span><span style="font-family:var(--M)">${fabs(value)}</span></div>
-        <div style="display:flex;justify-content:space-between;padding:8px 0 0;border-top:1px solid var(--bd);font-size:13px;font-weight:700"><span>Zisk / strata</span><span style="font-family:var(--M);color:${gain>=0?'var(--grn)':'var(--red)'}">${gain>=0?'+':'−'}${fabs(Math.abs(gain))}${invested>0?' ('+(gain>=0?'+':'−')+Math.abs(gain/invested*100).toFixed(1)+'%)':''}</span></div>
-        ${invSnaps.length>=2?`<div onclick="var l=document.getElementById('nw-inv-chart');l.style.display=l.style.display==='none'?'block':'none';this.querySelector('.arr3').textContent=l.style.display==='none'?'▾':'▴';if(l.style.display!=='none')_renderInvChart()" style="cursor:pointer;margin-top:10px;padding-top:8px;border-top:1px solid var(--bd);font-size:11px;color:var(--acc2);display:flex;justify-content:space-between"><span>📈 Vývoj hodnoty (${invSnaps.length} mes.)</span><span class="arr3">▾</span></div>
-        <div id="nw-inv-chart" style="display:none;margin-top:8px"><div style="position:relative"><canvas id="c-inv" height="180"></canvas><div id="c-inv-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)"></div></div>
-          <div style="display:flex;gap:16px;justify-content:center;margin-top:6px;font-size:9px;color:var(--mu)"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#5bc17c;margin-right:4px"></span>hodnota</span><span><span style="display:inline-block;width:10px;height:0;border-top:2px dashed #7a9ab5;margin-right:4px;vertical-align:middle"></span>vložené</span></div>
+        <div class="card-hd"><div class="st">📈 INVESTÍCIE</div>${updNote?`<span class="rank-sub">${updNote}</span>`:''}</div>
+        <div class="drill-sum nw-sum">
+          <div class="sum-row"><span>Vložené (zo súčtu tvojich tokov)</span><span>${fabs(invested)}</span></div>
+          <div class="sum-row"><span>Aktuálna hodnota</span><span>${fabs(value)}</span></div>
+          <div class="drill-sum-total"><span>Zisk / strata</span><span class="${gain>=0?'pos':'neg'}">${sgn(gain)}${fabs(Math.abs(gain))}${invested>0?' ('+sgn(gain)+Math.abs(gain/invested*100).toFixed(1)+' %)':''}</span></div>
+        </div>
+        ${(tglChart||tglPos)?`<div class="filter-chips nw-tgl">${tglChart}${tglPos}</div>`:''}
+        ${invSnaps.length>=2?`<div id="nw-inv-chart" class="nw-sec" style="display:none">
+          <div class="kt-chart"><canvas id="c-inv" height="180"></canvas><div id="c-inv-tip" class="ctip"></div></div>
+          <div class="chart-leg"><span><i style="background:#5bc17c"></i>hodnota</span><span><i class="dash"></i>vložené</span></div>
         </div>`:''}
-        ${agg.length?`<div onclick="var l=document.getElementById('nw-pos-list');l.style.display=l.style.display==='none'?'block':'none';this.querySelector('.arr').textContent=l.style.display==='none'?'▾':'▴';if(l.style.display!=='none')_drawNwPie(_nwPosAgg)" style="cursor:pointer;margin-top:10px;padding-top:8px;border-top:1px solid var(--bd);font-size:11px;color:var(--acc2);display:flex;justify-content:space-between"><span>Rozpis pozícií (${agg.length})</span><span class="arr">▾</span></div>
-        <div id="nw-pos-list" style="display:none;margin-top:4px">
-          ${agg.length>=2?`<div style="position:relative;margin:8px 0"><canvas id="c-nw-pie" height="210"></canvas><div id="c-nw-pie-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 11px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4)"></div></div>`:''}
-          ${agg.map((p,i)=>{const nm=fundNames[p.symbol]; const pct=p.purchaseValue>0?(p.grossPL/p.purchaseValue*100):0; const fmtD=ts=>ts?fd(new Date(ts)):'—'; const hasD=p.count!=null&&p.count>0; return `<div>
-            <div ${hasD?`onclick="var d=document.getElementById('nw-pd-${i}');d.style.display=d.style.display==='none'?'block':'none'"`:''} style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11px;border-top:1px solid var(--bd)${hasD?';cursor:pointer':''}">
-              <div style="flex:1;min-width:0">
-                <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${hasD?'<span style="opacity:.4;font-size:9px;margin-right:3px">▸</span>':''}${nm?esc(nm):esc(p.symbol)}<span onclick="event.stopPropagation();setFundName('${escA(p.symbol)}')" style="cursor:pointer;margin-left:5px;opacity:.5;font-size:10px" title="Zadať/upraviť názov fondu">✎</span></div>
-                ${nm?`<div style="font-size:9px;color:var(--mu);padding-left:${hasD?'14px':'0'}">${esc(p.symbol)}</div>`:''}
-              </div>
-              <span style="font-family:var(--M);flex-shrink:0">${fabs(p.marketValue)}</span>
-              <span style="font-family:var(--M);width:84px;text-align:right;flex-shrink:0;color:${p.grossPL>=0?'var(--grn)':'var(--red)'}">${p.grossPL>=0?'+':'−'}${fabs(Math.abs(p.grossPL))}</span>
-            </div>
-            ${hasD?`<div id="nw-pd-${i}" style="display:none;padding:4px 0 10px 14px;font-size:10px;color:var(--mu)"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px">
-              <span>Objem: <b style="color:var(--txt);font-family:var(--M)">${p.volume.toFixed(4)}</b></span>
-              <span>Počet nákupov: <b style="color:var(--txt)">${p.count}</b></span>
-              <span>Priem. nákup. cena: <b style="color:var(--txt);font-family:var(--M)">${fabs(p.avgBuyPrice)}</b></span>
-              <span>Aktuálna cena: <b style="color:var(--txt);font-family:var(--M)">${fabs(p.marketPrice)}</b></span>
-              <span>Vložené: <b style="color:var(--txt);font-family:var(--M)">${fabs(p.purchaseValue)}</b></span>
-              <span>Výnos: <b style="color:${p.grossPL>=0?'var(--grn)':'var(--red)'};font-family:var(--M)">${pct>=0?'+':''}${pct.toFixed(1)}%</b></span>
-              <span>Prvý nákup: <b style="color:var(--txt)">${fmtD(p.firstBuy)}</b></span>
-              <span>Posledný nákup: <b style="color:var(--txt)">${fmtD(p.lastBuy)}</b></span>
-            </div></div>`:''}
-          </div>`}).join('')}
-          ${agg.length&&!agg.some(p=>p.count>0)?'<div style="font-size:10px;color:var(--mu);padding:8px 0 2px;border-top:1px solid var(--bd);margin-top:4px">💡 Pre podrobnosti nákupov (objem, počet, ceny, dátumy) znova nahraj XTB export tlačidlom „📥 Import z XTB" hore — pozície uložené staršou verziou ich ešte nemajú.</div>':''}
+        ${agg.length?`<div id="nw-pos-list" class="nw-sec" style="display:none">
+          <div class="rank">${posRows}</div>
+          ${!agg.some(p=>p.count>0)?'<div class="nw-hint">💡 Pre podrobnosti nákupov (objem, počet, ceny, dátumy) znova nahraj XTB export tlačidlom „📥 Import z XTB" hore — pozície uložené staršou verziou ich ešte nemajú.</div>':''}
         </div>`:''}
-        ${invested===0?'<div style="font-size:10px;color:var(--mu);margin-top:6px">Tip: označ kategóriu investícií ako investičnú (💹 v úprave kategórie), nech viem dopočítať vložené.</div>':''}
+        ${invested===0?'<div class="nw-hint">Tip: označ kategóriu investícií ako investičnú (💹 v úprave kategórie), nech viem dopočítať vložené.</div>':''}
       </div>`;
     } else invEl.innerHTML='';
   }
-  // empty
+  // prázdny stav
   const emptyEl=document.getElementById('nw-empty');
-  if(emptyEl) emptyEl.innerHTML=(netWorthItems||[]).length?'':'<div style="text-align:center;padding:24px;color:var(--mu);font-size:12px">Zatiaľ len bežný účet. Pridaj sporenie, investície, hotovosť alebo dlhy tlačidlom „+ Pridať položku" — uvidíš svoj kompletný čistý majetok aj jeho vývoj v čase.</div>';
+  if(emptyEl) emptyEl.innerHTML=(netWorthItems||[]).length?'':'<div class="empty-state">Zatiaľ len bežný účet. Pridaj sporenie, investície, hotovosť alebo dlhy tlačidlom „+ Pridať položku" — uvidíš svoj kompletný čistý majetok aj jeho vývoj v čase.</div>';
 }
 function _renderNwChart(){
   const sec=document.getElementById('nw-chart-sec'); if(!sec) return;
   const snaps=(netWorthSnapshots||[]).slice().sort((a,b)=>a.ym<b.ym?-1:1);
-  if(snaps.length<2){ sec.innerHTML=snaps.length===1?'<div style="font-size:10px;color:var(--mu);text-align:center;padding:4px">Graf vývoja sa zobrazí, keď budeš mať aspoň 2 mesačné snímky. Aktuálny mesiac sa ukladá automaticky pri každej zmene.</div>':''; return; }
-  sec.innerHTML=`<div class="cs"><div class="st" style="margin:0 0 8px">VÝVOJ ČISTÉHO MAJETKU</div>
-    <div style="position:relative"><canvas id="c-nw" height="170"></canvas>
-    <div id="c-nw-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)"></div></div></div>`;
+  if(snaps.length<2){ sec.innerHTML=snaps.length===1?'<div class="nw-hint nw-hint-c">Graf vývoja sa zobrazí, keď budeš mať aspoň 2 mesačné snímky. Aktuálny mesiac sa ukladá automaticky pri každej zmene.</div>':''; return; }
+  sec.innerHTML=`<div class="cs"><div class="card-hd"><div class="st">VÝVOJ ČISTÉHO MAJETKU</div><span class="rank-sub"><span class="nw-num">${snaps.length}</span> mes.</span></div>
+    <div class="kt-chart"><canvas id="c-nw" height="170"></canvas><div id="c-nw-tip" class="ctip"></div></div>
+    <div class="chart-leg"><span><i style="background:#5bc17c"></i>čistý majetok</span><span><i style="background:#d8a85e"></i>úsek cez nulu</span><span><i style="background:#d06868"></i>záporný</span></div></div>`;
   const cv=document.getElementById('c-nw'); if(!cv) return;
   const tip=document.getElementById('c-nw-tip'), ctx=cv.getContext('2d');
   const W=cv.offsetWidth||700,H=170,dpr=window.devicePixelRatio||1;
@@ -5186,34 +5230,6 @@ function setFundName(symbol){
   saveD(); renderNetWorth();
 }
 function _fundLabel(symbol){ return fundNames[symbol]||symbol; }
-function _drawNwPie(agg){
-  const cv=document.getElementById('c-nw-pie'); if(!cv||agg.length<1) return;
-  const tip=document.getElementById('c-nw-pie-tip'), ctx=cv.getContext('2d');
-  const W=cv.offsetWidth||300,H=210,dpr=window.devicePixelRatio||1;
-  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.scale(dpr,dpr);
-  const total=agg.reduce((s,p)=>s+Math.max(0,p.marketValue),0); if(!total) return;
-  const PIE=['#4a9fd4','#5bc17c','#d8a85e','#b57cd8','#d06868','#5ec8c8','#c8a45e','#8a9a5e','#7c9fd8','#d87ca8'];
-  const cx=W/2,cy=H/2-6,r=Math.min(cx,cy)-16;
-  const arcs=[];let ang=-Math.PI/2;
-  agg.forEach((p,i)=>{ const sw=(Math.max(0,p.marketValue)/total)*Math.PI*2; arcs.push({p,sw,startAng:ang,col:PIE[i%PIE.length]}); ang+=sw; });
-  const isLight=document.body.classList.contains('light');
-  function draw(hov=-1){
-    ctx.clearRect(0,0,W,H);
-    arcs.forEach((a,i)=>{ const rr=i===hov?r+5:r;
-      ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rr,a.startAng,a.startAng+a.sw);ctx.closePath();
-      ctx.fillStyle=a.col+(i===hov?'':'cc');ctx.fill();ctx.strokeStyle=isLight?'rgba(255,255,255,.6)':'rgba(13,17,23,.6)';ctx.lineWidth=1;ctx.stroke(); });
-    ctx.beginPath();ctx.arc(cx,cy,r*.55,0,Math.PI*2);ctx.fillStyle=isLight?'#f0f4f8':'#1c1c1c';ctx.fill();
-    ctx.fillStyle=isLight?'#1a2a38':'#edeae4';ctx.font="600 13px 'Syne',sans-serif";ctx.textAlign='center';ctx.fillText(fabs(total),cx,cy-1);
-    ctx.fillStyle=isLight?'#6b8299':'#888';ctx.font="9px 'DM Mono',monospace";ctx.fillText('portfólio',cx,cy+13);
-  }
-  draw();
-  makePinnable(cv,{tipEl:tip,redrawFn:draw,
-    hitFn:e=>{ const rect=cv.getBoundingClientRect(); const mx=(e.clientX||e.touches?.[0]?.clientX||0)-rect.left, my=(e.clientY||e.touches?.[0]?.clientY||0)-rect.top; const dx=mx/rect.width*W-cx, dy=my/rect.height*H-cy; const dist=Math.hypot(dx,dy); if(dist>r||dist<r*.55) return -1; let a=Math.atan2(dy,dx); if(a<-Math.PI/2)a+=Math.PI*2; let acc=-Math.PI/2; for(let i=0;i<arcs.length;i++){ if(a>=acc&&a<acc+arcs[i].sw) return i; acc+=arcs[i].sw; } return -1; },
-    tipFn:idx=>{ if(idx<0)return null; const p=arcs[idx].p; const pct=(p.marketValue/total*100).toFixed(1);
-      return `<strong>${esc(_fundLabel(p.symbol))}</strong><br><span style="color:var(--mu)">${esc(p.symbol)}</span><br>hodnota ${fabs(p.marketValue)} (${pct}%)<br><span style="color:${p.grossPL>=0?'var(--grn)':'var(--red)'}">zisk ${p.grossPL>=0?'+':'−'}${fabs(Math.abs(p.grossPL))}</span>`; },
-    positionFn:(e,rect)=>({left:Math.min((e.clientX||0)-rect.left+12,W-160),top:8}),
-    borderColorFn:idx=>arcs[idx]?arcs[idx].col:'#4a9fd4'});
-}
 function _renderInvChart(){
   const cv=document.getElementById('c-inv'); if(!cv) return;
   const snaps=_nwInvSnaps; if(!snaps||snaps.length<2) return;
