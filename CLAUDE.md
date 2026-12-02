@@ -133,9 +133,18 @@ panelu), `.det-grid2`, `.det-list/.det-li` (zoznam s číslami vpravo), `.det-se
 **Zo zoznamu Transakcií (v177):** `.tx-badge` + `sh/dl/ms/tp/ex` (štítok stavu),
 `.tx-tag` (tag), `.chip.warn` (upozornenie, napr. nezaradené), `.icon-b.on` (zapnutý
 nástroj), `tr.sel`/`.tx-card.sel` (výber), `.tx-empty` (prázdny stav), `.bulk-bar`.
+**Z prerábky v180–v185:** `.kt-chart` (obal plátna s `.ctip`), `.cy-sel` (select mesiaca
+medzi ‹ › v `.per-nav`), `.sum-row` + `.drill-sum` (súčtové riadky), `.nw-strip` (pás
+dlaždíc `.sc`), `.nw-amt`/`.nw-num` (sumy a čísla v mono), `.rank-row.rank-static`
+(poradie bez kliku), `.chart-leg i.dash` (čiarkovaná séria). Výber v skupine čipov
+= `_chipSel(btn)`. Koláče nikde — poradie `.rank`.
 
-**Zdedený dlh:** inline `font-size` a paddingy mimo rastra mimo Analýzy ostali po starom. Prepisovať ich plošne je horšie než ich nechať — CSS by bežalo na
-škále a inline štýly na starých hodnotách. Preberajú sa **obrazovka po obrazovke**.
+**Zdedený dlh (splatený v177–v185):** všetky obrazovky sú na tokenoch a komponentoch.
+Vedome ostali: modály (okrem detailu transakcie), staré tooltipy v Trendoch a tag
+reporte (`cmp-tip`, `sv-tip`, `tr-*-tip`) a v moduloch Pravidelné platby, Rozpočet,
+Dashboard inline štýly — ich hodnoty sú už na tokenoch. Nové UI ide výhradne cez triedy.
+**Plátno grafu:** pred meraním `cv.style.width=''`, inak vykreslenie na skrytej stránke
+zamkne šírku.
 
 ## Perzistencia
 Nové nastavenia sa musia pridať na **všetkých 7 miest** perzistencie
