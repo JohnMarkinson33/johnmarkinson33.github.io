@@ -488,6 +488,22 @@ dlh sa preberá obrazovka po obrazovke.
 - Výpočty nezmenené (`ccCycleStats`, `rBalanceChart`), golden identický. Overené
   v prehliadači nad mock dátami (desktop, 375 px, svetlý režim).
 
+### v181 — stránka Dáta na tokenoch (zdedený dlh, časť 3) (december 2026)
+- Import, Kategórie & pravidlá, Tagy a Záloha majú hlavičku `.pg-head/.pg-title/.pg-sub`
+  (predtým inline 22 px titulok a `.sec-title/.sec-sub`). V statickom HTML stránky ostali
+  len `style="display:none"`, ktoré prepína JS.
+- Import: riadok `.imp-opts` (počiatočný zostatok v mono + Sekundárne účty + PWA
+  diagnostika), poznámka o inštalácii `.data-note`, počet transakcií `.tx-stat`.
+- Záloha: dve karty `.cs` s `.card-hd`/`.st` (export/import a Google Drive); PIN
+  `.gd-pin`, „zamknúť" je tlačidlo `.gd-lock`. `.backup-box` zrušený.
+- CSS tried stránky (`.dz*`, `.fi`, `.imp-btn`, `.log`, `.dup-*`, `.bk-*`, `.cr-*`,
+  `.crl-*`, `.crg-*`, `.crp-*` — výsuvný panel, `.cat-grid`, `.tg-*`) prevedené na
+  tokeny: písmo na `--fs-*`, odsadenia a medzery na raster `--sp-*`, rádiusy na `--r-*`;
+  okraje kariet zoznamu a tagov `--bd-soft`.
+- Názvy čakajúcich súborov idú cez `esc()`.
+- Výpočty nezmenené, golden identický. Overené v prehliadači nad mock dátami
+  (import, kategórie v zozname aj dlaždiciach s panelom, tagy, záloha; desktop aj 375 px).
+
 ---
 
 ## 2. Stav roadmapy
@@ -504,14 +520,14 @@ dlh sa preberá obrazovka po obrazovke.
 | 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
-| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časti 1–2 ✅ v177, v180; ďalej **časť 3 Dáta** | ⏳ | v177+ |
+| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časti 1–3 ✅ v177, v180, v181; ďalej **časť 4 Majetok** | ⏳ | v177+ |
 | 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
 
 **Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
 1. ✅ v177 — Zoznam Transakcií (filtre, tabuľka, karty, hromadný režim).
 2. ✅ v180 — Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
-3. **Ďalší krok:** Dáta (import, účty, kategórie, pravidlá, záloha).
-4. Majetok (koláč → poradie `.rank`, graf vývoja na `.chart-leg`).
+3. ✅ v181 — Dáta (import, kategórie, pravidlá, tagy, záloha; modál účtov ostal).
+4. **Ďalší krok:** Majetok (koláč → poradie `.rank`, graf vývoja na `.chart-leg`).
 5. Moduly — Pravidelné platby, Ciele, Rozpočet, Dashboard (posledné, sú vypnuté).
 
 **Rozhodnuté nechať / odložiť (1. 12. 2026):**
