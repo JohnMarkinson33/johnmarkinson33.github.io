@@ -293,6 +293,18 @@ canvas{display:block;width:100%;max-width:100%}
 .nw-auto{font-size:var(--fs-xs);color:var(--mu)}
 #pg-networth .det-list{margin-top:0}
 .drill-sum.nw-sum{max-width:none;margin-left:0;font-size:var(--fs-md)}
+.recur-foot{margin-top:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--s2);border-radius:var(--r-2)}
+.recur-foot .drill-sum-total{border-top:none;padding-top:0;margin-top:0}
+.recur-status{margin-bottom:var(--sp-4)}
+/* CIELE — v183 */
+.goal-card{cursor:pointer;margin-bottom:var(--sp-3)}
+.goal-card:hover{border-color:var(--mu)}
+.goal-card .card-hd{margin-bottom:var(--sp-2);flex-wrap:nowrap}
+.goal-n{font-weight:700;font-size:var(--fs-md);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal-bar{height:var(--sp-2);background:var(--s3);border-radius:var(--r-1);overflow:hidden;margin-bottom:var(--sp-2)}
+.goal-bar>div{height:100%;border-radius:var(--r-1);transition:width .4s}
+.goal-meta{display:flex;justify-content:space-between;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--fs-sm);color:var(--mu)}
+.goal-meta>span:last-child{text-align:right}
 .nw-tgl{margin-top:var(--sp-3)}
 .nw-sec{margin-top:var(--sp-3)}
 .nw-pd{padding:var(--sp-2) var(--sp-2) var(--sp-3) var(--sp-5);font-size:var(--fs-sm);color:var(--mu)}
@@ -1002,7 +1014,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v182</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v183</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie</button>
@@ -1586,11 +1598,13 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
 
 <!-- CIELE -->
 <div id="pg-goals" class="page">
-  <div style="margin-bottom:16px">
-    <div style="font-family:var(--H);font-size:20px;margin-bottom:4px">Ciele</div>
-    <div style="color:var(--mu);font-size:11px">Sporiace ciele · rezerva, dovolenka, väčšie nákupy</div>
+  <div class="pg-head nw-head">
+    <div>
+      <div class="pg-title">Ciele</div>
+      <div class="pg-sub">Sporiace ciele · rezerva, dovolenka, väčšie nákupy. Do čistého majetku sa nezarátavajú.</div>
+    </div>
+    <div class="nw-acts"><button class="btn prim" onclick="openGoalModal()">+ Nový cieľ</button></div>
   </div>
-  <button class="btn prim" onclick="openGoalModal()" style="margin-bottom:14px">+ Nový cieľ</button>
   <div id="goals-list"></div>
 </div>
 
@@ -1701,38 +1715,32 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
 <!-- PREHĽADY -->
 <div id="pg-prehlady" class="page">
   <div id="preh-scope-tabs" style="display:none"></div>
-  <div style="margin-bottom:16px">
+  <div class="pg-head">
     <div class="pg-title">Pravidelné platby</div>
     <div class="pg-sub">Definície, stav v mesiaci a návrhy z histórie. Porovnanie období a miera úspor sú v Analýze → Trendy.</div>
   </div>
 
   <!-- RECURRING -->
   <div class="cs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">PRAVIDELNÉ PLATBY</div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <button class="btn" onclick="recurMonStep(-1)" style="font-size:11px;padding:5px 9px" title="Predchádzajúci mesiac">‹</button>
-        <select id="recur-mon-sel" onchange="renderRecurring()" style="font-size:11px;padding:5px 8px;background:var(--s2);border:1px solid var(--bd);color:var(--txt);border-radius:4px"></select>
-        <button class="btn" onclick="recurMonStep(1)" style="font-size:11px;padding:5px 9px" title="Nasledujúci mesiac">›</button>
-        <button class="btn prim" style="font-size:11px;padding:5px 12px" onclick="openRecurEdit(null)">+ Pridať</button>
-      </div>
+    <div class="card-hd">
+      <div class="st">PRAVIDELNÉ PLATBY</div>
+      <span class="per-nav cy-ctl">
+        <button class="cy-arr" onclick="recurMonStep(-1)" title="Predchádzajúci mesiac">‹</button>
+        <select id="recur-mon-sel" class="cy-sel" onchange="renderRecurring()"></select>
+        <button class="cy-arr" onclick="recurMonStep(1)" title="Nasledujúci mesiac">›</button>
+        <button class="btn prim" onclick="openRecurEdit(null)">+ Pridať</button>
+      </span>
     </div>
     <!-- Auto-detected suggestions (6a) -->
     <div id="recur-suggestions" style="display:none"></div>
     <!-- Monthly status cards -->
-    <div id="recur-status" style="margin-bottom:14px"></div>
+    <div id="recur-status" class="recur-status"></div>
     <!-- Definitions list -->
     <div id="recur-list"></div>
     <!-- Footer summary -->
-    <div id="recur-footer" style="margin-top:12px;padding:10px 14px;background:var(--s2);border-radius:6px;display:none">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px">
-        <span style="color:var(--mu)">Celkové fixné náklady:</span>
-        <span id="recur-total-mes" style="font-weight:700;color:var(--red)"></span>
-      </div>
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11px;margin-top:4px">
-        <span style="color:var(--mu)">Ekvivalent:</span>
-        <span id="recur-total-day" style="color:var(--mu)"></span>
-      </div>
+    <div id="recur-footer" class="drill-sum nw-sum recur-foot" style="display:none">
+      <div class="drill-sum-total"><span>Celkové fixné náklady</span><span id="recur-total-mes" class="neg"></span></div>
+      <div class="sum-row"><span>Ekvivalent</span><span id="recur-total-day"></span></div>
     </div>
   </div>
 </div>
@@ -8388,7 +8396,8 @@ function _goalSaved(g){
 }
 function renderGoals(){
   const list=document.getElementById('goals-list'); if(!list) return;
-  if(!goals||!goals.length){ list.innerHTML='<div style="color:var(--mu);font-size:12px;padding:24px;text-align:center;background:var(--s2);border:1px solid var(--bd);border-radius:10px">Zatiaľ žiadne ciele.<br>Pridaj prvý tlačidlom „+ Nový cieľ" vyššie.</div>'; return; }
+  // v183: karty .cs + .card-hd, pruh .goal-bar, čísla v mono
+  if(!goals||!goals.length){ list.innerHTML='<div class="empty-state">Zatiaľ žiadne ciele.<br>Pridaj prvý tlačidlom „+ Nový cieľ" vyššie.</div>'; return; }
   const now=new Date();
   list.innerHTML=goals.map(g=>{
     const saved=_goalSaved(g), target=g.target||0;
@@ -8401,21 +8410,19 @@ function renderGoals(){
     if(g.deadline&&!done){
       const [dy,dm]=g.deadline.split('-').map(Number);
       const monthsLeft=(dy-now.getFullYear())*12+(dm-1-now.getMonth());
-      if(monthsLeft>0) tempoStr=`treba ${fabs(remaining/monthsLeft)}/mes · ${monthsLeft} mes. do termínu`;
+      if(monthsLeft>0) tempoStr=`treba <span class="nw-num">${fabs(remaining/monthsLeft)}</span>/mes · <span class="nw-num">${monthsLeft}</span> mes. do termínu`;
       else if(monthsLeft===0) tempoStr=`termín tento mesiac`;
-      else tempoStr=`⚠ termín ${g.deadline} prešiel`;
+      else tempoStr=`⚠ termín <span class="nw-num">${esc(g.deadline)}</span> prešiel`;
     }
-    return `<div style="background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:12px;cursor:pointer" onclick="openGoalModal('${escA(g.id)}')">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
-        <span style="font-weight:700;font-size:14px;color:${col};min-width:0;overflow:hidden;text-overflow:ellipsis">${done?'✓ ':''}${esc(g.name)}</span>
-        <span style="font-family:var(--M);font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0">${fabs(saved)} / ${fabs(target)}</span>
+    return `<div class="cs goal-card" onclick="openGoalModal('${escA(g.id)}')">
+      <div class="card-hd">
+        <span class="goal-n" style="color:${col}">${done?'✓ ':''}${esc(g.name)}</span>
+        <span class="nw-amt">${fabs(saved)} / ${fabs(target)}</span>
       </div>
-      <div style="height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-bottom:6px">
-        <div style="height:100%;width:${pct}%;background:${done?'var(--grn)':col};border-radius:5px;transition:width .4s"></div>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mu);gap:8px;flex-wrap:wrap">
-        <span>${done?'Cieľ splnený! 🎉':'zostáva '+fabs(remaining)+' · '+Math.round(pct)+' %'}${nContrib?' · '+nContrib+'×':''}</span>
-        <span style="text-align:right">${tempoStr}</span>
+      <div class="goal-bar"><div style="width:${pct}%;background:${done?'var(--grn)':col}"></div></div>
+      <div class="goal-meta">
+        <span>${done?'Cieľ splnený! 🎉':'zostáva <span class="nw-num">'+fabs(remaining)+' · '+Math.round(pct)+' %</span>'}${nContrib?' · <span class="nw-num">'+nContrib+'×</span>':''}</span>
+        <span>${tempoStr}</span>
       </div>
     </div>`;
   }).join('');
@@ -11300,16 +11307,16 @@ function renderRecurSuggestions(){
   if(!sugg.length){ box.innerHTML=''; box.style.display='none'; return; }
   box.style.display='block';
   const freqLbl={monthly:'mesačne',quarterly:'štvrťročne',yearly:'ročne',weekly:'týždenne'};
-  box.innerHTML=`<div style="background:rgba(74,159,212,.08);border:1px solid rgba(74,159,212,.3);border-radius:8px;padding:12px 14px;margin-bottom:14px">
-    <div style="font-size:12px;font-weight:700;margin-bottom:3px">🔍 Navrhované pravidelné platby (${sugg.length})</div>
-    <div style="font-size:10px;color:var(--mu);margin-bottom:10px">Našiel som ich v histórii. <b>Nič sa nepridá automaticky</b> — ty rozhoduješ, čo pridať.</div>
-    ${sugg.slice(0,12).map(c=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:11px">
+  box.innerHTML=`<div style="background:rgba(74,159,212,.08);border:1px solid rgba(74,159,212,.3);border-radius:var(--r-2);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-4)">
+    <div style="font-size:var(--fs-md);font-weight:700;margin-bottom:var(--sp-1)">🔍 Navrhované pravidelné platby (${sugg.length})</div>
+    <div style="font-size:var(--fs-xs);color:var(--mu);margin-bottom:var(--sp-3)">Našiel som ich v histórii. <b>Nič sa nepridá automaticky</b> — ty rozhoduješ, čo pridať.</div>
+    ${sugg.slice(0,12).map(c=>`<div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) 0;border-top:1px solid var(--bd);font-size:var(--fs-sm)">
       <div style="flex:1;min-width:0">
         <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.merchant)}</div>
-        <div style="font-size:10px;color:var(--mu)">${fabs(c.amount)} · ${freqLbl[c.frequency]||c.frequency}${c.dayOfMonth?' · ~'+c.dayOfMonth+'. deň':''} · ${c.count}× v histórii${c.isIncome?' · príjem':''}</div>
+        <div style="font-size:var(--fs-xs);color:var(--mu)">${fabs(c.amount)} · ${freqLbl[c.frequency]||c.frequency}${c.dayOfMonth?' · ~'+c.dayOfMonth+'. deň':''} · ${c.count}× v histórii${c.isIncome?' · príjem':''}</div>
       </div>
-      <button class="btn prim" onclick="addRecurFromSuggestion('${escA(c.key)}')" style="font-size:10px;padding:4px 10px;flex-shrink:0">+ Pridať</button>
-      <button class="btn" onclick="ignoreRecurSuggestion('${escA(c.key)}')" style="font-size:10px;padding:4px 8px;flex-shrink:0" title="Skryť tento návrh">Ignorovať</button>
+      <button class="btn prim" onclick="addRecurFromSuggestion('${escA(c.key)}')" style="font-size:var(--fs-xs);padding:var(--sp-1) var(--sp-3);flex-shrink:0">+ Pridať</button>
+      <button class="btn" onclick="ignoreRecurSuggestion('${escA(c.key)}')" style="font-size:var(--fs-xs);padding:var(--sp-1) var(--sp-2);flex-shrink:0" title="Skryť tento návrh">Ignorovať</button>
     </div>`).join('')}
   </div>`;
 }
@@ -11345,7 +11352,7 @@ function renderRecurring(){
   renderRecurSuggestions();
 
   if(!recurDefs.length){
-    statusEl.innerHTML='<div style="text-align:center;padding:20px;color:var(--mu)">Žiadne pravidelné platby. Klikni "+ Pridať".</div>';
+    statusEl.innerHTML='<div style="text-align:center;padding:var(--sp-5);color:var(--mu)">Žiadne pravidelné platby. Klikni "+ Pridať".</div>';
     const footer=document.getElementById('recur-footer'); if(footer) footer.style.display='none';
     const listEl=document.getElementById('recur-list'); if(listEl) listEl.innerHTML=''; return;
   }
@@ -11358,16 +11365,16 @@ function renderRecurring(){
   ).map(rec=>{
     const mesEq=calcHistoricalMesEq(rec); // historical avg, falls back to rec.amount/period
     const cat=rec.category?CAT[rec.category]:null;
-    const catBadge=cat?`<span style="font-size:10px;color:${cat.c};flex-shrink:0;white-space:nowrap">${cat.l}</span>`:'';
+    const catBadge=cat?`<span style="font-size:var(--fs-xs);color:${cat.c};flex-shrink:0;white-space:nowrap">${esc(cat.l)}</span>`:'';
     const rm=recurMonthTx(rec,yr,mo); // v176: jeden algoritmus párovania
     const isBlocked=rm.blocked;
-    const editBtn=`<button onclick="recurEditMonth('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--acc2);cursor:pointer;flex-shrink:0" title="Ktoré transakcie patria k tomuto mesiacu">✎ upraviť</button>`;
+    const editBtn=`<button onclick="recurEditMonth('${rec.id}',${yr},${mo})" style="font-size:var(--fs-xs);padding:calc(var(--sp-1)/2) var(--sp-2);background:transparent;border:1px solid var(--bd);border-radius:var(--r-1);color:var(--acc2);cursor:pointer;flex-shrink:0" title="Ktoré transakcie patria k tomuto mesiacu">✎ upraviť</button>`;
 
     // WEEKLY: per-occurrence management
     if(rec.frequency==='weekly'){
       if(isBlocked){
         pending++;totalMes+=mesEq;
-        return`<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--bd);opacity:.7"><span style="font-size:16px">⏳</span><div style="flex:1"><div style="font-size:12px;font-weight:600">${rec.name} <span style="font-size:9px;color:var(--mu)">týžd.</span></div><div style="font-size:10px;color:var(--mu)">Bez priradenia</div></div>${catBadge}<button onclick="recurEditMonth('${rec.id}',${yr},${mo})" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--mu);cursor:pointer" title="Obnoviť auto-matching">↺ obnoviť</button></div>`;
+        return`<div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--bd);opacity:.7"><span style="font-size:var(--fs-lg)">⏳</span><div style="flex:1"><div style="font-size:var(--fs-md);font-weight:600">${esc(rec.name)} <span style="font-size:var(--fs-xs);color:var(--mu)">týžd.</span></div><div style="font-size:var(--fs-xs);color:var(--mu)">Bez priradenia</div></div>${catBadge}<button onclick="recurEditMonth('${rec.id}',${yr},${mo})" style="font-size:var(--fs-xs);padding:calc(var(--sp-1)/2) var(--sp-2);background:transparent;border:1px solid var(--bd);border-radius:var(--r-1);color:var(--mu);cursor:pointer" title="Obnoviť auto-matching">↺ obnoviť</button></div>`;
       }
       const allShown=rm.txs;
       const actualSpend=allShown.reduce((s,t)=>s+Math.abs(t.amount),0);
@@ -11378,14 +11385,14 @@ function renderRecurring(){
       if(gotCount>=expectedCount) paid++; else pending++;
       const rows=allShown.map(t=>{
         const isManual=rm.manual.has(t.id);
-        return`<div style="display:flex;align-items:center;gap:8px;padding:5px 12px 5px 46px;border-top:1px solid var(--bd);font-size:11px;color:var(--mu)">
-          <span style="flex:1;cursor:pointer" onclick="openDet('${t.id}')">${fd(eDate(t)||t.date)}: ${(t.merchantOverride||t.merchant||'—').slice(0,30)}${isManual?' <span style="font-size:9px;color:var(--acc2)">ručne</span>':''}</span>
+        return`<div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-6);border-top:1px solid var(--bd);font-size:var(--fs-sm);color:var(--mu)">
+          <span style="flex:1;cursor:pointer" onclick="openDet('${t.id}')">${fd(eDate(t)||t.date)}: ${esc((t.merchantOverride||t.merchant||'—').slice(0,30))}${isManual?' <span style="font-size:var(--fs-xs);color:var(--acc2)">ručne</span>':''}</span>
           <span style="font-family:var(--M);color:var(--txt)">−${fabs(Math.abs(t.amount))}</span>
         </div>`;
       }).join('');
       const addBtn=editBtn;
       const clearBtn='';
-      return`<div style="border-bottom:1px solid var(--bd)"><div style="display:flex;align-items:center;gap:7px;padding:8px 12px"><span style="font-size:16px;flex-shrink:0">${gotCount>=expectedCount?'✅':'⏳'}</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">${rec.name} <span style="font-size:9px;color:var(--mu);font-weight:400">týžd. · ${fabs(mesEq)}/mes</span></div><div style="font-size:10px;color:var(--mu)">${gotCount}/${expectedCount} platieb · ${fabs(actualSpend)} minutých</div></div>${catBadge}${addBtn}${clearBtn}<span style="font-family:var(--M);font-weight:700;font-size:12px;flex-shrink:0">${fabs(actualSpend>0?actualSpend:rec.amount)}</span></div>${rows}</div>`;
+      return`<div style="border-bottom:1px solid var(--bd)"><div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3)"><span style="font-size:var(--fs-lg);flex-shrink:0">${gotCount>=expectedCount?'✅':'⏳'}</span><div style="flex:1;min-width:0"><div style="font-size:var(--fs-md);font-weight:600">${esc(rec.name)} <span style="font-size:var(--fs-xs);color:var(--mu);font-weight:400">týžd. · ${fabs(mesEq)}/mes</span></div><div style="font-size:var(--fs-xs);color:var(--mu)">${gotCount}/${expectedCount} platieb · ${fabs(actualSpend)} minutých</div></div>${catBadge}${addBtn}${clearBtn}<span style="font-family:var(--M);font-weight:700;font-size:var(--fs-md);flex-shrink:0">${fabs(actualSpend>0?actualSpend:rec.amount)}</span></div>${rows}</div>`;
     }
 
     // OFF-MONTH for quarterly/yearly — same visual as active, but 📅 status
@@ -11393,9 +11400,9 @@ function renderRecurring(){
       totalMes+=mesEq;
       const next=nextPaymentMonth(rec,yr,mo);
       const nextStr=next?MO_NAMES[next.mo-1]+' '+next.yr:'—';
-      const mesEqLabel=mesEq>0?fabs(mesEq):'<span style="color:var(--acc);font-size:9px">⚠ nastav sumu</span>';
+      const mesEqLabel=mesEq>0?fabs(mesEq):'<span style="color:var(--acc);font-size:var(--fs-xs)">⚠ nastav sumu</span>';
       const pinBtnOff=editBtn;
-      return`<div style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--bd)"><span style="font-size:16px;flex-shrink:0">📅</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">${rec.name} <span style="font-size:9px;color:var(--mu);font-weight:400">${freqLbl[rec.frequency]||''}</span></div><div style="font-size:10px;color:var(--mu)">Ďalšia platba: ${nextStr}</div></div>${catBadge}${pinBtnOff}<span style="font-family:var(--M);font-size:12px;font-weight:600;flex-shrink:0;min-width:48px;text-align:right;color:var(--mu)">${mesEqLabel}</span></div>`;
+      return`<div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--bd)"><span style="font-size:var(--fs-lg);flex-shrink:0">📅</span><div style="flex:1;min-width:0"><div style="font-size:var(--fs-md);font-weight:600">${esc(rec.name)} <span style="font-size:var(--fs-xs);color:var(--mu);font-weight:400">${freqLbl[rec.frequency]||''}</span></div><div style="font-size:var(--fs-xs);color:var(--mu)">Ďalšia platba: ${nextStr}</div></div>${catBadge}${pinBtnOff}<span style="font-family:var(--M);font-size:var(--fs-md);font-weight:600;flex-shrink:0;min-width:48px;text-align:right;color:var(--mu)">${mesEqLabel}</span></div>`;
     }
 
     // ACTIVE payment month (monthly + correct Q/Y month)
@@ -11413,21 +11420,21 @@ function renderRecurring(){
     const pinNote=rm.manual.size?' · ručne':'';
     // For Q/Y: show amortized on right, actual payment as clickable button
     const displayAmt=isAmortized?fabs(mesEq):(isPaid&&actualAmt?fabs(actualAmt):fabs(rec.amount>0?rec.amount:mesEq));
-    const freqNote=isAmortized?` <span style="font-size:9px;color:var(--mu)">${freqLbl[rec.frequency]||''}</span>`:'';
+    const freqNote=isAmortized?` <span style="font-size:var(--fs-xs);color:var(--mu)">${freqLbl[rec.frequency]||''}</span>`:'';
     const paidSubNote=isPaid&&actualAmt&&isAmortized?` · zaplatené ${fabs(actualAmt)}`:'';
-    const txBtn=matchTx?`<button onclick="event.stopPropagation();openDet('${matchTx.id}')" style="font-size:10px;padding:2px 7px;background:transparent;border:1px solid var(--bd);border-radius:3px;color:var(--acc2);cursor:pointer;flex-shrink:0;white-space:nowrap">⧉ ${fabs(actualAmt)}</button>`:'';
+    const txBtn=matchTx?`<button onclick="event.stopPropagation();openDet('${matchTx.id}')" style="font-size:var(--fs-xs);padding:calc(var(--sp-1)/2) var(--sp-2);background:transparent;border:1px solid var(--bd);border-radius:var(--r-1);color:var(--acc2);cursor:pointer;flex-shrink:0;white-space:nowrap">⧉ ${fabs(actualAmt)}</button>`:'';
     const pinBtn=editBtn;
-    return`<div style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--bd)"><span style="font-size:16px;flex-shrink:0;cursor:${matchTx?'pointer':'default'}" onclick="${matchTx?`openDet('${matchTx.id}')`:''}">${isPaid?'✅':'⏳'}</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${rec.name}${freqNote}</div><div style="font-size:10px;color:var(--mu)">${isPaid?'Zaplatené '+d+pinNote+paidSubNote:(isBlocked?'Bez priradenia':'Čakáme'+(rec.dayOfMonth?' (~'+rec.dayOfMonth+'.)':''))}</div></div>${catBadge}${txBtn}${pinBtn}<span style="font-family:var(--M);font-size:12px;font-weight:600;flex-shrink:0;min-width:48px;text-align:right;color:var(--txt)">${displayAmt}</span></div>`;
+    return`<div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--bd)"><span style="font-size:var(--fs-lg);flex-shrink:0;cursor:${matchTx?'pointer':'default'}" onclick="${matchTx?`openDet('${matchTx.id}')`:''}">${isPaid?'✅':'⏳'}</span><div style="flex:1;min-width:0"><div style="font-size:var(--fs-md);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(rec.name)}${freqNote}</div><div style="font-size:var(--fs-xs);color:var(--mu)">${isPaid?'Zaplatené '+d+pinNote+paidSubNote:(isBlocked?'Bez priradenia':'Čakáme'+(rec.dayOfMonth?' (~'+rec.dayOfMonth+'.)':''))}</div></div>${catBadge}${txBtn}${pinBtn}<span style="font-family:var(--M);font-size:var(--fs-md);font-weight:600;flex-shrink:0;min-width:48px;text-align:right;color:var(--txt)">${displayAmt}</span></div>`;
   }).join('');
 
-  statusEl.innerHTML=`<div style="border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-bottom:6px"><div style="display:flex;gap:12px;padding:8px 12px;background:var(--s2);font-size:10px;color:var(--mu);flex-wrap:wrap"><span>✅ Zaplatené: <strong style="color:var(--grn)">${paid}</strong></span><span>⏳ Čakáme: <strong style="color:var(--acc)">${pending}</strong></span></div>${cards}</div>`;
+  statusEl.innerHTML=`<div style="border:1px solid var(--bd);border-radius:var(--r-2);overflow:hidden;margin-bottom:var(--sp-2)"><div style="display:flex;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);background:var(--s2);font-size:var(--fs-xs);color:var(--mu);flex-wrap:wrap"><span>✅ Zaplatené: <strong style="color:var(--grn)">${paid}</strong></span><span>⏳ Čakáme: <strong style="color:var(--acc)">${pending}</strong></span></div>${cards}</div>`;
   const footer=document.getElementById('recur-footer'); const totMes=document.getElementById('recur-total-mes'); const totDay=document.getElementById('recur-total-day');
-  if(footer) footer.style.display='block';
+  if(footer) footer.style.display='';
   const fmt=n=>Math.abs(n).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   if(totMes) totMes.textContent=fmt(totalMes)+' €/mes';
   if(totDay) totDay.textContent=fmt(totalMes/30.44)+' €/deň · '+fmt(totalMes*12)+' €/rok';
   const listEl=document.getElementById('recur-list'); if(!listEl) return;
-  listEl.innerHTML=`<div style="font-size:10px;color:var(--mu);margin-bottom:6px;font-weight:600;letter-spacing:.5px">VŠETKY DEFINÍCIE</div>`+recurDefs.map(rec=>{
+  listEl.innerHTML=`<div style="font-size:var(--fs-xs);color:var(--mu);margin-bottom:var(--sp-2);font-weight:600;letter-spacing:.5px">VŠETKY DEFINÍCIE</div>`+recurDefs.map(rec=>{
     const cat=rec.category?CAT[rec.category]:null; const mesEq=calcHistoricalMesEq(rec);
     const ref=getRefMonth(rec);
     const refNote=(rec.frequency==='quarterly'||rec.frequency==='yearly')&&ref!==undefined?' · ref: '+MO_NAMES[ref]:'';
@@ -11436,12 +11443,12 @@ function renderRecurring(){
     const isExpired=rec.endMonth&&rec.endMonth<curMK;
     const isFuture=rec.startMonth&&rec.startMonth>curMK;
     const statusBadge=isExpired
-      ?`<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:#e05c5c0d;color:#e05c5c;border:1px solid #e05c5c55;flex-shrink:0">skončená</span>`
+      ?`<span style="font-size:var(--fs-xs);padding:calc(var(--sp-1)/2) var(--sp-1);border-radius:var(--r-1);background:#e05c5c0d;color:#e05c5c;border:1px solid #e05c5c55;flex-shrink:0">skončená</span>`
       :isFuture
-      ?`<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:var(--s2);color:var(--mu);border:1px solid var(--bd);flex-shrink:0">od ${rec.startMonth}</span>`
+      ?`<span style="font-size:var(--fs-xs);padding:calc(var(--sp-1)/2) var(--sp-1);border-radius:var(--r-1);background:var(--s2);color:var(--mu);border:1px solid var(--bd);flex-shrink:0">od ${rec.startMonth}</span>`
       :'';
     const rowOpacity=isExpired||isFuture?'opacity:.5;':'';
-    return`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap;${rowOpacity}"><div style="flex:1;min-width:120px"><div style="font-size:11px;font-weight:600">${rec.name}</div><div style="font-size:9px;color:var(--mu)">${rec.keyword||''}${rec.dayOfMonth?' · ~'+rec.dayOfMonth+'. každý mesiac':''}${refNote}${rec.startMonth||rec.endMonth?' · '+[rec.startMonth?'od '+rec.startMonth:'',rec.endMonth?'do '+rec.endMonth:''].filter(Boolean).join(' '):''}</div></div>${statusBadge}<span style="font-size:10px;color:var(--mu)">${{monthly:'mes.',quarterly:'štvrťr.',yearly:'ročne',weekly:'týžd.'}[rec.frequency]||''}</span>${cat?`<span style="font-size:10px;color:${cat.c}">${cat.l}</span>`:''}<span style="font-family:var(--M);font-size:11px;color:${isExpired?'var(--mu)':'var(--red)'};font-weight:600">${fabs(rec.amount)}</span>${rec.frequency!=='monthly'?`<span style="font-size:9px;color:var(--mu)">(${fabs(mesEq)}/mes)</span>`:''}<button class="btn" style="padding:2px 7px;font-size:10px" onclick="openRecurEdit('${rec.id}')">✎</button><button class="btn danger" style="padding:2px 7px;font-size:10px" onclick="deleteRecur('${rec.id}')">✕</button></div>`;
+    return`<div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) 0;border-bottom:1px solid var(--bd);flex-wrap:wrap;${rowOpacity}"><div style="flex:1;min-width:120px"><div style="font-size:var(--fs-sm);font-weight:600">${esc(rec.name)}</div><div style="font-size:var(--fs-xs);color:var(--mu)">${rec.keyword||''}${rec.dayOfMonth?' · ~'+rec.dayOfMonth+'. každý mesiac':''}${refNote}${rec.startMonth||rec.endMonth?' · '+[rec.startMonth?'od '+rec.startMonth:'',rec.endMonth?'do '+rec.endMonth:''].filter(Boolean).join(' '):''}</div></div>${statusBadge}<span style="font-size:var(--fs-xs);color:var(--mu)">${{monthly:'mes.',quarterly:'štvrťr.',yearly:'ročne',weekly:'týžd.'}[rec.frequency]||''}</span>${cat?`<span style="font-size:var(--fs-xs);color:${cat.c}">${cat.l}</span>`:''}<span style="font-family:var(--M);font-size:var(--fs-sm);color:${isExpired?'var(--mu)':'var(--red)'};font-weight:600">${fabs(rec.amount)}</span>${rec.frequency!=='monthly'?`<span style="font-size:var(--fs-xs);color:var(--mu)">(${fabs(mesEq)}/mes)</span>`:''}<button class="btn" style="padding:calc(var(--sp-1)/2) var(--sp-2);font-size:var(--fs-xs)" onclick="openRecurEdit('${rec.id}')">✎</button><button class="btn danger" style="padding:calc(var(--sp-1)/2) var(--sp-2);font-size:var(--fs-xs)" onclick="deleteRecur('${rec.id}')">✕</button></div>`;
   }).join('');
 }
 

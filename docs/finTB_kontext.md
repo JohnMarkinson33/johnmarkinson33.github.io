@@ -519,6 +519,17 @@ dlh sa preberá obrazovka po obrazovke.
   Overené v prehliadači nad mock dátami (pozície XTB doplnené len dočasne v pamäti),
   desktop aj 375 px.
 
+### v183 — moduly Pravidelné platby a Ciele na tokenoch (zdedený dlh, časť 5a+5b) (december 2026)
+- **Pravidelné platby:** hlavička `.pg-head`, karta s `.card-hd` a výberom mesiaca ako
+  v Kontrole s bankou (‹ `.cy-sel` › v `.per-nav`), pätička súčtu `.drill-sum` (`.recur-foot`).
+  Inline štýly v `renderRecurring`/`renderRecurSuggestions` ostali, ale hodnoty sú
+  prevedené na tokeny (`--fs-*`, `--sp-*`, `--r-*`). Názvy definícií, obchodníkov
+  a kategórií idú cez `esc()`.
+- **Ciele:** hlavička `.pg-head` s tlačidlom vpravo, každý cieľ je karta `.cs` +
+  `.card-hd`, pruh `.goal-bar`, čísla v mono; prázdny stav `.empty-state`.
+- Modály (`#m-add-recur`, `#m-goal`, „Upraviť mesiac") ostali. Výpočty nezmenené,
+  golden identický. Overené v prehliadači nad mock dátami.
+
 ---
 
 ## 2. Stav roadmapy
@@ -535,7 +546,7 @@ dlh sa preberá obrazovka po obrazovke.
 | 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
-| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časti 1–4 ✅ v177, v180–v182; ďalej **časť 5 Moduly** | ⏳ | v177+ |
+| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časti 1–4 ✅ v177, v180–v182; časť 5: Pravidelné platby + Ciele ✅ v183, ďalej **Rozpočet**, potom Dashboard | ⏳ | v177+ |
 | 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
 
 **Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
@@ -543,7 +554,7 @@ dlh sa preberá obrazovka po obrazovke.
 2. ✅ v180 — Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
 3. ✅ v181 — Dáta (import, kategórie, pravidlá, tagy, záloha; modál účtov ostal).
 4. ✅ v182 — Majetok (koláč → poradie `.rank`, grafy s `.chart-leg`).
-5. **Ďalší krok:** Moduly — Pravidelné platby, Ciele, Rozpočet, Dashboard (posledné, sú vypnuté).
+5. Moduly — ✅ Pravidelné platby + Ciele (v183); **ďalší krok:** Rozpočet, potom Dashboard.
 
 **Rozhodnuté nechať / odložiť (1. 12. 2026):**
 - **Rozpočet** ostáva ako „pokrytie plánu" — neprerábať na súčet transakcií.
