@@ -236,7 +236,7 @@ body:not(.light) input[type=date],body:not(.light) input[type=month]{color-schem
 .dup-tbl tr:last-child td{border-bottom:none}
 
 /* STATS */
-.sr{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.sr{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-3);margin-bottom:var(--sp-4)}
 .card,.sc{background:var(--s1);border:1px solid var(--bd-soft);box-shadow:var(--el-1);border-radius:var(--r-2);padding:var(--sp-3);position:relative;overflow:hidden}
 .sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
 .sc.g::before{background:var(--grn)}.sc.r::before{background:var(--red)}.sc.b::before{background:var(--acc3)}.sc.y::before{background:var(--acc)}.sc.p::before{background:var(--pur)}
@@ -250,9 +250,6 @@ body:not(.light) input[type=date],body:not(.light) input[type=month]{color-schem
 /* CHARTS */
 .cs{background:var(--s1);border:1px solid var(--bd-soft);box-shadow:var(--el-1);border-radius:var(--r-2);padding:var(--sp-4);margin-bottom:14px}
 .st{font-family:var(--H);font-size:12px;color:var(--acc);letter-spacing:.5px;margin-bottom:12px}
-.pb-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
-.pb{background:none;border:1px solid var(--bd);color:var(--mu);padding:3px 10px;cursor:pointer;font-family:var(--S);font-size:10px;border-radius:3px}
-.pb.on{border-color:var(--acc);color:var(--acc);background:rgba(94,168,216,.1)}
 canvas{display:block;width:100%;max-width:100%}
 .cy-arr{background:none;border:1px solid var(--bd);color:var(--mu);padding:4px 10px;cursor:pointer;font-family:var(--S);font-size:12px;border-radius:3px}
 .cy-arr:hover{border-color:var(--acc);color:var(--acc)}
@@ -309,6 +306,11 @@ canvas{display:block;width:100%;max-width:100%}
 .bg-ctl{margin-bottom:var(--sp-4)}
 .bg-sum{background:var(--s2);border:1px solid var(--bd-soft);border-radius:var(--r-2);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-4)}
 .bg-sum-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-2);font-size:var(--fs-sm)}
+/* DASHBOARD — v185 */
+.rank-row.rank-static{cursor:default}
+#top-m .rank-row.rank-static{grid-template-columns:minmax(0,14em) minmax(40px,1fr) auto 0}
+.cat-rank-sub{margin-bottom:var(--sp-2)}
+.rank-row.rank-static:hover{background:none}
 .nw-tgl{margin-top:var(--sp-3)}
 .nw-sec{margin-top:var(--sp-3)}
 .nw-pd{padding:var(--sp-2) var(--sp-2) var(--sp-3) var(--sp-5);font-size:var(--fs-sm);color:var(--mu)}
@@ -1018,7 +1020,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v184</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v185</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie</button>
@@ -1185,42 +1187,42 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <div id="dash-upcoming"></div>
   <div id="dash-projection"></div>
   <div class="cs">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">VÝDAVKY V ČASE</div>
-      <div class="pb-row" style="margin:0">
-        <button class="pb on" onclick="setPeriod('week',this)">7 dní</button>
-        <button class="pb" onclick="setPeriod('month',this)">1 mes.</button>
-        <button class="pb" onclick="setPeriod('quarter',this)">3 mes.</button>
-        <button class="pb" onclick="setPeriod('year',this)">12 mes.</button>
-        <button class="pb" onclick="setPeriod('all',this)">Všetko</button>
-      </div>
+    <div class="card-hd">
+      <div class="st">VÝDAVKY V ČASE</div>
+      <span class="filter-chips">
+        <button class="chip" onclick="setPeriod('week',this)">7 dní</button>
+        <button class="chip sel" onclick="setPeriod('month',this)">1 mes.</button>
+        <button class="chip" onclick="setPeriod('quarter',this)">3 mes.</button>
+        <button class="chip" onclick="setPeriod('year',this)">12 mes.</button>
+        <button class="chip" onclick="setPeriod('all',this)">Všetko</button>
+      </span>
     </div>
-    <div style="position:relative"><canvas id="c-time" height="160"></canvas><div id="c-time-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)"></div></div>
+    <div class="kt-chart"><canvas id="c-time" height="160"></canvas><div id="c-time-tip" class="ctip"></div></div>
   </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px" class="two-col">
-    <div class="cs" style="margin:0">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-        <div class="st" style="margin:0">KATEGÓRIE</div>
-        <div class="pb-row" style="margin:0;gap:3px">
-          <button class="pb" onclick="setCatPeriod('7d',this)" style="padding:3px 7px;font-size:10px">7 dní</button>
-          <button class="pb on" onclick="setCatPeriod('month',this)" style="padding:3px 7px;font-size:10px">1 mes.</button>
-          <button class="pb" onclick="setCatPeriod('quarter',this)" style="padding:3px 7px;font-size:10px">3 mes.</button>
-          <button class="pb" onclick="setCatPeriod('year',this)" style="padding:3px 7px;font-size:10px">12 mes.</button>
-          <button class="pb" onclick="setCatPeriod('all',this)" style="padding:3px 7px;font-size:10px">Všetko</button>
-        </div>
+  <div class="grid-2 two-col">
+    <div class="cs">
+      <div class="card-hd">
+        <div class="st">KATEGÓRIE</div>
+        <span class="filter-chips">
+        <button class="chip" onclick="setCatPeriod('7d',this)">7 dní</button>
+        <button class="chip sel" onclick="setCatPeriod('month',this)">1 mes.</button>
+        <button class="chip" onclick="setCatPeriod('quarter',this)">3 mes.</button>
+        <button class="chip" onclick="setCatPeriod('year',this)">12 mes.</button>
+        <button class="chip" onclick="setCatPeriod('all',this)">Všetko</button>
+        </span>
       </div>
-      <div style="position:relative"><canvas id="c-cat" height="200"></canvas><div id="c-cat-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)"></div></div>
+      <div id="c-cat-rank"></div>
     </div>
-    <div class="cs" style="margin:0">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-        <div class="st" style="margin:0">TOP OBCHODNÍCI</div>
-        <div class="pb-row" style="margin:0;gap:3px">
-          <button class="pb" onclick="setTopMPeriod('7d',this)" style="padding:3px 7px;font-size:10px">7 dní</button>
-          <button class="pb on" onclick="setTopMPeriod('month',this)" style="padding:3px 7px;font-size:10px">1 mes.</button>
-          <button class="pb" onclick="setTopMPeriod('quarter',this)" style="padding:3px 7px;font-size:10px">3 mes.</button>
-          <button class="pb" onclick="setTopMPeriod('year',this)" style="padding:3px 7px;font-size:10px">12 mes.</button>
-          <button class="pb" onclick="setTopMPeriod('all',this)" style="padding:3px 7px;font-size:10px">Všetko</button>
-        </div>
+    <div class="cs">
+      <div class="card-hd">
+        <div class="st">TOP OBCHODNÍCI</div>
+        <span class="filter-chips">
+        <button class="chip" onclick="setTopMPeriod('7d',this)">7 dní</button>
+        <button class="chip sel" onclick="setTopMPeriod('month',this)">1 mes.</button>
+        <button class="chip" onclick="setTopMPeriod('quarter',this)">3 mes.</button>
+        <button class="chip" onclick="setTopMPeriod('year',this)">12 mes.</button>
+        <button class="chip" onclick="setTopMPeriod('all',this)">Všetko</button>
+        </span>
       </div>
       <div id="top-m"></div>
     </div>
@@ -4667,7 +4669,9 @@ function getPTx() {
   else return TX.filter(t=>!isCCRepayment(t)&&!t.excluded&&_inAnScope(t));
   return TX.filter(t=>eDate(t)>=cut&&!isCCRepayment(t)&&!t.excluded&&_inAnScope(t));
 }
-function setPeriod(p,btn) { period=p; document.querySelectorAll('.pb').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); rTimeChart(); }
+// v185: čipy — vybraté = .sel, len v rámci vlastnej skupiny (predtým .pb zhasínal výber aj v ostatných kartách)
+function _chipSel(btn){ btn.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.toggle('sel',b===btn)); }
+function setPeriod(p,btn) { period=p; _chipSel(btn); rTimeChart(); }
 
 function rDash() {
   _renderAnScopeTabs('dash-scope-tabs');
@@ -4741,23 +4745,23 @@ function renderForecast(){
   const hasFlexBudget=flexLims.length>0;
   const projected=accB+upInc-upExp-flexRem;
   const dLbl=daysLeft===1?'deň':(daysLeft>=2&&daysLeft<=4?'dni':'dní');
-  const row=(lbl,val,cls,sub)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;font-size:12px">
-    <span style="color:var(--mu)">${lbl}${sub?` <span style="font-size:9px">· ${sub}</span>`:''}</span>
+  const row=(lbl,val,cls,sub)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:var(--sp-1) 0;font-size:var(--fs-md)">
+    <span style="color:var(--mu)">${lbl}${sub?` <span style="font-size:var(--fs-xs)">· ${sub}</span>`:''}</span>
     <span style="font-family:var(--M);font-weight:600;${cls||''}">${val}</span></div>`;
-  box.innerHTML=`<div class="cs" style="margin-bottom:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px">
+  box.innerHTML=`<div class="cs" style="margin-bottom:var(--sp-4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-3);flex-wrap:wrap;gap:var(--sp-2)">
       <div class="st" style="margin:0">PREDPOVEĎ — koniec ${nm+1}/${ny}</div>
-      <span style="font-size:10px;color:var(--mu)">zostáva ${daysLeft} ${dLbl}</span>
+      <span style="font-size:var(--fs-xs);color:var(--mu)">zostáva ${daysLeft} ${dLbl}</span>
     </div>
     ${row('Aktuálny zostatok účtu',fe(accB),accB>=0?'':'color:var(--red)')}
     ${upInc>0?row('+ očakávané príjmy',fabs(upInc),'color:var(--grn)',upIncN+'× pravidelné'):''}
     ${upExp>0?row('− isté výdavky',fabs(upExp),'color:var(--red)',upExpN+'× pravidelné'):''}
     ${hasFlexBudget?row('− odhad flexibilných',fabs(flexRem),'color:var(--acc2)','zvyšok rozpočtu'):''}
-    <div style="border-top:1px solid var(--bd);margin-top:6px;padding-top:8px;display:flex;justify-content:space-between;align-items:baseline">
-      <span style="font-weight:700;font-size:13px">Projektovaný zostatok</span>
-      <span style="font-family:var(--M);font-weight:700;font-size:16px;color:${projected>=0?'var(--grn)':'var(--red)'}">${fe(projected)}</span>
+    <div style="border-top:1px solid var(--bd);margin-top:var(--sp-2);padding-top:var(--sp-2);display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-weight:700;font-size:var(--fs-md)">Projektovaný zostatok</span>
+      <span style="font-family:var(--M);font-weight:700;font-size:var(--fs-lg);color:${projected>=0?'var(--grn)':'var(--red)'}">${fe(projected)}</span>
     </div>
-    ${(!hasFlexBudget&&upExp===0&&upInc===0)?'<div style="font-size:10px;color:var(--mu);margin-top:6px">Pre presnejšiu predpoveď pridaj pravidelné platby (aj výplatu) alebo nastav rozpočet kategórií.</div>':(projected<0?'<div style="font-size:10px;color:var(--red);margin-top:6px">⚠ Pri tejto projekcii môžeš ísť pred koncom mesiaca do mínusu.</div>':'')}
+    ${(!hasFlexBudget&&upExp===0&&upInc===0)?'<div style="font-size:var(--fs-xs);color:var(--mu);margin-top:var(--sp-2)">Pre presnejšiu predpoveď pridaj pravidelné platby (aj výplatu) alebo nastav rozpočet kategórií.</div>':(projected<0?'<div style="font-size:var(--fs-xs);color:var(--red);margin-top:var(--sp-2)">⚠ Pri tejto projekcii môžeš ísť pred koncom mesiaca do mínusu.</div>':'')}
   </div>`;
 }
 
@@ -4805,21 +4809,21 @@ function renderUpcoming(){
   const items=getUpcomingPayments(45);
   if(!items.length){ box.innerHTML=''; return; }
   const shown=items.slice(0,10);
-  box.innerHTML=`<div class="cs" style="margin-bottom:14px">
-    <div class="st" style="margin:0 0 10px">NADCHÁDZAJÚCE PLATBY</div>
+  box.innerHTML=`<div class="cs" style="margin-bottom:var(--sp-4)">
+    <div class="st" style="margin:0 0 var(--sp-3)">NADCHÁDZAJÚCE PLATBY</div>
     ${shown.map(it=>{
       const dstr=it.date.getDate()+'.'+(it.date.getMonth()+1)+'.';
-      return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--bd);font-size:12px">
-        <span style="font-size:13px;flex-shrink:0">${it.isIncome?'⬆️':'⬇️'}</span>
+      return `<div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0;border-top:1px solid var(--bd);font-size:var(--fs-md)">
+        <span style="font-size:var(--fs-md);flex-shrink:0">${it.isIncome?'⬆️':'⬇️'}</span>
         <div style="width:84px;flex-shrink:0">
           <div style="font-weight:600">${dstr}</div>
-          <div style="font-size:9px;color:var(--mu)">${_daysUntilLabel(it.date)}</div>
+          <div style="font-size:var(--fs-xs);color:var(--mu)">${_daysUntilLabel(it.date)}</div>
         </div>
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.rec.name||it.rec.keyword||'—')}</span>
         <span style="font-family:var(--M);font-weight:600;flex-shrink:0;color:${it.isIncome?'var(--grn)':'var(--red)'}">${it.isIncome?'+':'−'}${fabs(it.amount)}</span>
       </div>`;
     }).join('')}
-    ${items.length>shown.length?`<div style="font-size:10px;color:var(--mu);margin-top:8px;text-align:center">… a ďalšie (${items.length-shown.length})</div>`:''}
+    ${items.length>shown.length?`<div style="font-size:var(--fs-xs);color:var(--mu);margin-top:var(--sp-2);text-align:center">… a ďalšie (${items.length-shown.length})</div>`:''}
   </div>`;
 }
 
@@ -4873,24 +4877,24 @@ function renderProjection(){
   if(!TX.length){ box.innerHTML=''; return; }
   const hasFlexBudget=budgetLimits.some(l=>l.type==='monthly'&&l.flexType==='flexible');
   const flexSrc=hasFlexBudget?'z rozpočtu':'z priemeru posl. 3 mes.';
-  box.innerHTML=`<div class="cs" style="margin-bottom:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-      <div class="st" style="margin:0">PROJEKCIA ZOSTATKU</div>
-      <div class="pb-row" style="display:flex;gap:3px">
-        <button class="pb${projMonths===3?' on':''}" onclick="setProjMonths(3)">3 mes.</button>
-        <button class="pb${projMonths===6?' on':''}" onclick="setProjMonths(6)">6 mes.</button>
-        <button class="pb${projMonths===12?' on':''}" onclick="setProjMonths(12)">12 mes.</button>
-      </div>
+  box.innerHTML=`<div class="cs" style="margin-bottom:var(--sp-4)">
+    <div class="card-hd">
+      <div class="st">PROJEKCIA ZOSTATKU</div>
+      <span class="filter-chips">
+        <button class="chip${projMonths===3?' sel':''}" onclick="setProjMonths(3)">3 mes.</button>
+        <button class="chip${projMonths===6?' sel':''}" onclick="setProjMonths(6)">6 mes.</button>
+        <button class="chip${projMonths===12?' sel':''}" onclick="setProjMonths(12)">12 mes.</button>
+      </span>
     </div>
-    <label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mu);margin-bottom:6px;cursor:pointer">
+    <label style="display:inline-flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--mu);margin-bottom:var(--sp-2);cursor:pointer">
       <input type="checkbox" ${projFlex?'checked':''} onchange="toggleProjFlex()" style="cursor:pointer;accent-color:var(--acc)">
       počítať s odhadom flexibilných výdavkov${projFlex?' ('+flexSrc+')':''}
     </label>
     <div style="position:relative">
       <canvas id="c-proj" height="190"></canvas>
-      <div id="c-proj-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:7px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)"></div>
+      <div id="c-proj-tip" class="ctip"></div>
     </div>
-    <div style="font-size:9px;color:var(--mu);margin-top:6px">Štart = aktuálny zostatok. Každý mesiac = pravidelné príjmy − pravidelné výdavky${projFlex?' − odhad flexibilných':''}. Kvartálne/ročné platby sa prejavia v mesiaci, keď padnú.</div>
+    <div style="font-size:var(--fs-xs);color:var(--mu);margin-top:var(--sp-2)">Štart = aktuálny zostatok. Každý mesiac = pravidelné príjmy − pravidelné výdavky${projFlex?' − odhad flexibilných':''}. Kvartálne/ročné platby sa prejavia v mesiaci, keď padnú.</div>
   </div>`;
   _drawProjection(getCashflowProjection(projMonths, projFlex));
 }
@@ -4898,6 +4902,7 @@ function _drawProjection(data){
   const cv=document.getElementById('c-proj'); if(!cv||!data.length) return;
   const tip=document.getElementById('c-proj-tip');
   const ctx=cv.getContext('2d');
+  cv.style.width=''; // v185: uvoľniť šírku zamknutú predošlým (skrytým) vykreslením
   const W=cv.offsetWidth||700, H=190, dpr=window.devicePixelRatio||1;
   cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
   ctx.scale(dpr,dpr);
@@ -5360,6 +5365,7 @@ function drawInteractiveBars(canvasId,tooltipId,period,txsAll,col,height,getVal)
   txsAll.forEach(t=>{const k=getKey(t);if(g[k]!==undefined)g[k]+=getVal(t);});
   const vals=keys.map(k=>g[k]);
   const ctx=cv.getContext('2d');
+  cv.style.width=''; // v185: uvoľniť šírku zamknutú predošlým (skrytým) vykreslením
   const W=cv.offsetWidth||700,H=height||180;
   cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.width=W+'px';cv.style.height=H+'px';
   ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,W,H);
@@ -5466,13 +5472,11 @@ function makePinnable(cv, {tipEl, redrawFn, hitFn, tipFn, positionFn, borderColo
 
 function setCatPeriod(p,btn){
   catPeriod=p;
-  btn.closest('.pb-row').querySelectorAll('.pb').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on'); rCatChart();
+  _chipSel(btn); rCatChart();
 }
 function setTopMPeriod(p,btn){
   topMPeriod=p;
-  btn.closest('.pb-row').querySelectorAll('.pb').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on'); rTopM();
+  _chipSel(btn); rTopM();
 }
 function getCatPTx(){
   const now=new Date(); let cut=new Date();
@@ -5492,82 +5496,33 @@ function getTopMPTx(){
   else return TX.filter(t=>!isCCRepayment(t)&&!t.excluded&&_inAnScope(t));
   return TX.filter(t=>eDate(t)>=cut&&!isCCRepayment(t)&&!t.excluded&&_inAnScope(t));
 }
+// v185: kategórie Dashboardu ako poradie .rank (žiadne koláče — rovnako ako Analýza v172).
+// Výpočet nezmenený: spotreba cez getTxCatAmounts, bez kategórií „nie spotreba".
 function rCatChart(){
-  const cv=document.getElementById('c-cat');if(!cv)return;
-  const tip=document.getElementById('c-cat-tip');
+  const el=document.getElementById('c-cat-rank');if(!el)return;
   const txs=getCatPTx().filter(t=>t.amount<0&&!isCCRepayment(t));
-  // v165: koláč ukazuje SPOTREBU — odložené (sporenie/investície) sem nepatria,
-  // inak by stred koláča nesedel s dlaždicou Výdavky.
   const bc={};txs.forEach(t=>{getTxCatAmounts(t).forEach(({category,amount})=>{if(amount<0&&!isNotSpendCat(category))bc[category||'__none']=(bc[category||'__none']||0)+Math.abs(amount);});});
-  const total=Object.values(bc).reduce((s,v)=>s+v,0);if(!total)return;
+  const total=Object.values(bc).reduce((s,v)=>s+v,0);
+  if(!total){ el.innerHTML='<div class="rank-empty">Žiadne výdavky v tomto období.</div>'; return; }
   const ent=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  const CAT=getCAT();
-  const ctx=cv.getContext('2d');
-  const W=cv.offsetWidth||300,H=200;
-  cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.width=W+'px';cv.style.height=H+'px';
-  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,W,H);
-  const cx=W/2,cy=H/2-8,r=Math.min(cx,cy)-18;
-  const arcs=[];let ang=-Math.PI/2;
-  ent.forEach(([cid,val])=>{
-    const sw=(val/total)*Math.PI*2,cat=cid==='__none'?{c:'#4a6070',l:'Nezaradené'}:(CAT[cid]||{c:'#555',l:cid});
-    arcs.push({cid,val,sw,startAng:ang,cat});
-    ang+=sw;
-  });
-  function draw(hovCid=null){
-    ctx.clearRect(0,0,W,H);
-    arcs.forEach(arc=>{
-      const isHov=arc.cid===hovCid;const rr=isHov?r+6:r;
-      ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rr,arc.startAng,arc.startAng+arc.sw);ctx.closePath();
-      ctx.fillStyle=arc.cat.c+(isHov?'':'cc');ctx.fill();ctx.strokeStyle=document.body.classList.contains('light')?'rgba(255,255,255,0.6)':'rgba(13,17,23,0.6)';ctx.lineWidth=1;ctx.stroke();
-    });
-    ctx.beginPath();ctx.arc(cx,cy,r*.54,0,Math.PI*2);ctx.fillStyle=document.body.classList.contains('light')?'#f0f4f8':'#1c1c1c';ctx.fill();
-    const isLightM=document.body.classList.contains('light');
-    ctx.fillStyle=isLightM?'#1a2a38':'#edeae4';ctx.font=`500 12px 'Syne',sans-serif`;ctx.textAlign='center';
-    ctx.fillText(fabs(total),cx,cy-1);
-    ctx.fillStyle=isLightM?'#6b8299':'#666';ctx.font=`9px 'DM Mono',monospace`;ctx.fillText('výdavky',cx,cy+12);
-    const lY=cy+r+10;
-    ent.slice(0,4).forEach(([cid,val],i)=>{
-      const cat=cid==='__none'?{c:'#4a6070',l:'Nezaradené'}:(CAT[cid]||{l:cid,c:'#555'});
-      const lx=i%2===0?8:W/2,ly=lY+Math.floor(i/2)*15;
-      ctx.beginPath();ctx.arc(lx+4,ly,3.5,0,Math.PI*2);ctx.fillStyle=cat.c;ctx.fill();
-      ctx.fillStyle=isLightM?'#6b8299':'#999';ctx.font=`9px 'DM Mono',monospace`;ctx.textAlign='left';
-      ctx.fillText(`${cat.l} ${(val/total*100)<1?(val/total*100).toFixed(1):(val/total*100).toFixed(0)}%`,lx+10,ly+3);
-    });
-  }
-  draw();
-  const _arcsCopy=arcs;
-  makePinnable(cv, {
-    tipEl: tip,
-    redrawFn: idx => draw(idx>=0?_arcsCopy[idx]?.cid:null),
-    hitFn: e => {
-      const rect=cv.getBoundingClientRect();
-      const mx=((e.clientX||e.touches?.[0]?.clientX||0)-rect.left)/rect.width*W;
-      const my=((e.clientY||e.touches?.[0]?.clientY||0)-rect.top)/rect.height*H;
-      const dx=mx-cx,dy=my-cy,dist=Math.sqrt(dx*dx+dy*dy);
-      if(dist<r*.54||dist>r) return -1;
-      let a=Math.atan2(dy,dx); if(a<-Math.PI/2)a+=Math.PI*2;
-      return _arcsCopy.findIndex(arc=>a>=arc.startAng&&a<arc.startAng+arc.sw);
-    },
-    tipFn: idx => { const arc=_arcsCopy[idx]; if(!arc)return null; return `<strong style="color:${arc.cat.c}">${arc.cat.l}</strong><br>${(arc.val/total*100).toFixed(1)}% · ${fabs(arc.val)}`; },
-    positionFn: (e,rect) => ({ left: Math.min((e.clientX||0)-rect.left+12,W-150), top: Math.max((e.clientY||0)-rect.top-40,4) }),
-    borderColorFn: idx => _arcsCopy[idx]?.cat.c,
-  });
+  const CAT=getCAT(); const max=ent[0][1];
+  el.innerHTML='<div class="rank-sub cat-rank-sub">spotreba spolu <span class="rank-a">'+fabs(total)+'</span></div><div class="rank">'+ent.map(([cid,val])=>{
+    const cat=cid==='__none'?{c:'#4a6070',l:'Nezaradené'}:(CAT[cid]||{c:'#555',l:cid}); const p=val/total*100;
+    return `<div class="rank-row rank-static"><span class="rank-n"><span class="rank-dot" style="background:${cat.c}"></span><span>${esc(cat.l)}</span></span><span class="rank-bar"><i style="width:${(val/max*100).toFixed(1)}%;background:${cat.c}"></i></span><span class="rank-a">${fabs(val)}</span><span class="rank-p">${p<1?p.toFixed(1):p.toFixed(0)} %</span></div>`;
+  }).join('')+'</div>';
 }
 function rTopM(){
   const txs=getTopMPTx().filter(t=>t.amount<0&&t.merchant);
   const bm={};txs.forEach(t=>{const k=(t.merchantOverride||t.merchant||'').substring(0,26).trim();bm[k]=(bm[k]||0)+Math.abs(txMyAmount(t));});
   const top=Object.entries(bm).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const mx=top[0]?.[1]||1;
-  document.getElementById('top-m').innerHTML=top.map(([n,v])=>`
-    <div style="margin-bottom:9px">
-      <div style="display:flex;justify-content:space-between;margin-bottom:2px;font-size:11px">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:68%">${n}</span>
-        <span style="color:var(--red);font-weight:600">${fabs(v)}</span>
-      </div>
-      <div style="height:2px;background:var(--s3);border-radius:1px">
-        <div style="height:100%;width:${(v/mx*100).toFixed(0)}%;background:var(--acc2);border-radius:1px"></div>
-      </div>
-    </div>`).join('');
+  // v185: poradie .rank ako v Analýze (predtým tenké pruhy pod textom)
+  const el=document.getElementById('top-m'); if(!el) return;
+  el.innerHTML=top.length?'<div class="rank">'+top.map(([n,v])=>`<div class="rank-row rank-static">
+      <span class="rank-n"><span>${esc(n||'—')}</span></span>
+      <span class="rank-bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:var(--acc2)"></i></span>
+      <span class="rank-a">${fabs(v)}</span><span></span>
+    </div>`).join('')+'</div>':'<div class="rank-empty">Žiadne výdavky v tomto období.</div>';
 }
 function rCycSec(){
   const ccTx=TX.filter(t=>t.source==='credit_card');
@@ -5688,6 +5643,7 @@ function renderCycle(){
   const cv2=document.getElementById('c-cy');if(!cv2)return;
   const tip2=document.getElementById('c-cy-tip');
   const ctx2=cv2.getContext('2d');
+  cv2.style.width=''; // v185: uvoľniť šírku zamknutú predošlým (skrytým) vykreslením
   const W2=cv2.offsetWidth||600,H2=130;
   cv2.width=W2*devicePixelRatio;cv2.height=H2*devicePixelRatio;cv2.style.width=W2+'px';cv2.style.height=H2+'px';
   ctx2.scale(devicePixelRatio,devicePixelRatio);
@@ -8967,7 +8923,7 @@ function renderFlexBudget(){
     </div>
     <div style="position:relative">
       <canvas id="bg-chart-overview" height="170" style="width:100%;display:block;margin-bottom:var(--sp-1)"></canvas>
-      <div id="bg-chart-tooltip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r-2);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);pointer-events:none;z-index:10;min-width:130px;box-shadow:0 4px 12px #0006"></div>
+      <div id="bg-chart-tooltip" class="ctip"></div>
     </div>
     <div id="bg-chart-legend-a" style="display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-4);font-size:var(--fs-xs);padding:var(--sp-1) 0"></div>
     <canvas id="bg-chart-cats" height="140" style="width:100%;display:block;margin-bottom:var(--sp-1)"></canvas>
@@ -11553,6 +11509,7 @@ function rBalanceChart() {
   const cv=document.getElementById('c-balance'); if(!cv)return;
   const tip=document.getElementById('bal-tooltip');
   const ctx=cv.getContext('2d');
+  cv.style.width=''; // v185: uvoľniť šírku zamknutú predošlým (skrytým) vykreslením
   const W=cv.offsetWidth||700, H=180;
   cv.width=W*devicePixelRatio; cv.height=H*devicePixelRatio;
   cv.style.width=W+'px'; cv.style.height=H+'px';

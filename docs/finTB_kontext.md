@@ -542,6 +542,20 @@ dlh sa preberá obrazovka po obrazovke.
 - Modály (`#m-budget-drill`, `#m-move-money`) ostali. Golden identický. Overené
   v prehliadači (Flex aj Klasický, desktop aj 375 px).
 
+### v185 — modul Dashboard na tokenoch (zdedený dlh, časť 5d — koniec dlhu) (december 2026)
+- Prepínače obdobia (Výdavky v čase, Kategórie, Top obchodníci, Projekcia) sú čipy
+  `.chip.sel` v `.card-hd`; trieda `.pb` už nikde nie je, CSS `.pb/.pb-row` zmazané.
+  Oprava: `setPeriod` zhasínal výber aj v ostatných kartách a HTML zvýrazňovalo
+  „7 dní", hoci predvolené obdobie je „1 mes." → `_chipSel()` v rámci skupiny.
+- **Koláč kategórií zrušený → poradie `.rank`** (rovnako ako Analýza v172; výpočet
+  spotreby bez zmeny). Top obchodníci tiež ako `.rank` (mená cez `esc()`).
+- Dve karty vedľa seba = `.grid-2`, tooltipy `.ctip` (aj graf projekcie a grafy Rozpočtu).
+- Oprava grafov (projekcia, výdavky v čase, stav účtu, cyklus kreditky): inline
+  `style.width` z vykreslenia na skrytej stránke zamkol šírku plátna (graf bol užší než
+  karta) → pred meraním sa šírka uvoľní.
+- Inline hodnoty v `rDash`, predpovedi, nadchádzajúcich platbách a projekcii na tokenoch.
+  Golden identický. Overené v prehliadači nad mock dátami.
+
 ---
 
 ## 2. Stav roadmapy
@@ -558,7 +572,7 @@ dlh sa preberá obrazovka po obrazovke.
 | 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
-| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časti 1–4 ✅ v177, v180–v182; časť 5: Pravidelné platby + Ciele ✅ v183, Rozpočet ✅ v184, ďalej **Dashboard** | ⏳ | v177+ |
+| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — všetkých 5 častí hotových | ✅ | v177–v185 |
 | 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
 
 **Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
@@ -566,7 +580,13 @@ dlh sa preberá obrazovka po obrazovke.
 2. ✅ v180 — Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
 3. ✅ v181 — Dáta (import, kategórie, pravidlá, tagy, záloha; modál účtov ostal).
 4. ✅ v182 — Majetok (koláč → poradie `.rank`, grafy s `.chart-leg`).
-5. Moduly — ✅ Pravidelné platby + Ciele (v183), ✅ Rozpočet (v184); **ďalší krok:** Dashboard.
+5. ✅ Moduly — Pravidelné platby + Ciele (v183), Rozpočet (v184), Dashboard (v185).
+
+**Čo z dlhu ostalo vedome:** modály (účty, položka majetku, cieľ, pravidelná platba,
+rozpočet/presun, „Upraviť mesiac") a staré tooltipy v Trendoch a tag reporte Analýzy
+(`cmp-tip`, `sv-tip`, `tr-*-tip`). V moduloch Pravidelné platby, Rozpočet a Dashboard
+ostali inline štýly, ale s hodnotami na tokenoch. **Ďalší krok roadmapy:** bod 5
+(Porovnanie účtov vedľa seba).
 
 **Rozhodnuté nechať / odložiť (1. 12. 2026):**
 - **Rozpočet** ostáva ako „pokrytie plánu" — neprerábať na súčet transakcií.
