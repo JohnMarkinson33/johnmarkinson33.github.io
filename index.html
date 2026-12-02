@@ -254,10 +254,31 @@ body:not(.light) input[type=date],body:not(.light) input[type=month]{color-schem
 .pb{background:none;border:1px solid var(--bd);color:var(--mu);padding:3px 10px;cursor:pointer;font-family:var(--S);font-size:10px;border-radius:3px}
 .pb.on{border-color:var(--acc);color:var(--acc);background:rgba(94,168,216,.1)}
 canvas{display:block;width:100%;max-width:100%}
-.cy-nav{display:flex;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .cy-arr{background:none;border:1px solid var(--bd);color:var(--mu);padding:4px 10px;cursor:pointer;font-family:var(--S);font-size:12px;border-radius:3px}
 .cy-arr:hover{border-color:var(--acc);color:var(--acc)}
 .cy-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+/* KONTROLA S BANKOU — v180: na tokenoch (zdedený dlh, časť 2) */
+.card-hd .st{margin:0}
+.kt-chart{position:relative}
+.cy-ctl{flex-wrap:wrap}
+.cy-sel{font-family:var(--M);font-size:var(--fs-sm);padding:var(--sp-1) var(--sp-2);border-radius:var(--r-2)}
+.cy-lim{display:inline-flex;align-items:center;gap:var(--sp-1);font-size:var(--fs-sm);color:var(--mu);white-space:nowrap}
+.cy-lim .inp{width:90px;font-family:var(--M);font-size:var(--fs-sm);padding:var(--sp-1) var(--sp-2);border-radius:var(--r-2)}
+#cy-stats{gap:var(--sp-3);margin-bottom:var(--sp-4)}
+#cy-stats .sc{margin:0}
+#cy-stats .sc-l{font-size:var(--fs-xs);margin-bottom:var(--sp-1)}
+#cy-stats .sc-s{font-size:var(--fs-sm);margin-top:var(--sp-1)}
+#cy-stats .sc.cy-open{cursor:pointer}
+#cy-stats .sc.cy-open:hover{border-color:var(--mu)}
+.cy-bar{height:var(--sp-1);background:var(--s3);border-radius:var(--r-1);margin-top:var(--sp-2);overflow:hidden}
+.cy-bar>div{height:100%;border-radius:var(--r-1)}
+.cy-txlist{margin-top:var(--sp-3);border-top:1px solid var(--bd-soft);padding-top:var(--sp-3)}
+.cy-txlist .card-hd{margin-bottom:var(--sp-2)}
+.cy-txlist .drow-name .tx-badge{margin-left:var(--sp-1)}
+.cy-sum{margin-top:var(--sp-3);font-size:var(--fs-sm)}
+.cy-sum-row{display:flex;justify-content:space-between;gap:var(--sp-3)}
+.cy-sum-row>span:first-child{color:var(--mu)}
+.cy-sum .neg{color:var(--red)}.cy-sum .pos{color:var(--grn)}
 
 /* TRANSACTIONS — v177: zoznam na tokenoch (zdedený dlh, časť 1) */
 .tx-tb{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-3);align-items:center;flex-wrap:wrap}
@@ -941,7 +962,7 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
   <button class="ib-close" onclick="dismissInstall()">✕</button>
 </div>
 <header>
-  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v179</span></div>
+  <div class="logo">fin<span>TB</span><span style="font-size:9px;color:var(--mu);font-weight:400;margin-left:5px;vertical-align:middle" title="verzia buildu">v180</span></div>
   <nav class="nav">
     <button class="nb" onclick="go('analyza')">Analýza</button>
     <button class="nb" onclick="go('transactions')">Transakcie</button>
@@ -1238,34 +1259,35 @@ tr.tx-excluded>td:first-child{border-left:3px solid var(--red)}
     <div id="kt-scope-tabs" style="display:none"></div>
   <!-- STAV ÚČTU -->
   <div class="cs" id="balance-sec" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div class="st" style="margin:0">STAV ÚČTU V ČASE</div>
-      <div class="pb-row" style="margin:0">
-        <button class="pb on" id="bal-7d" onclick="setBalPeriod('7d',this)">7 dní</button>
-        <button class="pb" id="bal-1m" onclick="setBalPeriod('1m',this)">1 mes.</button>
-        <button class="pb" id="bal-4m" onclick="setBalPeriod('4m',this)">4 mes.</button>
-        <button class="pb" id="bal-1y" onclick="setBalPeriod('1y',this)">12 mes.</button>
-        <button class="pb" id="bal-all" onclick="setBalPeriod('all',this)">Všetko</button>
-      </div>
+    <div class="card-hd">
+      <div class="st">STAV ÚČTU V ČASE</div>
+      <span class="filter-chips" id="bal-chips">
+        <button class="chip" id="bal-7d" onclick="setBalPeriod('7d',this)">7 dní</button>
+        <button class="chip sel" id="bal-1m" onclick="setBalPeriod('1m',this)">1 mes.</button>
+        <button class="chip" id="bal-4m" onclick="setBalPeriod('4m',this)">4 mes.</button>
+        <button class="chip" id="bal-1y" onclick="setBalPeriod('1y',this)">12 mes.</button>
+        <button class="chip" id="bal-all" onclick="setBalPeriod('all',this)">Všetko</button>
+      </span>
     </div>
-    <div style="position:relative">
+    <div class="kt-chart">
       <canvas id="c-balance" height="180"></canvas>
-      <div id="bal-tooltip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap"></div>
+      <div id="bal-tooltip" class="ctip"></div>
     </div>
   </div>
 
   <div class="cs" id="cc-sec" style="display:none">
-    <div class="st">KREDITNÁ KARTA — CYKLUS</div>
-    <div class="cy-nav">
-      <button class="cy-arr" onclick="moveCycle(-1)">‹</button>
-      <select id="cy-sel" onchange="renderCycle()" style="flex:1;min-width:110px"></select>
-      <button class="cy-arr" onclick="moveCycle(1)">›</button>
-      <label style="font-size:10px;color:var(--mu);white-space:nowrap">Limit:</label>
-      <input type="number" id="cc-lim" class="inp" style="width:90px" placeholder="€ limit" oninput="renderCycle();saveD()">
+    <div class="card-hd">
+      <div class="st">KREDITNÁ KARTA — CYKLUS</div>
+      <span class="per-nav cy-ctl">
+        <button class="cy-arr" onclick="moveCycle(-1)" title="Predchádzajúci cyklus">‹</button>
+        <select id="cy-sel" class="cy-sel" onchange="renderCycle()"></select>
+        <button class="cy-arr" onclick="moveCycle(1)" title="Nasledujúci cyklus">›</button>
+        <label class="cy-lim">Limit <input type="number" id="cc-lim" class="inp" placeholder="€" oninput="renderCycle();saveD()"></label>
+      </span>
     </div>
     <div class="cy-stats" id="cy-stats"></div>
-    <div style="position:relative"><canvas id="c-cy" height="130"></canvas><div id="c-cy-tip" style="display:none;position:absolute;background:var(--s1);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;font-size:11px;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)"></div></div>
-    <div id="cy-txlist" style="display:none;margin-top:10px;border-top:1px solid var(--bd);padding-top:10px"></div>
+    <div class="kt-chart"><canvas id="c-cy" height="130"></canvas><div id="c-cy-tip" class="ctip"></div></div>
+    <div id="cy-txlist" class="cy-txlist" style="display:none"></div>
   </div>
   </div>
   <div class="data-sec" id="ts-debts">
@@ -5524,22 +5546,24 @@ function toggleCyTxList(forceRefresh=false){
   const sorted=[..._cyNonSplatky].sort((a,b)=>sortD(b)-sortD(a));
   const grossD=_cyNonSplatky.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(t.amount),0);
   const refD=_cyNonSplatky.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0);
-  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <span style="font-size:10px;color:var(--mu);font-weight:600">ČERPANIE — ${sorted.length} TRANSAKCIÍ</span>
-    <button class="btn" style="font-size:10px;padding:2px 8px" onclick="document.getElementById('cy-txlist').style.display='none'">✕ skryť</button>
-  </div>`+sorted.map(tx=>{
+  // v180: zoznam ako drilldown Analýzy (.drow), súčty ako .drill-sum
+  el.innerHTML=`<div class="card-hd">
+    <span class="rank-sub">Čerpanie · <span class="chip-n">${sorted.length}</span> transakcií</span>
+    <button class="chip" onclick="document.getElementById('cy-txlist').style.display='none'">✕ Skryť</button>
+  </div><div class="drill-list">`+sorted.map(tx=>{
     const cat=tx.category?CAT[tx.category]:null;
     const d=tx.dateOverride||tx.date;
-    return`<div onclick="openDet('${tx.id}')" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);cursor:pointer;font-size:12px">
-      <span style="color:var(--mu);font-size:10px;min-width:36px;flex-shrink:0">${d?`${d.getDate()}.${d.getMonth()+1}`:''}</span>
-      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${tx.merchantOverride||tx.merchant||tx.description||'—'}</span>
-      ${cat?`<span style="font-size:9px;background:${cat.c}22;color:${cat.c};padding:1px 5px;border-radius:3px;white-space:nowrap;flex-shrink:0">${cat.l}</span>`:''}
-      <span style="color:${tx.amount>0?'var(--grn)':'var(--red)'};font-weight:600;white-space:nowrap;min-width:72px;text-align:right;flex-shrink:0">${tx.amount>0?'+':''}${fabs(tx.amount)}</span>
+    return`<div class="drow" onclick="openDet('${tx.id}')">
+      <div class="drow-main">
+        <span class="drow-date">${d?fd(d):''}</span>
+        <span class="drow-name">${esc(tx.merchantOverride||tx.merchant||tx.description||'—')}${cat?`<span class="tx-badge" style="--c:${cat.c}">${esc(cat.l)}</span>`:''}</span>
+      </div>
+      <span class="drow-amt ${tx.amount>0?'pos':'neg'}">${tx.amount>0?'+':''}${fabs(tx.amount)}</span>
     </div>`;
-  }).join('')+`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd);font-size:11px;display:flex;flex-direction:column;gap:3px">
-    <div style="display:flex;justify-content:space-between"><span style="color:var(--mu)">Hrubé čerpanie</span><span style="color:var(--red);font-weight:600">${fabs(grossD)}</span></div>
-    ${refD>0?`<div style="display:flex;justify-content:space-between"><span style="color:var(--mu)">Refundy / vrátky</span><span style="color:var(--grn);font-weight:600">−${fabs(refD)}</span></div>`:''}
-    <div style="display:flex;justify-content:space-between;border-top:1px solid var(--bd);padding-top:3px;margin-top:1px"><span style="font-weight:600">Čisté čerpanie</span><span style="font-weight:700">${fabs(grossD-refD)}</span></div>
+  }).join('')+`</div><div class="drill-sum cy-sum">
+    <div class="cy-sum-row"><span>Hrubé čerpanie</span><span class="neg">${fabs(grossD)}</span></div>
+    ${refD>0?`<div class="cy-sum-row"><span>Refundy / vrátky</span><span class="pos">−${fabs(refD)}</span></div>`:''}
+    <div class="drill-sum-total"><span>Čisté čerpanie</span><span>${fabs(grossD-refD)}</span></div>
   </div>`;
   el.style.display='block';
 }
@@ -5574,20 +5598,20 @@ function renderCycle(){
   const pend2=cyc.filter(t=>!t.isSettled).length;
 
   document.getElementById('cy-stats').innerHTML=`
-    <div class="sc r" style="margin:0;cursor:pointer" onclick="toggleCyTxList()" title="Zobraziť transakcie">
-      <div class="sc-l">Čerpanie <span style="font-size:9px;opacity:0.6">▾</span></div>
+    <div class="sc r cy-open" onclick="toggleCyTxList()" title="Zobraziť transakcie">
+      <div class="sc-l">Čerpanie ▾</div>
       <div class="sc-v neg">${fabs(cerpNet)}</div>
       <div class="sc-s">${nonSplatky.length} txn${pend2?`, ${pend2} čaká`:''}${refunds>0?` · hrubé ${fabs(debits)}`:''}</div>
     </div>
-    <div class="sc g" style="margin:0">
+    <div class="sc g">
       <div class="sc-l">Splátky</div>
       <div class="sc-v pos">${fabs(splatky)}</div>
       <div class="sc-s">${splatkyTx.length} platieb</div>
     </div>
-    <div class="sc b" style="margin:0">
+    <div class="sc b">
       <div class="sc-l">Limit ${lim?`(${pct.toFixed(0)}%)`:'(nastav)'}</div>
-      <div class="sc-v" style="color:var(--acc3)">${lim?fabs(Math.max(0,lim-debits)):'—'}</div>
-      ${lim?`<div style="height:3px;background:var(--s3);border-radius:1px;margin-top:5px"><div style="height:100%;width:${pct}%;background:${col};border-radius:1px"></div></div>`:`<div class="sc-s">zostatok limitu</div>`}
+      <div class="sc-v b">${lim?fabs(Math.max(0,lim-debits)):'—'}</div>
+      ${lim?`<div class="cy-bar"><div style="width:${pct}%;background:${col}"></div></div>`:`<div class="sc-s">zostatok limitu</div>`}
     </div>`;
   // Interactive bar chart for all days in cycle
   const cycDays=[];
@@ -5619,12 +5643,13 @@ function renderCycle(){
   const cW2=W2-pd2.l-pd2.r,cH2=H2-pd2.t-pd2.b;
   const bW2=Math.max(2,cW2/lastDay-1.5);
   const xOf2=i=>pd2.l+(i/lastDay)*cW2+(cW2/lastDay-bW2)/2;
+  const _lt=()=>document.body.classList.contains('light'); // v180: graf cyklu podľa témy ako stav účtu
   function drawCy(hovIdx=-1){
     ctx2.clearRect(0,0,W2,H2);
     for(let gi=0;gi<=4;gi++){
-      const y=pd2.t+cH2-(cH2*gi/4);ctx2.strokeStyle='#1c2733';ctx2.lineWidth=.5;
+      const y=pd2.t+cH2-(cH2*gi/4);ctx2.strokeStyle=_lt()?'#d0d8e0':'#1c2733';ctx2.lineWidth=.5;
       ctx2.beginPath();ctx2.moveTo(pd2.l,y);ctx2.lineTo(W2-pd2.r,y);ctx2.stroke();
-      ctx2.fillStyle='#7a9ab5';ctx2.font=`8px 'DM Mono',monospace`;ctx2.textAlign='right';
+      ctx2.fillStyle=_lt()?'#5a7a95':'#7a9ab5';ctx2.font=`9px 'DM Mono',monospace`;ctx2.textAlign='right';
       ctx2.fillText((mx2*gi/4).toFixed(0)+'€',pd2.l-3,y+3);
     }
     cycDays.forEach((d,i)=>{
@@ -5636,7 +5661,7 @@ function renderCycle(){
       if(isHov){ctx2.strokeStyle='#60c8f0';ctx2.lineWidth=1;ctx2.strokeRect(x,pd2.t+cH2-bH2,bW2,bH2);}
     });
     const step=Math.max(1,Math.ceil(lastDay/10));
-    cycDays.forEach((d,i)=>{if(i%step===0){ctx2.fillStyle='#7a9ab5';ctx2.font=`8px 'DM Mono',monospace`;ctx2.textAlign='center';ctx2.fillText(+d,xOf2(i)+bW2/2,H2-4);}});
+    cycDays.forEach((d,i)=>{if(i%step===0){ctx2.fillStyle=_lt()?'#5a7a95':'#7a9ab5';ctx2.font=`8px 'DM Mono',monospace`;ctx2.textAlign='center';ctx2.fillText(+d,xOf2(i)+bW2/2,H2-4);}});
   }
   drawCy();
   let _rect2=null;
@@ -11413,8 +11438,8 @@ let balPeriod = '1m';
 
 function setBalPeriod(p, btn) {
   balPeriod = p;
-  document.querySelectorAll('[id^="bal-"]').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
+  // v180: čipy — vybrané obdobie = .sel (.on by znamenalo „vylúčené")
+  document.querySelectorAll('#bal-chips .chip').forEach(b => b.classList.toggle('sel', b.id==='bal-'+p));
   rBalanceChart();
 }
 

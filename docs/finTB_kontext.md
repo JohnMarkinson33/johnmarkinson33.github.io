@@ -474,6 +474,20 @@ dlh sa preberá obrazovka po obrazovke.
   meno/miesto/popis čistými. Hlásenie importu: „N opravených mien (diakritika)".
 - Golden identický; 3 nové smoke testy (9f).
 
+### v180 — Kontrola s bankou na tokenoch (zdedený dlh, časť 2) (december 2026)
+- Transakcie → Kontrola s bankou: obe karty majú `.card-hd` s `.st` (bez inline
+  `margin:0`). Obdobie stavu účtu = `.chip.sel` v `#bal-chips` (predtým `.pb`);
+  zobrazený výber sedí s `balPeriod` (HTML predtým zvýrazňoval „7 dní", kým graf
+  kreslil „1 mes."). Cyklus: ‹ select › a Limit v `.per-nav` vpravo v hlavičke.
+- Tooltipy grafov = `.ctip`. Dlaždice cyklu bez inline štýlov (`#cy-stats .sc`,
+  `.cy-open`, pruh limitu `.cy-bar`).
+- Zoznam čerpania (klik na dlaždicu) je drilldown Analýzy: `.drow` (dátum v mono,
+  kategória ako `.tx-badge` s `--c`), súčty `.drill-sum` / `.drill-sum-total`.
+  Mená obchodníkov a kategórií idú cez `esc()`.
+- Graf cyklu kreditky má farby mriežky a popisov podľa témy (vo svetlom režime bol tmavý).
+- Výpočty nezmenené (`ccCycleStats`, `rBalanceChart`), golden identický. Overené
+  v prehliadači nad mock dátami (desktop, 375 px, svetlý režim).
+
 ---
 
 ## 2. Stav roadmapy
@@ -490,13 +504,13 @@ dlh sa preberá obrazovka po obrazovke.
 | 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
-| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časť 1 ✅ v177, ďalej **časť 2 Kontrola s bankou** | ⏳ | v177+ |
+| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — časti 1–2 ✅ v177, v180; ďalej **časť 3 Dáta** | ⏳ | v177+ |
 | 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
 
 **Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
 1. ✅ v177 — Zoznam Transakcií (filtre, tabuľka, karty, hromadný režim).
-2. **Ďalší krok:** Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
-3. Dáta (import, účty, kategórie, pravidlá, záloha).
+2. ✅ v180 — Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
+3. **Ďalší krok:** Dáta (import, účty, kategórie, pravidlá, záloha).
 4. Majetok (koláč → poradie `.rank`, graf vývoja na `.chart-leg`).
 5. Moduly — Pravidelné platby, Ciele, Rozpočet, Dashboard (posledné, sú vypnuté).
 
