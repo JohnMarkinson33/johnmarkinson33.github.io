@@ -1,0 +1,10 @@
+loadAll().then(()=>{
+  initRuleCatSelect();
+  renderCatGrid();
+  applyModules();
+  if(TX.length){updateFilters();updateBadges();go(homePage());}
+  updateBkInfo();
+  loadTheme();
+  _initDetSwipe();
+  gdInitUI();
+});

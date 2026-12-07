@@ -551,3 +551,32 @@ dlh sa preberá obrazovka po obrazovke.
   karta) → pred meraním sa šírka uvoľní.
 - Inline hodnoty v `rDash`, predpovedi, nadchádzajúcich platbách a projekcii na tokenoch.
   Golden identický. Overené v prehliadači nad mock dátami.
+
+### v186 — appka rozdelená na súbory (modulárny monolit, fáza 1) (december 2026)
+- **Prečo:** `index.html` mal ~12 900 riadkov (790 KB). Každá úprava začínala hľadaním
+  v jednom súbore a nástroje, ktoré čítajú celé súbory, sa doň nezmestili. Plán:
+  `plans/rozdelenie_na_moduly.md`.
+- **Čo sa zmenilo:** čistý mechanický rez bez zmeny kódu. Hlavný skript → 40 súvislých výrezov
+  v `js/` v pôvodnom poradí, skript z `<head>` → `js/pwa.js`, `<style>` → 6 súborov v `css/`.
+  `index.html` má už len markup (~1 480 riadkov). Jediný presun: štart `loadAll().then(...)`
+  → `js/main.js` ako posledný skript (inak by sa mohol spustiť pred načítaním zvyšných
+  súborov, lebo prehliadač medzi skriptami spracúva microtasky).
+- Každý súbor má `?v=186`. `sw.js` má po prvý raz od v148 nový `CACHE` a `CORE` obsahuje
+  všetky súbory (offline štart). Všetko mení naraz `tools/bump.mjs`.
+- Testy: jsdom vkladá `js/*` inline (`lib/dom.mjs`), `syntax.mjs` kontroluje všetky súbory,
+  nové `consistency.mjs` (verzie, `sw.js`, `main.js` posledný) a `invariants.mjs` (grep
+  strážcovia: UTC dátumový kľúč, `fabs` + „€", nové priame `x.date` oproti baseline).
+- **Nezávislé review (čerstvý kontext) — opravené pred nasadením:** (1) chyba skriptu pri
+  načítaní teraz testy zhodí (`VirtualConsole`), predtým by SyntaxError zahodil jeden súbor
+  a testy by prešli; (2) `sw.js`: zlyhanie stiahnutia ktoréhokoľvek js/css **zruší
+  inštaláciu** novej verzie, takže ostane stará funkčná verzia aj s cache (ikony ostali
+  nepovinné); (3) jsdom vkladá aj CSS (CSS premenné v grafoch), loader skriptov znesie
+  ďalšie atribúty; (4) consistency kontroluje CORE v oboch smeroch; (5) invarianty chytia
+  `tx.date`/`row.date` a vnorené `fabs(…)`, baseline sú počty výskytov.
+- **Overenie:** zreťazenie výrezov = pôvodný skript bajt po bajte; golden identický;
+  126/126 smoke. V prehliadači nad mock zálohou mala v185 aj v186 **identický text**
+  na 19 obrazovkách a záložkách (Analýza ×6, Transakcie ×3, Dáta ×4, Majetok, Dashboard,
+  Rozpočet, Ciele, Pravidelné platby, detail transakcie), bez chýb v konzole.
+- **Ako otestovať na desktope:** v Chrome otvoriť nasadenú appku, DevTools → Network:
+  všetky `js/*` a `css/*` majú `?v=186` a stav 200; Application → Service workers aktívny,
+  Cache Storage obsahuje len `fintb-v186`. Potom Network → Offline → reload: appka beží celá.

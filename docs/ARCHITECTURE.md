@@ -7,43 +7,52 @@
 ## 1. Prehľad
 
 ```
-index.html          celá appka: <style> · markup · <script>   (~12 900 riadkov)
-sw.js               service worker (network-first, offline záloha)
+index.html          markup (stránky, modály) + zoznam <link>/<script> — poradie = poradie načítania
+js/                 kód appky, ~40 klasických skriptov so spoločným globálnym scope (§2)
+css/                štýly, 6 súborov v pôvodnom poradí kaskády
+sw.js               service worker (network-first, offline záloha; CACHE a CORE generuje tools/bump.mjs)
 manifest.json, icon-*.png, privacy.html, terms.html
+tools/bump.mjs      bump verzie na všetkých miestach naraz
+tools/mock/         mock záloha na testovanie v prehliadači
 fintb_worker/       Cloudflare Worker (Enable Banking adaptér) — archivované, docs/archiv/banka_psd2.md
-tests/              jsdom testy: syntax · smoke · golden pivot (tests/README.md)
-tools/mock/         pomocné dáta na vývoj
+tests/              syntax · consistency · invarianty · jsdom smoke · golden pivot (tests/README.md)
 docs/               dokumentácia (mapa v AGENTS.md)
 ```
 
 Vanilla JS bez buildu. Dáta v `localStorage` cez `Store` (`window.storage` → `localStorage`),
 voliteľná záloha na Google Drive. SheetJS z CDN (import/export XLSX), grafy na Canvase.
-Plánované rozdelenie na modulárny monolit: [`plans/rozdelenie_na_moduly.md`](plans/rozdelenie_na_moduly.md).
 
-## 2. Mapa kódu `index.html`
+**Načítanie:** klasické `<script src>` (nie ES moduly), takže všetky funkcie a top-level
+`let/const` sú globálne a inline handlery `onclick="foo()"` fungujú. Platia dve pravidlá:
+top-level kód nesmie volať funkcie zo súborov načítaných neskôr a štart appky
+(`loadAll().then(...)`) je jedine v `js/main.js`, ktorý sa načíta ako posledný.
+Každý súbor má `?v=<verzia>`, aby sa po deployi nemiešali staré a nové súbory z HTTP cache.
 
-Hľadaj podľa sekčného komentára (`grep -n "== STORAGE ==" index.html`), nie podľa čísla
-riadku, lebo čísla sa posúvajú. Poradie v súbore:
+## 2. Mapa kódu
 
-| Oblasť | Sekčné komentáre (kotvy) |
+Súbory vznikli vo v186 mechanickým rezom pôvodného `index.html` pozdĺž sekcií, preto niektoré
+obsahujú aj nesúvisiacu funkciu (označené ⚠). Upratanie do vrstiev je fáza 2 plánu
+[`plans/rozdelenie_na_moduly.md`](plans/rozdelenie_na_moduly.md). Pri neistote:
+`grep -n "function nazov" js/*.js`.
+
+| Oblasť | Súbory v `js/` (v poradí načítania) |
 |---|---|
-| PWA (v `<head>`) | `PWA: service worker + inštalácia`, `PWA diagnostika` |
-| CSS | `FÁZA 2: dizajnové tokeny`, `FÁZA 3 (pilot)`, `v171: detail transakcie`, `Kategórie & pravidlá`, `Mesačný report` |
-| Úložisko, sync, exporty | `STORAGE`, `SYNCHRONIZÁCIA S BANKOU`, `REKONCILIÁCIA ZOSTATKOV`, `SLSP STÁVKOVÁ KNIHA`, `MESAČNÝ PDF REPORT`, `XLSX EXPORT` (tu je aj `loadAll()`) |
-| Stav a kategórie | `STATE`, `CATEGORIES`, `COLUMNS`, `SUBCATEGORY HELPERS` |
-| Import | `PARSERS`, `SEKUNDÁRNE BANKY: PARSERY`, `PÁROVÉ PRESUNY MEDZI ÚČTAMI`, `MERGE (count-based upsert)`, `FILE HANDLING` |
-| Analytické jadro | `Kanonický analytický filter` (`anTx`), `SPOTREBA vs. ODLOŽENÉ` (`txSpendParts`), `period helpers` |
-| Navigácia | `NAVIGATION`, `v169: MODULY A DOMOV`, podzáložky Transakcií a Dát |
-| Dashboard, majetok | `DASHBOARD`, `CASHFLOW FORECAST`, `NADCHÁDZAJÚCE PLATBY`, `MAJETOK / NET WORTH`, `XTB IMPORT` |
-| Transakcie, tagy | `TRANSACTIONS`, `BULK SELECTION MODE`, `TAGS`, `Tag Report`, `SPRÁVA TAGOV` |
-| Detail transakcie | `DETAIL MODAL`, `v171: detail transakcie v troch vrstvách`, `SPLIT TRANSACTIONS`, `DETAIL SWIPE` |
-| Kategórie & pravidlá | `CATEGORY EDIT MODAL`, `CUSTOM CATEGORIES` |
-| Moduly | `BUDGET`, `FLEX BUDGET`, `GOALS / SAVINGS`, `RECURRING DEFS`, `RECURRING HELPERS`, `RECURRING AUTO-DETEKCIA`, `PREHĽADY` |
-| Analýza | `ANALYSIS / PIVOT`, `VŠETKY KATEGÓRIE ZA OBDOBIE`, `SANKEY`, `ZDIEĽANÉ VÝPOČTOVÉ JADRO PIVOTU` |
-| Ostatné | `BACKUP`, `THEME`, `BADGES`, `STAV ÚČTU CHART`, `SHARED EXPENSES & POHĽADÁVKY`, `GOOGLE DRIVE SYNC` |
-| Štart | `INIT` (`loadAll().then(...)`), `GLOBÁLNY ERROR OVERLAY` |
+| PWA (v `<head>`) | `pwa.js` |
+| Úložisko a stav | `store.js` (`Store`, `saveD`, `MODULES_DEFAULT`, ⚠ aj `_inAnScope`) · `state.js` (stav, kategórie, stĺpce) · `format.js` (`fabs`, `fe`) |
+| Sync a exporty | `bank-sync.js` (archivované) · `reconcile.js` (rekonciliácia, stávková kniha) · `pdf-report.js` · `xlsx-export.js` (⚠ aj `loadAll`, `sTx`/`dTx`) · `backup.js` · `gdrive.js` |
+| Import | `parsers.js` · `merge.js` (presuny, upsert, `localDateKey`) · `file-import.js` |
+| Analytické jadro | `analytics-core.js` (`anTx`, `getTxCatAmounts`, `txSpendParts`) · `subcat.js` (podkategórie, vlastný účet, ⚠ aj `eDate`, `txMyAmount`, `isCCRepayment`, `getDebtLinks`) · `period.js` (kľúče období, interaktívne grafy) |
+| Navigácia | `nav.js` (`go`, moduly, podzáložky, ⚠ aj `homePage`, `renderHomeStrip`, `renderTrends`) · `ui-global.js` (globálne listenery, inštalácia, error overlay) · `theme-badges.js` |
+| Transakcie | `transactions.js` · `tx-list.js` (`renderTx`, `setCat`) · `bulk.js` · `split.js` (split, cat-picker) |
+| Detail transakcie | `detail.js` · `detail-swipe.js` · `debts.js` (zdieľané výdavky, pohľadávky) |
+| Kategórie a tagy | `category-edit.js` · `categories.js` (Kategórie & pravidlá) · `tags.js` (tagy, tag report) · `tag-compare.js` |
+| Analýza | `analysis.js` (⚠ `_periodRange` a lišta obdobia, Za obdobie, Sankey) · `pivot.js` (`buildPivotData`, render) · `balance-chart.js` (stav účtu) |
+| Dashboard, majetok | `dashboard.js` · `dash-cards.js` (⚠ aj `ccCycleStats`, cyklus kreditky) · `networth.js` (majetok, XTB) |
+| Moduly | `budget.js` + `budget-flex.js` (rozpočet; ⚠ rozdelené cieľmi) · `goals.js` · `prehlady.js` + `recurring.js` (pravidelné platby) |
+| Štart | `main.js` — vždy posledný |
 
-Sekčné komentáre nie vždy presne sedia s obsahom. Pri neistote hľadaj priamo názov funkcie.
+CSS: `base.css` (tokeny + základ, `@import` fontov) · `analyza.css` · `detail.css` ·
+`data.css` (kategórie, tagy) · `pohladavky.css` · `report.css`.
 
 ## 3. Dátový model — invarianty (porušenie = tiché chyby)
 
@@ -167,13 +176,14 @@ cez `grep -n "reconciliations" index.html` a doplň analogicky. Zoznam miest a k
 v ROADMAP.md.
 
 ## 7. Testy
-`tests/` (podrobne v [`tests/README.md`](../tests/README.md)): `syntax.mjs` (syntax inline
-skriptov), `smoke.mjs` (jsdom: kľúčové obrazovky, id `md-*`, invarianty), `golden.mjs`
-(vyrenderovaný pivot nad pevnými dátami a pevným dneškom musí byť byte-identický).
+`tests/` (podrobne v [`tests/README.md`](../tests/README.md)): `syntax.mjs` (všetky skripty),
+`consistency.mjs` (verzia `?v=`, `sw.js` CACHE/CORE, `main.js` posledný), `invariants.mjs`
+(grep strážcovia §3), `smoke.mjs` (jsdom: kľúčové obrazovky, id `md-*`, invarianty),
+`golden.mjs` (vyrenderovaný pivot nad pevnými dátami a pevným dneškom musí byť byte-identický).
 Spustenie: `cd tests && npm test`.
 
 ## 8. Známy dlh
-- Jeden ~12 900-riadkový súbor → plán rozdelenia v `plans/rozdelenie_na_moduly.md`.
+- Súbory sú výrezy, nie vrstvy (⚠ v §2) → fáza 2 v `plans/rozdelenie_na_moduly.md`.
 - 7 miest perzistencie namiesto jedného registra (§6).
 - Modály a staré tooltipy mimo dizajnovej vrstvy (§5).
 - Podozrivé miesta v starších funkciách: [`FUNKCIE.md`](FUNKCIE.md) §17.

@@ -1,0 +1,30 @@
+/* ── Pohľadávky redizajn + bulk delenie ── */
+.debt-toggle{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden;font-size:10px}
+.debt-toggle button{background:var(--s1);border:none;color:var(--mu);cursor:pointer;padding:5px 12px;font-family:var(--S);transition:background .12s,color .12s}
+.debt-toggle button+button{border-left:1px solid var(--bd)}
+.debt-toggle button.on{background:var(--acc2);color:#08110f}
+.debt-toggle button:hover:not(.on){background:var(--s2);color:var(--txt)}
+.dw-card{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.dw-card.settled{opacity:.62}
+.dw-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px;min-width:0}
+.dw-name{font-size:13px;font-weight:600;color:var(--txt);min-width:0}
+.dw-remain{font-family:var(--M);font-weight:700;color:var(--acc2)}
+.dw-bar{height:5px;background:var(--s3);border-radius:3px;overflow:hidden;margin-top:8px}
+.dw-bar>div{height:100%;background:var(--grn);border-radius:3px;transition:width .3s}
+.dw-sub{font-size:10px;color:var(--mu);margin-top:5px;font-family:var(--S)}
+.dw-item{display:flex;align-items:center;gap:7px;font-size:11px;padding:5px 2px;border-top:1px solid rgba(255,255,255,.05)}
+.dw-settled-grp{margin-top:6px}
+.dw-settled-hd{font-size:11px;color:var(--mu);cursor:pointer;padding:8px 2px;font-family:var(--S);user-select:none}
+.dw-settled-hd:hover{color:var(--txt)}
+
+/* tag selektor: search + top-N + frekvencia */
+.tgs-search{margin-bottom:8px}
+.tgs-search input{width:100%;background:var(--s1);border:1px solid var(--bd);color:var(--txt);border-radius:8px;padding:7px 11px;font-size:12px;font-family:var(--S)}
+.tgs-search input:focus{outline:none;border-color:var(--acc)}
+.tgs-cnt-badge{font-size:9px;color:var(--mu);padding:0 5px;font-family:var(--M);align-self:center}
+.tgs-chip.on .tgs-cnt-badge{color:inherit;opacity:.7}
+.tgs-more{margin-top:8px;background:none;border:1px dashed var(--bd);color:var(--mu);border-radius:8px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:var(--S);transition:border-color .12s,color .12s}
+.tgs-more:hover{border-color:var(--acc2);color:var(--acc2)}
+.cr-vt-lbl{font-size:var(--fs-sm)}
+@media(max-width:560px){.cr-vt-lbl{display:none}}
+

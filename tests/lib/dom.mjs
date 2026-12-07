@@ -3,13 +3,41 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { JSDOM } from 'jsdom';
+import { JSDOM, VirtualConsole } from 'jsdom';
 import { FixedDate } from './clock.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // FINTB_APP umožní pustiť testy proti inej verzii súboru (napr. `git show HEAD:index.html`)
 // — slúži na overenie, že regresný test na starom kóde naozaj padá.
 export const APP = process.env.FINTB_APP || path.resolve(HERE, '../../index.html');
+export const ROOT = path.dirname(APP);
+
+// Lokálne <script src="js/…?v=NN"> a <link rel="stylesheet" href="css/…"> (nie CDN).
+// Tolerantné na ďalšie atribúty. Vracia [{tag, src, file}].
+const LOCAL_SCRIPT = /<script\b[^>]*\bsrc="((?!https?:)[^"?]+)(?:\?[^"]*)?"[^>]*><\/script>/g;
+const LOCAL_CSS = /<link\b[^>]*\brel="stylesheet"[^>]*\bhref="((?!https?:)[^"?]+)(?:\?[^"]*)?"[^>]*>/g;
+const scan = (html, re) => [...html.matchAll(re)].map(m => ({ tag: m[0], src: m[1], file: path.join(ROOT, m[1]) }));
+export const localScripts = html => scan(html, LOCAL_SCRIPT);
+export const localStyles = html => scan(html, LOCAL_CSS);
+
+/**
+ * HTML appky s lokálnymi skriptami a štýlmi vloženými inline — jsdom tak spustí presne
+ * ten istý kód v tom istom poradí ako prehliadač (jsdom bez `resources` externé súbory
+ * nenačíta). CSS sa vkladá kvôli getComputedStyle (CSS premenné v grafoch).
+ */
+export function readAppHtml() {
+  let html = fs.readFileSync(APP, 'utf8');
+  for (const s of localScripts(html)) {
+    const code = fs.readFileSync(s.file, 'utf8');
+    if (/<\/script/i.test(code)) throw new Error(`${s.src} obsahuje „</script" — inline vloženie by rozbilo HTML`);
+    html = html.replace(s.tag, () => `<script>${code}</script>`);
+  }
+  for (const s of localStyles(html)) {
+    const css = fs.readFileSync(s.file, 'utf8');
+    html = html.replace(s.tag, () => `<style>${css}</style>`);
+  }
+  return html;
+}
 
 /**
  * Načíta appku v jsdom.
@@ -21,9 +49,22 @@ export const APP = process.env.FINTB_APP || path.resolve(HERE, '../../index.html
  * @returns {Promise<{dom, w, doc, E}>}  E = eval v kontexte okna (nutné pre module-level `let`)
  */
 export async function loadApp(seed = {}) {
-  const html = fs.readFileSync(APP, 'utf8');
+  const html = readAppHtml();
+
+  // Chyby skriptov pri načítaní musia test zhodiť. Pri viacerých súboroch SyntaxError
+  // alebo výnimka zahodí len jeden súbor a zvyšok appky beží ďalej, takže by test
+  // inak mohol prejsť bez celého modulu. „Not implemented" sú len medzery jsdom.
+  const loadErrors = [];
+  const vc = new VirtualConsole();
+  vc.sendTo(console, { omitJSDOMErrors: true });
+  vc.on('jsdomError', e => {
+    if (/^Not implemented/.test(e.message)) return;
+    loadErrors.push(e);
+    console.error('jsdom:', e.message, e.detail?.message || '');
+  });
 
   const dom = new JSDOM(html, {
+    virtualConsole: vc,
     url: 'https://localhost/',          // POVINNÉ — inak SecurityError na localStorage
     runScripts: 'dangerously',
     pretendToBeVisual: true,
@@ -78,6 +119,10 @@ export async function loadApp(seed = {}) {
   // stačí uvoľniť aktuálny macrotask, aby sa všetky microtasky vykonali).
   await new Promise(r => setTimeout(r, 0));
   await new Promise(r => setTimeout(r, 0));
+
+  if (loadErrors.length) {
+    throw new Error(`Appka hodila pri načítaní ${loadErrors.length} chýb (prvá: ${loadErrors[0].detail?.message || loadErrors[0].message})`);
+  }
 
   return { dom, w, doc: w.document, E };
 }

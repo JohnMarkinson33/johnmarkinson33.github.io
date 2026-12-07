@@ -30,10 +30,14 @@ V koreni **nemazať**: `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`,
 | [`tests/README.md`](tests/README.md) | ako fungujú testy | pri zmene testov |
 
 ## Čítanie kódu — šetri kontext
-`index.html` je obrovský jednosúborový dokument. **Nikdy ho nečítaj celý.**
-Postup vždy: `grep -n "kotva"` → `sed -n 'X,Yp'` na cieľový blok → až potom edit.
-Mapa sekcií je v `docs/ARCHITECTURE.md` §2. Pri drobnej oprave čítaj len dotknutú funkciu
-a jej priamych volajúcich, nie celú oblasť.
+Kód je v `js/*.js` (≈40 súborov po 10–1 000 riadkov) a `css/*.css`. `index.html` obsahuje
+už len markup a zoznam súborov. **Ktorý súbor čo obsahuje, je v `docs/ARCHITECTURE.md` §2.**
+Postup: nájdi súbor podľa mapy alebo `grep -n "nazovFunkcie" js/*.js` → čítaj len dotknutú
+funkciu a jej priamych volajúcich → až potom edit. Väčšie súbory (`budget-flex.js`,
+`pivot.js`, `debts.js`, `tags.js`) nečítaj celé.
+Všetky skripty zdieľajú jeden globálny scope (klasické `<script>`, nie ES moduly). Funkcia
+z iného súboru je dostupná, ale **top-level kód nesmie volať funkcie zo súborov načítaných
+neskôr**. Štart appky je jedine v `js/main.js` (posledný skript).
 
 ## Proces podľa veľkosti zmeny
 
@@ -52,7 +56,7 @@ Môže ich hrať jeden agent v rôznych krokoch alebo rôzne agenty či modely. 
 aby **review bežalo v čerstvom kontexte**, teda nie v konverzácii, ktorá kód písala.
 
 **1. Analýza / návrh** — nemení kód.
-- Opíš súčasný stav s odkazmi na konkrétne funkcie (`index.html:riadok`).
+- Opíš súčasný stav s odkazmi na konkrétne funkcie (`js/subor.js:riadok`).
 - Uveď dotknuté funkcie, invarianty (ARCHITECTURE §3) a miesta perzistencie.
 - Navrhni riešenie s **rozhodovacími bodmi a odporúčaním**.
 - Pridaj riziká, testovacie scenáre a čo sa nepodarilo overiť.
@@ -88,11 +92,15 @@ regresie, zmeny výstupov, dátových formátov a vedľajšie efekty. Spusti tes
 1. Čítať kód pred editom (`grep -n` / `sed -n`), nikdy needitovať naslepo.
 2. Edit s unikátnou kotvou. Ak kotva nie je unikátna, **rozšír ju** o okolitý riadok.
    Problém nikdy nerieš tak, že sa nahradí prvý výskyt.
-3. Syntax check inline scriptov: `node tests/syntax.mjs`.
-4. `npm test` v `tests/` — jsdom smoke + **golden pivot snapshot musí byť byte-identický**.
+3. Bump verzie: **`node tools/bump.mjs NN`** (sekvenčne: v186 → v187 → …). Zmení naraz
+   `title="verzia buildu"`, `?v=NN` pri všetkých `js/`/`css/` a `CACHE` + `CORE` v `sw.js`.
+   Ručne sa to nerobí, `tests/consistency.mjs` stráži zhodu.
+4. `npm test` v `tests/`: syntax všetkých skriptov · consistency · invarianty · jsdom
+   smoke · **golden pivot snapshot musí byť byte-identický**.
    V git worktree chýba `tests/node_modules` (je v `.gitignore`). Namiesto inštalácie ho
    prepoj z hlavného checkoutu (junction na `C:\Claude\fitTB\tests\node_modules`).
-5. Bump verzie v `title="verzia buildu">vNN` (sekvenčne: v185 → v186 → …).
+5. Nový súbor v `js/` alebo `css/` = pridať `<script>`/`<link>` do `index.html` na správne
+   miesto v poradí a spustiť `bump.mjs`, ktorý ho doplní aj do `CORE`.
 6. Commit s popisom zmeny, `git push` = deploy na GitHub Pages.
 7. Doplň `docs/CHANGELOG.md` a `docs/ROADMAP.md` (pozri nižšie).
 

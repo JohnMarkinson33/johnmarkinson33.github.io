@@ -1,0 +1,20 @@
+/* ── FÁZA 3 (pilot): Analýza na tokenoch ───────────────────────────────
+   Pravidlá: priestor namiesto rámčekov, jedna typografická škála, čísla v mono,
+   farba nesie význam (sekcia), intenzita nesie hodnotu (heatmapa). */
+.pg-head{margin-bottom:var(--sp-4)}
+.pg-title{font-family:var(--H);font-size:var(--fs-xl);line-height:1.2;margin-bottom:var(--sp-1)}
+.pg-sub{color:var(--mu);font-size:var(--fs-md);line-height:1.5}
+.filter-row{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.filter-lbl{color:var(--mu);font-size:var(--fs-sm);font-weight:500;cursor:help}
+.filter-chips{display:inline-flex;flex-wrap:wrap;gap:var(--sp-1)}
+.chip{display:inline-flex;align-items:center;gap:var(--sp-1);font-size:var(--fs-sm);line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--bd-soft);background:transparent;color:var(--mu);cursor:pointer;transition:border-color .15s,background .15s,color .15s;white-space:nowrap}
+.chip:hover{border-color:var(--mu);color:var(--txt)}
+.chip.on{border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);text-decoration:line-through}
+.chip.off{opacity:.55}
+.chip.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--txt)}
+.per-nav{display:inline-flex;align-items:center;gap:var(--sp-2);margin-left:auto}
+.per-lbl{font-family:var(--M);font-size:var(--fs-sm);color:var(--txt);white-space:nowrap}
+.per-custom{display:inline-flex;align-items:center;gap:var(--sp-2)}
+.per-custom input{font-family:var(--M);font-size:var(--fs-sm);padding:var(--sp-1) var(--sp-2)}
+.chip-n{font-family:var(--M);opacity:.6}
+.chip-empty{color:var(--mu);font-size:var(--fs-sm)}

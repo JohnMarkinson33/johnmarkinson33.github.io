@@ -1,29 +1,34 @@
-// Syntax check všetkých inline <script> blokov v index.html.
-// Nahrádza pôvodný postup „extrahovať + node --check".
+// Syntax check všetkých skriptov appky: inline <script> bloky v index.html
+// aj lokálne súbory načítané cez <script src="js/…">.
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { APP, appVersion } from './lib/dom.mjs';
+import { APP, appVersion, localScripts } from './lib/dom.mjs';
 
 const html = fs.readFileSync(APP, 'utf8');
 const blocks = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+const files = localScripts(html);
 
-if (!blocks.length) {
-  console.error('✗ Nenašiel som žiadny inline <script> — skontroluj regex alebo súbor.');
+if (!blocks.length && !files.length) {
+  console.error('✗ Nenašiel som žiadny skript — skontroluj regex alebo súbor.');
   process.exit(1);
 }
 
 let fail = 0;
+const check = (code, filename) => {
+  try { new vm.Script(code, { filename }); }
+  catch (e) { fail++; console.error(`✗ Syntax error v ${filename}:\n  ${e.message}`); }
+};
+
 blocks.forEach((m, i) => {
-  const code = m[1];
   // číslo riadku, kde blok začína — pre zmysluplnú chybovú hlášku
   const line = html.slice(0, m.index).split('\n').length;
-  try {
-    new vm.Script(code, { filename: `index.html:<script #${i + 1}> @riadok ${line}` });
-  } catch (e) {
-    fail++;
-    console.error(`✗ Syntax error v scripte #${i + 1} (začína na riadku ${line}):\n  ${e.message}`);
-  }
+  check(m[1], `index.html:<script #${i + 1}> @riadok ${line}`);
 });
 
+for (const s of files) {
+  if (!fs.existsSync(s.file)) { fail++; console.error(`✗ Chýba súbor ${s.src}`); continue; }
+  check(fs.readFileSync(s.file, 'utf8'), s.src);
+}
+
 if (fail) process.exit(1);
-console.log(`✓ syntax OK — ${blocks.length} inline scriptov, ${appVersion()}`);
+console.log(`✓ syntax OK — ${blocks.length} inline, ${files.length} súborov, ${appVersion()}`);

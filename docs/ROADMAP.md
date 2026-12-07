@@ -2,14 +2,14 @@
 
 > Čo je rozbehnuté, čo je ďalej a čo sa vedome nerobí. **Po každom deployi** aktualizuj
 > stav a ďalší krok. História hotových vecí je v [`CHANGELOG.md`](CHANGELOG.md).
-> Stav: v185 (december 2026).
+> Stav: v186 (december 2026).
 
 ## 1. Teraz a ďalej
 
 | # | Krok | Stav | Plán |
 |---|---|---|---|
 | 1 | **Proces a dokumentácia** — `AGENTS.md`, `ARCHITECTURE.md`, príkazy `/analyza` `/implementuj` `/review` `/porovnaj`, upratanie `docs/` | ✅ | — |
-| 2 | **Rozdelenie `index.html` na modulárny monolit** — fáza 1 mechanický rez, fáza 2 presun do vrstiev, fáza 3 test hraníc | čaká na „poďme" | [`plans/rozdelenie_na_moduly.md`](plans/rozdelenie_na_moduly.md) |
+| 2 | **Rozdelenie `index.html` na modulárny monolit** — ✅ fáza 1 mechanický rez (v186); ďalej fáza 2 presun do vrstiev, fáza 3 test hraníc | fáza 2 čaká; najprv b-mail (bod 4) | [`plans/rozdelenie_na_moduly.md`](plans/rozdelenie_na_moduly.md) |
 | 3 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch | ⏸ odložené (7. 12. 2026) | nižšie |
 | 4 | **Zber dát bez ručného nahrávania výpisov** (b-mail) | návrh | `finTB_zber_dat_analyza.md` (rozpracované, mimo gitu) |
 
@@ -27,8 +27,9 @@ Mato chcel body upraviť, ešte nepovedal ktoré.
 ## 2. Otvorené úlohy
 - **Diakritika v dátach kreditky (v178–v179):** Mato overí na reálnych dátach, koľko „?"
   ostalo; ak má z banky čisté CSV za postihnuté mesiace, naimportuje ich znova.
-- 🔐 **Overiť, či je `APP_KEY` vymenený alebo worker zrušený** — hodnota bola vo verejnom
-  repe (zmazaný `finTB_novy_chat_prompt.md`, v173; ostáva v git histórii).
+- 🔐 ~~`APP_KEY` vo verejnom repe~~ — worker v Cloudflare **vypnutý** (7. 12. 2026).
+  Kľúč ostáva v git histórii: ak sa worker niekedy znova zapne, najprv **vymeniť
+  `APP_KEY`** (a overiť `EB_PRIVATE_KEY`).
 - **Mobil:** Mato prejde appku na Androide sám (vrátane bottom sheetu detailu) a nahlási
   nálezy. UX audit prebehol len na desktope.
 - **Perzistencia v jednom registri** namiesto 7 miest (ARCHITECTURE §6) — po rozdelení
