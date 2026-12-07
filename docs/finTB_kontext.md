@@ -573,7 +573,7 @@ dlh sa preberá obrazovka po obrazovke.
 | 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
 | 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
 | 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — všetkých 5 častí hotových | ✅ | v177–v185 |
-| 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch, Mato ho chce vidieť aspoň na otestovanie | plán | — |
+| 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch | ⏸ odložené (7. 12. 2026) | — |
 
 **Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
 1. ✅ v177 — Zoznam Transakcií (filtre, tabuľka, karty, hromadný režim).
@@ -585,14 +585,21 @@ dlh sa preberá obrazovka po obrazovke.
 **Čo z dlhu ostalo vedome:** modály (účty, položka majetku, cieľ, pravidelná platba,
 rozpočet/presun, „Upraviť mesiac") a staré tooltipy v Trendoch a tag reporte Analýzy
 (`cmp-tip`, `sv-tip`, `tr-*-tip`). V moduloch Pravidelné platby, Rozpočet a Dashboard
-ostali inline štýly, ale s hodnotami na tokenoch. **Ďalší krok roadmapy:** bod 5
-(Porovnanie účtov vedľa seba).
+ostali inline štýly, ale s hodnotami na tokenoch. Bod 5 je odložený — roadmapa nemá
+ďalší schválený krok, čaká sa na zadanie od Mata.
 
 **Rozhodnuté nechať / odložiť (1. 12. 2026):**
 - **Rozpočet** ostáva ako „pokrytie plánu" — neprerábať na súčet transakcií.
 - **Bottom sheet** detailu na Androide — odložené (Mato testuje mobil sám a nahlási).
 - **PDF report s presetmi období** — odložené.
 - **2b Share Target** — nahradí ho nový spôsob zberu dát, rieši sa v samostatnej session.
+- **Porovnanie účtov vedľa seba (bod 5)** — odložené celé (7. 12. 2026), kód sa nepísal.
+  Pripravený návrh pre prípad návratu: karta v Trendoch, stĺpce = účty za `_periodRange()`;
+  riadky príjmy · spotreba · odložené · čistý tok · presuny dnu/von · zostatok začiatok/koniec;
+  výpočet cez nový parameter `anTx({bank:id})` (nie prepínanie `_anBank`); prepínač účtu
+  karta ignoruje; Slsp mimo porovnania (výsledok v riadku pod tabuľkou); kreditka pod Tatrou;
+  top 5 kategórií spotreby na účet ako `.rank`; graf zostatkov všetkých účtov (mesačne,
+  `.chart-leg`). Mato chcel body upraviť, ešte nepovedal ktoré.
 
 **Opravy z používania (v178, popri zdedenom dlhu):** cyklus kreditky podľa zmeneného
 dátumu, CSV kreditky s rozbitou diakritikou (aj oprava starých záznamov), čip Splátka
