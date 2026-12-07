@@ -1,6 +1,6 @@
 # finTB — audit UI/UX a návrh zjednotenia (november 2026)
 
-> ✅ **Fázy 1–5 implementované** (v165–v172, 30. 11. 2026) — priebeh v `finTB_kontext.md` §1–§2,
+> ✅ **Fázy 1–5 implementované** (v165–v172, 30. 11. 2026) — priebeh v `CHANGELOG.md`,
 > stav fáz aj v tabuľke §7 nižšie.
 > Pôvodne: návrh s rozhodovacími bodmi.
 > Podklad: prechod celej appky v prehliadači nad mock dátami (676 transakcií, 14 mesiacov)
@@ -264,7 +264,7 @@ top obchodníci, stav účtu v čase, cyklus kreditky (patrí k Transakciám/kre
 | **4. IA** | Analýza ako domov, Dashboard rozpustiť, moduly za prepínač | až keď je jasné, ako vyzerá hotový pohľad | ✅ v169–v170 |
 | **5. Grafy** | mesačné rozlíšenie, max 5 sérií, small multiples | najmenej súrne, závisí od 2 a 3 | ✅ v172 |
 
-Medzi fázy 4 a 5 bol vložený **detail transakcie** (v171, `docs/finTB_detail_tx_navrh.md`) —
+Medzi fázy 4 a 5 bol vložený **detail transakcie** (v171, `docs/archiv/detail_tx_navrh.md`) —
 formulár sa používa pri každej transakcii, grafy zriedka.
 
 **Fázu 1 sa oplatí spraviť aj vtedy, keď sa redizajn nikdy nezačne.**

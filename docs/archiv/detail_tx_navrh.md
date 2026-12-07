@@ -93,5 +93,5 @@ Návrh platil, pri teste sa upresnil v troch bodoch:
 - **Pravidlo ≠ Pravidelná.** Pôvodné „+ Pravidlo z transakcie" je kategorizačné pravidlo;
   inline panel dostal paritu s formulárom Upraviť pravidlo (podmienka sumy, Splátka KK).
 
-Implementačné detaily a stavové funkcie: `docs/finTB_kontext.md` §1 (v171),
+Implementačné detaily a stavové funkcie: `docs/CHANGELOG.md` (v171),
 pravidlá pre ďalšie zmeny: `CLAUDE.md` (Architektonické rozhodnutia, Komponenty).

@@ -2,7 +2,7 @@
 
 Dokumentácia funkcií, ktoré vznikli pred v134 a doteraz neboli nikde popísané.
 Bankovú synchronizáciu (Enable Banking / Worker) tu nepopisujem — je archivovaná
-v `docs/finTB_kontext.md` §3.
+v `docs/archiv/banka_psd2.md`.
 
 > **Čísla riadkov sú orientačné** (stav okolo v172, `index.html` ~12 750 riadkov).
 > Pri každej zmene sa posúvajú — vždy si ich over cez `grep -n "nazovFunkcie" index.html`.

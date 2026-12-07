@@ -16,3 +16,7 @@ tests/package-lock.json
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# Claude Code — lokálne (príkazy v .claude/commands sa commitujú)
+.claude/worktrees/
+.claude/settings.local.json

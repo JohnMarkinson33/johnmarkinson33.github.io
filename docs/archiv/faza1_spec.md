@@ -2,7 +2,7 @@
 
 > **Stav: implementované vo v165 (30. 11. 2026).** Tento dokument ostáva ako záznam
 > toho, čo sa menilo a prečo — čísla nižšie sú merania PRED zmenou.
-> Nadväzuje na `docs/finTB_ux_audit.md` §3.
+> Nadväzuje na `docs/archiv/ux_audit.md` §3.
 > Všetky čísla merané na mock dátach (676 transakcií, 14 mesiacov) v živej appke v164.
 
 ---

@@ -1,11 +1,7 @@
-# finTB — referenčný kontext (stav v172, november 2026)
+# finTB — história verzií
 
-> Tento súbor sa **nenačítava automaticky**. Otvor ho, len keď je téma relevantná.
-> Trvalé pravidlá sú v `/CLAUDE.md`.
-
----
-
-## 1. História v134 → v172
+> Záznam každého deployu: root cause → čo sa zmenilo → ako otestovať. Najnovšie na konci.
+> Pravidlá sú v `/AGENTS.md`, súčasný stav v `ARCHITECTURE.md`, plány v `ROADMAP.md`.
 
 **v134–v137 (Balík 8 — multibank):** `_anBank` scope ('tatra' default), párové presuny,
 Revolut poplatky, Slsp `bankCat`, `_accClearTxs`, Slsp stávková kniha.
@@ -57,7 +53,7 @@ picker vylučuje excluded/transferPair/CC; budget drill sort podľa `eDate`.
 budget drillu; **ročný aj mesačný pivot: príjmovo-dominantné kategórie ukazujú čistý tok
 každý mesiac** (príčina: clamp `Math.max(0,-v)` orezával záporné mesiace na „—").
 
-**v156–v159:** banková synchronizácia — viď §3.
+**v156–v159:** banková synchronizácia — viď `archiv/banka_psd2.md`.
 
 **v160 (oprava nesedícich zostatkov po importe):** dve tiché chyby zavedené so syncom (v156).
 
@@ -76,7 +72,7 @@ import pridal **duplikát** a zostatok narástol. Sync smerom von je pritom fuzz
 vznikla asymetria: „import → sync" fungovalo, „sync → import" vyrábalo duplikáty.
 Fix: import teraz pri zlyhaní presnej zhody hľadá `syncPlaceholder` (suma + dátum ±4 dni)
 a **doplní doň meno** namiesto pridania novej tx; `tbId`/`syncAdded` ostávajú. Tým je
-vyriešená aj dlho otvorená úloha §4.1 — pravidlo „najprv import, potom sync" už neplatí.
+vyriešená aj dlho otvorená úloha — pravidlo „najprv import, potom sync" už neplatí.
 
 *Root cause C (latentná)* — refresh existujúceho riadku pri re-importe nezachovával `tbId`
 ani `syncAdded`, takže opakovaný import strhol bankové ID a ďalší sync pridal duplikát.
@@ -178,8 +174,8 @@ dát, nie dát** — vypnutím príznaku sa appka správa ako predtým.
 *Prečo to bolo treba:* appka na **77 miestach v 24 funkciách** samostatne rozhodovala, čo
 je výdavok (`amount<0`), takže každá obrazovka mohla odpovedať inak — a odpovedala.
 Časť plôch sporenie vynechávala (stohovaný graf, graf porovnania), iná nie (dlaždice,
-pivoty, miera úspor). Detaily a merania: `docs/finTB_ux_audit.md`, rozsah a rozhodnutia:
-`docs/finTB_faza1_spec.md`.
+pivoty, miera úspor). Detaily a merania: `docs/archiv/ux_audit.md`, rozsah a rozhodnutia:
+`docs/archiv/faza1_spec.md`.
 
 Testy: 15 nových asercií (60 celkovo) vrátane invariantu. **Golden pivot ostal
 byte-identický** — seed nemá sporiacu transakciu, takže zásah nikam nevytiekol.
@@ -288,7 +284,7 @@ Stav účtu a Kreditka v páse čísel vedú na Kontrolu. Nový smoke test strá
 sekcie nie sú v `pg-dashboard`.
 
 **v171 (detail transakcie v troch vrstvách, nasadené 30. 11. 2026):** podľa
-`docs/finTB_detail_tx_navrh.md`, rozhodnutia 1a / 2a / 3 áno. Pravidlá pre ďalšiu
+`docs/archiv/detail_tx_navrh.md`, rozhodnutia 1a / 2a / 3 áno. Pravidlá pre ďalšiu
 prácu na detaile sú v `CLAUDE.md` (Architektonické rozhodnutia + Komponenty).
 
 - **Hlavička** (prilepená, `_renderDetHead`): názov, suma `--M` veľká, tvoja časť cez
@@ -366,7 +362,7 @@ dlh sa preberá obrazovka po obrazovke.
 - **Obnova zálohy** (súbor aj Drive) nulovala nič z cache `_returnMap`,
   `_selfRefundMap`, `_notSpendSet` → staré hodnoty do najbližšieho `saveD()`.
 - Hromadný tag s apostrofom rozbil `onclick` (`escA`); log duplicít pri importe cez `esc()`.
-- Nájdené a **neopravené** (čakajú na rozhodnutie) sú v `finTB_funkcie.md` §17.
+- Nájdené a **neopravené** (čakajú na rozhodnutie) sú v `FUNKCIE.md` §17.
 
 ### v174 — spotreba aj mimo pivotu, preč mŕtvy odznak (december 2026)
 - **Tag report** (jeden aj viac tagov): „Výdavky" → **Spotreba** cez `sumSpendParts`,
@@ -410,7 +406,7 @@ dlh sa preberá obrazovka po obrazovke.
   **↺ Vrátiť automatike** a **✕ Žiadna platba**. Dáta (`recurMarks`) bez migrácie.
 - Príjmové definície sa po novom párujú; automatika vyberie platbu najbližšiu k dňu
   splatnosti; jedna tolerancia 30 %; bez vylúčených tx a splátok KK.
-- Podrobný popis (tabuľka akcií, čo sa môže posunúť): `finTB_funkcie.md` §10.
+- Podrobný popis (tabuľka akcií, čo sa môže posunúť): `FUNKCIE.md` §10.
 - Test smoke 9d. Overené v prehliadači nad mock dátami. Golden identický.
 - ⚠️ **Golden test závisí od dátumu:** seed je v aktuálnom mesiaci a snapshot ukladá
   týždne, takže v decembri 2026 zlyháva aj na nezmenenom v172 (súčty sedia).
@@ -418,7 +414,7 @@ dlh sa preberá obrazovka po obrazovke.
 - Zmazaný `docs/finTB_novy_chat_prompt.md` — zastaraný a obsahoval `APP_KEY`
   v čitateľnej podobe (repo je verejné, kľúč ostáva v git histórii → **vymeniť
   alebo zrušiť worker**).
-- Nový `docs/finTB_funkcie.md` — dokumentácia funkcií spred v134.
+- Nový `docs/FUNKCIE.md` — dokumentácia funkcií spred v134.
 
 ### v177 — zoznam Transakcií na tokenoch (zdedený dlh, časť 1) (december 2026)
 - Stránka `#pg-transactions` → Zoznam prebratá na dizajnovú vrstvu: v statickom HTML
@@ -555,197 +551,3 @@ dlh sa preberá obrazovka po obrazovke.
   karta) → pred meraním sa šírka uvoľní.
 - Inline hodnoty v `rDash`, predpovedi, nadchádzajúcich platbách a projekcii na tokenoch.
   Golden identický. Overené v prehliadači nad mock dátami.
-
----
-
-## 2. Stav roadmapy
-
-> Samostatná roadmapa neexistuje — tento paragraf je jej náhrada. Po každom deployi
-> sem doplň, čo je hotové a čo je ďalší krok.
-
-**UX audit je uzavretý (v172).** Po code review (v173) Mato 1. 12. 2026 schválil
-ďalší plán. Poradie a stav:
-
-| # | Krok | Stav | Verzia |
-|---|---|---|---|
-| 0 | Golden test s pevným dátumom (`tests/lib/clock.mjs`) | ✅ | — |
-| 1 | Zrušiť mŕtvy odznak „neoverené"; tag report, Za obdobie a Výdavky v čase cez `txSpendParts` (odložené zvlášť; Tok zámerne nie) | ✅ | v174 |
-| 2 | **Jeden prepínač obdobia** — v Analýze jedno zdieľané obdobie pre všetky záložky (zdedí mesiac/rok pivotu), mimo Analýzy len jednotný slovník. Slovník: *Tento mesiac · Minulý mesiac · 3 mes. · 12 mes. · Tento rok · Minulý rok · Všetko · Vlastné…*, šípky ‹ › všade | ✅ | v175 |
-| 3 | **Pravidelné platby** — jeden algoritmus párovania pre Rozpočet aj stránku, jeden panel „Upraviť mesiac" namiesto 4 mechanizmov; popis zjednotenia do `finTB_funkcie.md` §10 | ✅ | v176 |
-| 4 | **Zdedený dlh** obrazovka po obrazovke (nižšie) — všetkých 5 častí hotových | ✅ | v177–v185 |
-| 5 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch | ⏸ odložené (7. 12. 2026) | — |
-
-**Zdedený dlh — rozdelenie** (každá časť = jedna verzia; výpočty sa nemenia, golden stráži):
-1. ✅ v177 — Zoznam Transakcií (filtre, tabuľka, karty, hromadný režim).
-2. ✅ v180 — Transakcie → Kontrola s bankou (graf stavu účtu, cyklus kreditky).
-3. ✅ v181 — Dáta (import, kategórie, pravidlá, tagy, záloha; modál účtov ostal).
-4. ✅ v182 — Majetok (koláč → poradie `.rank`, grafy s `.chart-leg`).
-5. ✅ Moduly — Pravidelné platby + Ciele (v183), Rozpočet (v184), Dashboard (v185).
-
-**Čo z dlhu ostalo vedome:** modály (účty, položka majetku, cieľ, pravidelná platba,
-rozpočet/presun, „Upraviť mesiac") a staré tooltipy v Trendoch a tag reporte Analýzy
-(`cmp-tip`, `sv-tip`, `tr-*-tip`). V moduloch Pravidelné platby, Rozpočet a Dashboard
-ostali inline štýly, ale s hodnotami na tokenoch. Bod 5 je odložený — roadmapa nemá
-ďalší schválený krok, čaká sa na zadanie od Mata.
-
-**Rozhodnuté nechať / odložiť (1. 12. 2026):**
-- **Rozpočet** ostáva ako „pokrytie plánu" — neprerábať na súčet transakcií.
-- **Bottom sheet** detailu na Androide — odložené (Mato testuje mobil sám a nahlási).
-- **PDF report s presetmi období** — odložené.
-- **2b Share Target** — nahradí ho nový spôsob zberu dát, rieši sa v samostatnej session.
-- **Porovnanie účtov vedľa seba (bod 5)** — odložené celé (7. 12. 2026), kód sa nepísal.
-  Pripravený návrh pre prípad návratu: karta v Trendoch, stĺpce = účty za `_periodRange()`;
-  riadky príjmy · spotreba · odložené · čistý tok · presuny dnu/von · zostatok začiatok/koniec;
-  výpočet cez nový parameter `anTx({bank:id})` (nie prepínanie `_anBank`); prepínač účtu
-  karta ignoruje; Slsp mimo porovnania (výsledok v riadku pod tabuľkou); kreditka pod Tatrou;
-  top 5 kategórií spotreby na účet ako `.rank`; graf zostatkov všetkých účtov (mesačne,
-  `.chart-leg`). Mato chcel body upraviť, ešte nepovedal ktoré.
-
-**Opravy z používania (v178, popri zdedenom dlhu):** cyklus kreditky podľa zmeneného
-dátumu, CSV kreditky s rozbitou diakritikou (aj oprava starých záznamov), čip Splátka
-pre platbu z účtu; v179 dopĺňanie diakritiky v menách obchodníkov (slovník + opätovný
-import čistého CSV). Ďalší krok: Mato overí na reálnych dátach, koľko „?" ostalo,
-a ak má z banky čisté CSV za postihnuté mesiace, naimportuje ich znova.
-
-**Redizajn podľa UX auditu** (`docs/finTB_ux_audit.md`):
-
-| Fáza | Stav | Verzia |
-|---|---|---|
-| 1. Dôvera (jedna spotreba, sporenie/investície von, nezaradené, klikateľné čísla) | ✅ | v165 |
-| 2. Tokeny (škála, raster, fonty) | ✅ | v166 |
-| 3. Pilot (Analýza na tokenoch) | ✅ | v168 |
-| 4. IA (Analýza ako domov, moduly za prepínačom) | ✅ | v169–v170 |
-| ➕ Detail transakcie (mimo pôvodných fáz, vložené pred 5) | ✅ | v171 |
-| 5. Grafy (poradie, 12 mesiacov, malé násobky) | ✅ | v172 |
-
-**Zdedený dlh** z `CLAUDE.md`: ostatné obrazovky (zoznam Transakcií, Dáta, Majetok,
-moduly) prebrať na tokeny a komponenty obrazovku po obrazovke. Detail transakcie
-(v171) a Analýza (v168, v172) už sú hotové; staré grafy mimo Analýzy (Majetok,
-Rozpočet, tag report, Kontrola s bankou) ostávajú, kým sa nepreberie ich obrazovka.
-
-**Funkčné balíky 1–10 hotové** (3 zrušený, 2b Share Target odložený).
-
-Vedome vynechané:
-- **Swipe kategorizácia** — VYRADENÁ (robila problémy, appka je primárne desktop).
-- **Zlúčenie mesačného a ročného pivotu** — POTVRDENÉ nezlučovať: render funkcie sa
-  zhodujú len na ~26 %, výpočtové jadro (`buildPivotData`) už zdieľajú; líšia sa buckety
-  (týždne vs 12 mesiacov), navigácia a sekcia „Vyrovnané".
-
-Neschválené nápady: Word (docx) export.
-
----
-
-## 3. Banková synchronizácia — ARCHIVOVANÉ
-
-> **Stav: archivované, 15. 8. 2026.** Rozhodnutie zastaviť aktívne používanie — dáta
-> z Enable Banking cez PSD2 sú neúplné (kartové platby bez mena obchodníka, kreditka
-> nedostupná vôbec), takže sync generoval viac ručnej práce, než ušetril. `worker.js`
-> ostáva v repe funkčný, len nepoužívaný — ak PSD3 (~2027) prinesie plné dáta, dá sa
-> oživiť. UI sekcia 🔄 Synchronizácia v modáli Účty ostáva v kóde, len sa nepoužíva —
-> **nemazať, kým sa nerozhodne inak.**
-
-Zvyšok sekcie je zachovaný ako technická pamäť: JWT signing, PSD2 limity, dedup logika
-a chybové hlášky z ladenia majú hodnotu, keby sa sync niekedy oživoval.
-
-**Aktuálny workflow: ručné nahrávanie výpisov** (XLS/XLSX bežný účet, CSV kreditka).
-
-### 3.1 Preverené cesty
-- Vlastná AISP licencia (NBS, eIDAS) → nereálne.
-- GoCardless/Nordigen free tier → **zrušený** pre nové registrácie.
-- Tatra Premium API → sandbox funkčný, produkcia **ZAMIETNUTÁ** (len firemní klienti).
-- **Enable Banking → vybraný ako víťaz, bežal v produkcii do 8/2026.**
-- Scraping → nie (zakázaný, PSD3 to potvrdzuje).
-
-### 3.2 Ako to fungovalo
-```
-finTB (GitHub Pages) ──► Cloudflare Worker ──► Enable Banking API ──► Tatra banka
-   „🔄 Synchronizovať"    JWT RS256, session v KV     licencovaný AISP     SCA v IB
-```
-
-**Worker:** `https://fintb-worker.martin-ksinsky1.workers.dev`
-Zdroj: `fintb_worker/worker.js` (v3 — Enable Banking adaptér, ~220 riadkov).
-Navonok drží **rovnaký kontrakt ako Tatra Premium API tvar**, takže finTB o zmene
-poskytovateľa nevie.
-
-**Endpointy:** `/`, `/connect`, `/callback`, `/status`, `/accounts`,
-`/sync?iban=…&from=…[&raw=1]`, `/banks?country=SK`, `/disconnect`.
-
-**Cloudflare:**
-- Secrets: `EB_APP_ID` (UUID = názov .pem súboru), `EB_PRIVATE_KEY` (obsah .pem, PKCS#8), `APP_KEY`
-- Variables: `EB_ASPSP_NAME` = `Tatra banka`, `EB_ASPSP_COUNTRY` = `SK`, `EB_VALID_DAYS` (179)
-- KV binding: `TOKENS`
-- ⚠️ Zmeny premenných vyžadujú **Deploy** (dashboard ich len „pripraví").
-
-**Enable Banking:** produkčná appka registrovaná (sandbox ostáva na testy).
-Privacy/Terms: `https://johnmarkinson33.github.io/privacy.html` a `/terms.html`.
-Súhlas platí **180 dní** (do 18. 1. 2027).
-V SK registri je 25 bánk vrátane Slsp, Revolut, 365, ČSOB, VÚB, mBank, Wise, PayPal.
-
-### 3.3 Bolestivé lekcie z ladenia
-- `invalid_redirect_uri` → redirect URI musí byť **presná zhoda** vrátane `https://` a `/callback`.
-- `invalid_scope` pri Premium API → autorizácia je pod `/premium/{env}/auth/oauth/v2`.
-- `kid is missing in JWT` → chýbajúci secret `EB_APP_ID` (JSON prázdnu hodnotu vypustí).
-- `Application does not exist` → `EB_APP_ID` nesedí (pozor na `.pem` príponu / zdvojené vloženie).
-- **`#` v APP_KEY** rozbije `?k=` v URL (fragment) → appka posiela kľúč hlavičkou `x-app-key`.
-- Schránka opakovane **zdvojuje** kopírované hodnoty — kontrolovať dĺžky (worker index ich vypisuje).
-
-### 3.4 Integrácia v appke (v156–v159)
-Sekcia **🔄 Synchronizácia s bankou** v modáli 🏦 Účty:
-- polia URL workera + APP_KEY (`syncCfg` — perzistované na 7 miestach)
-- **▶ Pripojiť banku**, **Načítať účty** (platnosť súhlasu, červené varovanie ≤7 dní)
-- **🔄 Synchronizovať teraz** — prvý beh 90 dní, ďalšie od `syncCfg.last` s 5-dňovým presahom
-- **📥 Prevziať zostatok z banky** (v157) — `_syncAdoptBalance()` upraví `openingBalance`
-- **🧹 Odstrániť synchronizované** (v158) — `_syncPurge()`: maže len tx s `syncAdded:true`
-
-**Funkcie:** `_syncFetch`, `_syncMapTx`, `_syncApply`, `_syncRuleCat`, `_syncLoadAccounts`,
-`_syncNow`, `_syncAdoptBalance`, `_syncPurge`, `_renderSyncSec`.
-
-**Dedup (`_syncApply`):**
-1. `tbId` už v TX → skip. Sync je **idempotentný**.
-2. PENDING sa preskakujú.
-3. **Claim:** zhodná suma + dátum **±4 dni** + tatra + bez `tbId` → nepridá duplikát, len
-   doplní `tbId` (najbližší dátum vyhráva). Tolerancia nutná: banka posiela dátum
-   zaúčtovania, výpis dátum transakcie.
-4. Nové tx dostanú `syncAdded:true` a prejdú `_matchRule`.
-
-### 3.5 ⚠️ Reálne limity Tatry cez PSD2 (overené na surových dátach)
-- **Kartové platby nemajú meno obchodníka** — `creditor: null`,
-  `remittance_information: []`, `note: null`. Len suma, dátum a `bank_transaction_code`
-  (`PMNT` / `CCRD` / `OTHR` / `CWDL`). **Žiadny iný poskytovateľ to nezlepší.**
-  v159 mapuje: `CCRD+CWDL` → „Výber hotovosti", `CCRD` → „Kartová platba",
-  flag `syncPlaceholder:true`.
-- **Prevody od ľudí fungujú dobre** (`creditor.name` / `debtor.name` vyplnené).
-- **Kreditná karta nie je cez PSD2 dostupná** — `/accounts` vracia len `CACC`.
-  → kreditka ostáva na CSV importe.
-- **Výhľad:** PSD3/PSR (~2027) zavádza data-access parity → mená obchodníkov by mali
-  pribudnúť; súhlas sa predĺži na 365 dní.
-
-**Dôsledok:** vynútený **hybrid** — sync = prevody, zostatky, čerstvosť;
-XLSX/CSV import = mená obchodníkov a kreditka. Práve táto polovičatosť viedla
-k archivovaniu: keďže výpisy bolo treba nahrávať tak či tak, sync pridával už len
-ďalšiu vrstvu párovania a dedupu (viď v160/v161 chyby) namiesto úspory práce.
-
----
-
-## 4. Otvorené úlohy
-
-Úlohy naviazané na bankový sync (obohacovanie pri importe, multibank, rotácia `APP_KEY`)
-sú **uzavreté** — buď hotové, alebo bezpredmetné archivovaním §3.
-
-### 4.1 🔵 Ostatné
-- ~~`docs/finTB_roadmap.md` neexistuje~~ — vyriešené v171: odkaz z `CLAUDE.md`
-  odstránený, roadmapu nahrádza §2 tohto súboru.
-- ~~„Môj podiel" cez `fabs`~~ — v173.
-- **Mobil:** Mato prejde appku na Androide sám (vrátane bottom sheetu detailu) a
-  nahlási nálezy. Audit (§9) prebehol len na desktope.
-- ~~`finTB_novy_chat_prompt.md`~~ — zmazaný v173. 🔐 **Overiť, či je `APP_KEY`
-  vymenený alebo worker zrušený** — hodnota bola vo verejnom repe.
-- ~~Nezdokumentovaná pre-v134 vrstva~~ — `docs/finTB_funkcie.md` (v173).
-- **Jeden prepínač obdobia** s jednotným slovníkom (audit §5.4 bod 4) — Mato chce,
-  čaká na návrh s rozhodovacími bodmi.
-- Odložené z fázy 1 (`finTB_faza1_spec.md` §8): tag report a grafy cez novú
-  definíciu spotreby; Rozpočet ako súčet transakcií; splátka istiny ako „nie spotreba".
-- Z auditu §4.4, nerealizované: kategorizácia len pri nových obchodníkoch / sume nad
-  prahom; zjednotiť override mechanizmy pravidelných platieb.
-- Voliteľné: PDF report s periódovými presetmi, Word export, porovnanie účtov vedľa seba.
-- ~~Webhooky~~ — odpadá spolu s archivovaným syncom (§3).
