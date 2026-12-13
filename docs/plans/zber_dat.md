@@ -318,10 +318,19 @@ Tatra banka ──b-mail──► samostatný Gmail len na b-maily (nastavené v
 - **Gmail je archív.** Maily sa nemažú a nič sa v Gmaile nemení (len čítanie). Dá sa
   kedykoľvek stiahnuť znova celá história, napr. pri reťazi zostatkov alebo po strate
   telefónu. Žiadny 30-dňový limit, žiadne `ack`.
-- **Kontrola odosielateľa:** surový mail z Gmailu obsahuje hlavičku `Authentication-Results`,
-  ktorú pridáva Gmail (overené na vzorkách: `dkim=pass header.i=@tatrabanka.sk`). Appka
-  prijme len `From: b-mail@tatrabanka.sk` s `dkim=pass` pre `tatrabanka.sk`; iné ide
-  „na dorovnanie".
+- **Kontrola odosielateľa (`_ibDkimOk`, v188):** platí len **prvá** hlavička
+  `Authentication-Results` (pridáva ju Gmail, `mx.google.com`; nižšie si môže odosielateľ
+  podvrhnúť vlastné). Vyžaduje sa `dkim=pass header.i=@tatrabanka.sk` aj
+  `dmarc=pass header.from=tatrabanka.sk` (presne doména, nie `tatrabanka.sk.niečo`),
+  `From: b-mail@tatrabanka.sk` a **`To` = b-mail účet** ako jediný adresát. Iné ide
+  „na dorovnanie". Overené na 7 reálnych mailoch.
+- **Prihlásenie (`_ibGmailAuth`):** bez zadanej adresy b-mail účtu sa o prístup ani
+  nežiada; `login_hint` = táto adresa; po prihlásení `users/me/profile` musí vrátiť
+  presne ju. Iný účet → súhlas sa hneď odvolá (`revoke` — odvolá všetky scope appky na
+  tom účte, Drive záloha si naň potom znova vypýta súhlas) a nič sa nečíta.
+- **Dotaz:** `from:b-mail@tatrabanka.sk after:<unix čas>` (Gmail by `Y/M/D` bral ako polnoc
+  v PST), `includeSpamTrash=true` — mail v Spame/Koši sa načíta s varovaním. 429/5xx a
+  výpadok siete: 2 opakovania. Nad 5 000 správ výsledok označí `truncated`.
 - **Kedy sa sťahuje:** pri otvorení appky, keď je inbox zapnutý (L2), inak tlačidlom (L1).
   Pri zatvorenej appke sa nedeje nič — maily čakajú v Gmaile. Toto platí pre všetky
   varianty, appka nemá server.
@@ -346,6 +355,10 @@ Tatra banka ──b-mail──► samostatný Gmail len na b-maily (nastavené v
   (verejný OAuth klient, ako pri Drive).
 - Podvrhnutý mail: Gmail overí DKIM, appka ho vyžaduje; reťaz zostatkov podvrh odhalí;
   nič sa nezapisuje bez potvrdenia.
+- **Replay** (nález review v188): pravý b-mail *iného* klienta Tatry preposlaný na b-mail
+  adresu prejde DKIM aj DMARC (podpis prežije preposlanie). Zachytí ho podpísaná hlavička
+  `To` — musí to byť b-mail účet. Pred L1 (zápis) navyše porovnať `iban`/`cardNo` so
+  zoznamom vlastných účtov a kariet.
 - `APP_KEY` a worker sa variantu A netýkajú (rotácia ostáva otvorená úloha pre sync, nie
   podmienka spustenia A).
 
@@ -465,8 +478,10 @@ vrátka 50 % ani splátka v dátach vôbec neobjavia a reťaz sa na nich neotest
   `getTxCatAmounts`, pivot ani rozpočte.
 - **Golden pivot snapshot musí ostať byte-identický.** Ak sa pohne, zásah vytiekol tam,
   kam nemal — najlepší strážca izolácie, aký v projekte je.
-- **Vetva `feat/inbox`.** Pages servíruje `main`, takže kým sa nemerguje, produkčná appka
-  je nedotknutá.
+- **Vetva `feat/inbox` pre L1.** L0 (`inbox.html`) musí byť na `main`: Google prihlásenie
+  funguje len z povoleného originu `johnmarkinson33.github.io` a Client ID je v jeho
+  localStorage. Stránka nič nezapisuje, appka sa jej nedotýka. Zápis do knihy (L1) pôjde
+  cez vetvu.
 
 ### 8.3 Šesť nezávislých vypínačov
 
@@ -638,8 +653,9 @@ kategória prázdna (nezaradené) — **nie** `excluded` ako `reconAdjust`, lebo
 peniaze (poplatok), ktoré do spotreby patria.
 
 Perzistencia: nové polia tx idú samé cez `sTx`/`dTx`; nový je len podkľúč
-`syncCfg.inbox = {enabled, D, lastFetch, gmailHint}` (7 miest už `syncCfg` nesú). Gmail token
-sa neukladá. Pri B/C navyše `url`, `lastAck` a súkromný kľúč mimo 7 miest (§6.3.2).
+`syncCfg.inbox = {enabled, D, lastFetch}` (7 miest už `syncCfg` nesú). Gmail token sa
+neukladá. Adresa b-mail účtu je nastavenie zariadenia: `localStorage` `fintb_ib_gmail`
+(ako `fintb_gd_cid`), mimo zálohy a Drive (v188). Pri B/C navyše `url`, `lastAck` a súkromný kľúč mimo 7 miest (§6.3.2).
 
 ## 13. Nálezy z overenia v kóde
 

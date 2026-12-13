@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>finTB — b-mail inbox (skúšobný beh)</title>
+<!-- Skúšobný beh variantu A (docs/plans/zber_dat.md §6.1, §8.1 L0).
+     Číta b-maily zo samostatného Gmailu a ukazuje pohyby a reťaz zostatkov.
+     NIČ nezapisuje do appky. Text z mailov sa vypisuje len cez textContent. -->
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --pn:#161b22; --bd:#30363d; --tx:#cdd9e5; --mu:#8b949e; --grn:#5bc17c; --red:#e05c5c; --acc:#5ea8d8; --warn:#d8a75e; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--tx); font:14px/1.45 system-ui, sans-serif; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:22px 0 8px; }
+  .mu { color:var(--mu); font-size:12px; }
+  .pn { background:var(--pn); border:1px solid var(--bd); border-radius:8px; padding:12px; margin:12px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  input, select, button { font:inherit; color:var(--tx); background:var(--bg); border:1px solid var(--bd); border-radius:6px; padding:6px 10px; }
+  input { min-width:240px; }
+  button { cursor:pointer; }
+  button.pri { border-color:var(--acc); color:var(--acc); }
+  button:disabled { opacity:.5; cursor:default; }
+  .stat { margin-top:8px; font-size:13px; }
+  .ok { color:var(--grn); } .err { color:var(--red); } .warn { color:var(--warn); }
+  .tw { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--bd); white-space:nowrap; vertical-align:top; }
+  td.wrap { white-space:normal; min-width:180px; }
+  th { color:var(--mu); font-weight:500; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .neg { color:var(--red); } .pos { color:var(--grn); }
+  .sum { display:flex; flex-wrap:wrap; gap:16px; }
+  .sum b { font-size:16px; }
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<h1>b-mail inbox — skúšobný beh</h1>
+<div class="mu">Čítanie b-mailov zo samostatného Gmailu. <b>Do appky sa nič nezapisuje.</b></div>
+
+<div class="pn">
+  <div class="row">
+    <label for="ib-mail">b-mail účet:</label>
+    <input id="ib-mail" type="email" autocomplete="off" placeholder="adresa samostatného Gmailu">
+    <button id="ib-save">Uložiť</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label for="ib-days">Obdobie:</label>
+    <select id="ib-days">
+      <option value="30">30 dní</option>
+      <option value="60">60 dní</option>
+      <option value="90" selected>90 dní</option>
+      <option value="180">180 dní</option>
+      <option value="365">365 dní</option>
+    </select>
+    <button id="ib-load" class="pri">Načítať b-maily</button>
+    <button id="ib-out">Odhlásiť</button>
+  </div>
+  <div id="ib-stat" class="stat mu">—</div>
+  <div class="mu" style="margin-top:6px">Client ID sa berie z appky (Dáta → Google Drive). Adresa b-mail účtu ostáva len v tomto zariadení.</div>
+</div>
+
+<div id="ib-out-area"></div>
+
+<script src="js/inbox.js?v=188"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v);
+    for (const c of kids) if (c != null) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return n;
+  };
+  const fmt = n => n == null ? '' : n.toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fdate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${+d}. ${+m}. ${y}`; };
+  const stat = (msg, cls) => { const s = $('ib-stat'); s.textContent = msg; s.className = 'stat ' + (cls || 'mu'); };
+
+  $('ib-mail').value = localStorage.getItem('fintb_ib_gmail') || '';
+  $('ib-save').onclick = () => {
+    const v = $('ib-mail').value.trim().toLowerCase();
+    if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { stat('Neplatná adresa', 'err'); return; }
+    if (v) localStorage.setItem('fintb_ib_gmail', v); else localStorage.removeItem('fintb_ib_gmail');
+    _ibGmailSignOut();
+    stat(v ? 'Uložené' : 'Adresa zmazaná', 'ok');
+  };
+  $('ib-out').onclick = () => { _ibGmailSignOut(); stat('Odhlásené', 'mu'); };
+  if (!localStorage.getItem('fintb_gd_cid')) stat('Chýba Client ID — najprv odomkni Google Drive v appke (Dáta → Google Drive)', 'warn');
+
+  $('ib-load').onclick = async () => {
+    const btn = $('ib-load'); btn.disabled = true;
+    stat('Prihlasujem…');
+    try {
+      const days = +$('ib-days').value;
+      const r = await _ibGmailFetch({ days, onProgress: (i, n) => stat(`Sťahujem ${i} / ${n}…`) });
+      render(r, days);
+    } catch (e) {
+      stat(e.message || String(e), 'err');
+    } finally { btn.disabled = false; }
+  };
+
+  function render(r, days) {
+    const out = $('ib-out-area'); out.replaceChildren();
+    const tx = r.recs.filter(x => x.kind === 'tx');
+    const st = r.recs.filter(x => x.kind === 'statement');
+    const unk = r.recs.filter(x => x.kind === 'unknown');
+    const chain = _ibChain(r.recs);
+    const gaps = chain.filter(c => c.gap);
+    const warns = tx.filter(x => x.warnings && x.warnings.length);
+    stat(r.truncated
+      ? `Pozor: načítaných len prvých ${r.total} správ — zvoľ kratšie obdobie`
+      : `Hotovo — ${r.total} správ za ${days} dní (vrátane Spamu a Koša)`, r.truncated ? 'warn' : 'ok');
+
+    out.append(el('div', { class: 'pn sum' },
+      el('div', null, el('b', null, tx.length), el('div', { class: 'mu' }, 'pohybov')),
+      el('div', null, el('b', { class: gaps.length ? 'warn' : 'ok' }, gaps.length), el('div', { class: 'mu' }, 'medzier v reťazi')),
+      el('div', null, el('b', { class: unk.length ? 'warn' : 'ok' }, unk.length), el('div', { class: 'mu' }, 'na dorovnanie')),
+      el('div', null, el('b', null, st.length), el('div', { class: 'mu' }, 'uzávierok karty')),
+      el('div', null, el('b', null, r.dup), el('div', { class: 'mu' }, 'duplikátov')),
+      el('div', null, el('b', { class: warns.length ? 'warn' : 'ok' }, warns.length), el('div', { class: 'mu' }, 's varovaním'))
+    ));
+
+    const section = (title, src, balLabel) => {
+      const rows = chain.filter(c => c.rec.bmSrc === src).reverse();   // najnovšie hore
+      out.append(el('h2', null, `${title} (${rows.length})`));
+      if (!rows.length) { out.append(el('div', { class: 'mu' }, 'žiadne pohyby')); return; }
+      const tb = el('tbody');
+      for (const { rec: x, gap } of rows) {
+        const who = src === 'acct' ? (x.counterName || x.info || x.ref || '') : (x.merchant || '');
+        const detail = src === 'acct'
+          ? [x.info, x.payerRef, x.counterNumber ? `${x.counterPrefix}-${x.counterNumber}/${x.counterBank}` : null].filter(Boolean).join(' · ')
+          : [x.place, x.country, x.cardOp, x.status].filter(Boolean).join(' · ');
+        tb.append(el('tr', null,
+          el('td', null, fdate(x.date)),
+          el('td', { class: 'mu' }, x.timeReal === false ? '—' : x.time),
+          el('td', null, x.typ),
+          el('td', { class: 'num ' + (x.amount < 0 ? 'neg' : 'pos') }, fmt(x.amount)),
+          el('td', { class: 'num' }, fmt(src === 'acct' ? x.balance : x.creditAvail)),
+          el('td', { class: 'num ' + (gap ? 'warn' : 'mu') }, gap == null ? '' : gap ? fmt(gap) : '✓'),
+          el('td', { class: 'wrap' }, who),
+          el('td', { class: 'wrap mu' }, detail),
+          el('td', { class: 'wrap warn' }, (x.warnings || []).join('; '))
+        ));
+      }
+      out.append(el('div', { class: 'tw' }, el('table', null,
+        el('thead', null, el('tr', null,
+          el('th', null, 'Dátum'), el('th', null, 'Čas'), el('th', null, 'Typ'),
+          el('th', { class: 'num' }, 'Suma'), el('th', { class: 'num' }, balLabel), el('th', { class: 'num' }, 'Reťaz'),
+          el('th', null, src === 'acct' ? 'Protistrana' : 'Obchodník'), el('th', null, 'Detail'), el('th', null, 'Varovania'))),
+        tb)));
+    };
+    section('Účet', 'acct', 'Zostatok');
+    section('Kreditná karta', 'card', 'Disponibilný');
+    out.append(el('div', { class: 'mu' },
+      'Reťaz: ✓ = zostatok sedí s predchádzajúcim pohybom. Číslo = rozdiel, ktorý appka nevidela ' +
+      '(poplatok, chýbajúci mail, iná zúčtovaná suma). Prvý pohyb v období nemá s čím porovnať.'));
+
+    if (st.length) {
+      out.append(el('h2', null, `Mesačné uzávierky karty (${st.length})`));
+      const tb = el('tbody');
+      for (const x of st) tb.append(el('tr', null,
+        el('td', null, x.cardNo || ''), el('td', { class: 'num' }, fmt(x.owed)), el('td', { class: 'num' }, fmt(x.minPay)),
+        el('td', null, fdate(x.due)), el('td', null, x.payAccount || '')));
+      out.append(el('div', { class: 'tw' }, el('table', null,
+        el('thead', null, el('tr', null, el('th', null, 'Karta'), el('th', { class: 'num' }, 'Dlžná suma'),
+          el('th', { class: 'num' }, 'Min. splátka'), el('th', null, 'Splatnosť'), el('th', null, 'Účet na splátku'))),
+        tb)));
+    }
+
+    if (unk.length) {
+      out.append(el('h2', null, `Na dorovnanie (${unk.length})`));
+      const ul = el('ul');
+      for (const x of unk) ul.append(el('li', null, `${x.subject || '(bez predmetu)'} — ${x.reason}`));
+      out.append(ul);
+    }
+  }
+})();
+</script>
+</body>
+</html>

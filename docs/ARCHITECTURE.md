@@ -175,6 +175,9 @@ cez `grep -n "reconciliations" index.html` a doplň analogicky. Zoznam miest a k
 [`FUNKCIE.md`](FUNKCIE.md) §1. Je to známy dlh; zjednotenie do jedného registra je
 v ROADMAP.md.
 
+Nastavenia **zariadenia** (nie dáta) idú priamo do `localStorage` mimo 7 miest a mimo
+zálohy: `fintb_gd_cid` (Client ID Google), `fintb_ib_gmail` (adresa b-mail Gmailu, v188).
+
 ## 7. Testy
 `tests/` (podrobne v [`tests/README.md`](../tests/README.md)): `syntax.mjs` (všetky skripty),
 `consistency.mjs` (verzia `?v=`, `sw.js` CACHE/CORE, `main.js` posledný), `invariants.mjs`

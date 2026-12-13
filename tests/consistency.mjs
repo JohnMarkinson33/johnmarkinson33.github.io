@@ -55,5 +55,13 @@ const BASE = ['./', './index.html', './manifest.json', './icon-192.png', './icon
 const stale = core.filter(u => !BASE.includes(u) && !refs.some(r => u === `./${r.file}?v=${ver}`));
 ok('sw.js CORE nemá nič navyše (zastarané súbory = zlyhaná inštalácia SW)', !stale.length, stale.join(', '));
 
+const inboxPath = path.join(ROOT, 'inbox.html');
+if (fs.existsSync(inboxPath)) {
+  const ih = fs.readFileSync(inboxPath, 'utf8');
+  const iRefs = [...ih.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)(?:\?v=(\d+))?"/g)].map(m => ({ file: m[1], v: m[2] }));
+  const iBad = iRefs.filter(r => r.v !== ver);
+  ok('inbox.html: lokálne súbory majú ?v= verzie buildu', iRefs.length && !iBad.length, iBad.map(r => `${r.file}?v=${r.v}`).join(', '));
+}
+
 if (fail) { console.error(`\n${fail} zlyhalo — spusti: node tools/bump.mjs ${ver}`); process.exit(1); }
 console.log('\nOK');

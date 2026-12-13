@@ -11,7 +11,7 @@
 | 1 | **Proces a dokumentácia** — `AGENTS.md`, `ARCHITECTURE.md`, príkazy `/analyza` `/implementuj` `/review` `/porovnaj`, upratanie `docs/` | ✅ | — |
 | 2 | **Rozdelenie `index.html` na modulárny monolit** — ✅ fáza 1 mechanický rez (v186); ďalej fáza 2 presun do vrstiev, fáza 3 test hraníc | fáza 2 čaká; najprv b-mail (bod 4) | [`plans/rozdelenie_na_moduly.md`](plans/rozdelenie_na_moduly.md) |
 | 3 | **Porovnanie účtov vedľa seba** — ďalší pohľad v Trendoch | ⏸ odložené (7. 12. 2026) | nižšie |
-| 4 | **Zber dát bez ručného nahrávania výpisov** (b-mail) | Fáza B, **variant A** (appka číta samostatný Gmail cez Gmail API; B a C ponechané v pláne §6.3): ✅ krok 1 parser (v187). Ďalej Mato založí b-mail Gmail a zapne Gmail API (§6.1), potom `_ibGmailFetch` a L0 `inbox.html` | [`plans/zber_dat.md`](plans/zber_dat.md) |
+| 4 | **Zber dát bez ručného nahrávania výpisov** (b-mail) | Fáza B, **variant A** (appka číta samostatný Gmail cez Gmail API; B a C ponechané v pláne §6.3): ✅ parser (v187), ✅ b-mail Gmail + Gmail API (13. 12.), ✅ sťahovanie z Gmailu a skúšobná stránka `inbox.html` (v188). **Teraz: skúšobný beh** aspoň cez jeden cyklus kreditky (porovnať s výpisom). Pred zápisom (L1): kontrola `iban`/`cardNo` proti vlastným účtom, `_ibMapTx`, `_ibApply` | [`plans/zber_dat.md`](plans/zber_dat.md) |
 
 Zdedený dlh (prerábka obrazoviek na tokeny) je **splatený v177–v185**; čo vedome ostalo,
 je v ARCHITECTURE §5.

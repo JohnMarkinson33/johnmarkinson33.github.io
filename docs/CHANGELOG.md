@@ -602,3 +602,37 @@ dlh sa preberá obrazovka po obrazovke.
   aj na všetkých 7 reálnych mailoch (overené lokálne, mimo repa).
 - **Ako otestovať na desktope:** DevTools → Console v nasadenej appke:
   `typeof _ibParse` → `"function"`; inak sa správanie appky nemení.
+
+**v188 (b-mail, krok 3–4 — sťahovanie z Gmailu + skúšobná stránka):** variant A z `plans/zber_dat.md`.
+- **Prečo:** b-maily už chodia do samostatného Gmailu (DKIM/SPF/DMARC PASS overené
+  13. 12. 2026). Treba ich načítať a pred zápisom do appky aspoň jeden cyklus kreditky
+  porovnávať s výpisom.
+- **Čo sa zmenilo:**
+  - `js/inbox.js`: `_ibGmailAuth` (GIS token klient, scope `gmail.readonly`, po prihlásení
+    overí cez `profile`, že ide o b-mail účet — iný účet = token zrušený, nič sa nečíta),
+    `_ibGmailFetch` (zoznam + `format=raw`, stránkovanie, dedup), `_ibDkimOk` (len prvá
+    hlavička `Authentication-Results` od `mx.google.com`, DKIM aj DMARC presne pre
+    `tatrabanka.sk`, odosielateľ `b-mail@tatrabanka.sk`), `_ibChain` (reťaz zostatkov,
+    účet a kreditka zvlášť). Token len v pamäti; adresa b-mail účtu len v tomto zariadení
+    (`localStorage` `fintb_ib_gmail`), nie v zálohe.
+  - nová stránka `inbox.html` (skúšobný beh): načíta b-maily za zvolené obdobie, ukáže
+    pohyby účtu a karty s reťazou, uzávierky a správy na dorovnanie. **Nič nezapisuje.**
+    Je na `main`, lebo Google prihlásenie funguje len z originu appky.
+    Text z mailov len cez `textContent`.
+  - testy: kontrola odosielateľa vrátane podvrhov (mutáciami overené), reťaz, dedup,
+    sťahovanie s podvrhnutým Google prihlásením a `fetch`, vykreslenie stránky a XSS.
+  - `tools/bump.mjs` verziuje aj `inbox.html`, `consistency.mjs` to stráži.
+- **Review (čerstvý kontext) našlo a opravené:** (1) pravý b-mail iného klienta Tatry
+  preposlaný na b-mail adresu by prešiel podpisom → kontrola podpísanej hlavičky `To`;
+  (2) pohyby v tej istej minúte sa radili podľa poradia z Gmailu → radia sa podľa
+  nadväznosti zostatkov, reťaz zvlášť pre každý IBAN/kartu; (3) GIS parameter je
+  `login_hint`, nie `hint`, a bez adresy b-mail účtu sa o prístup nežiada; (4) dotaz
+  `after:` v unix čase (nie polnoc PST); (5) opakovanie pri 429/5xx, hľadanie aj v Spame
+  a Koši, upozornenie nad 5 000 správ; (6) `?v=` pri `js/inbox.js` v `inbox.html`.
+- **Ako otestovať na desktope:** otvoriť `https://johnmarkinson33.github.io/inbox.html`
+  v prehliadači, kde je v appke odomknutý Google Drive (Client ID). Zadať adresu b-mail
+  účtu → Uložiť → Načítať b-maily → prihlásiť sa **b-mail účtom** (upozornenie
+  „neoverená aplikácia" → Rozšírené → Prejsť). Pri prihlásení hlavným účtom musí prísť
+  chyba „Prihlásený je iný účet".
+- **Overenie:** smoke 126/0, inbox 90/0, golden identický; kontrola odosielateľa a
+  adresáta prejde na všetkých 7 reálnych mailoch a s cudzím adresátom na žiadnom.

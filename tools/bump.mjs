@@ -1,6 +1,6 @@
 // Bump verzie buildu na všetkých miestach naraz. Spúšťa sa z koreňa repa:
 //   node tools/bump.mjs 187
-// Mení: title="verzia buildu">vNN v index.html, ?v=NN pri lokálnych <script>/<link>,
+// Mení: title="verzia buildu">vNN v index.html, ?v=NN pri lokálnych <script>/<link> (aj v inbox.html),
 // a v sw.js CACHE ('fintb-vNN') + zoznam CORE (odvodený z index.html, nič ručne).
 // Zosúladenie stráži tests/consistency.mjs.
 import fs from 'node:fs';
@@ -35,4 +35,10 @@ sw = swap(sw, /const CORE = \[[\s\S]*?\];/,
 
 fs.writeFileSync(P_HTML, html);
 fs.writeFileSync(P_SW, sw);
+
+// Samostatné stránky, ktoré načítavajú js/ z appky (nie sú v CORE — bežia len online).
+for (const extra of ['inbox.html']) {
+  const p = path.join(ROOT, extra);
+  if (fs.existsSync(p)) fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(LOCAL, `$1?v=${V}"`));
+}
 console.log(`✓ v${V}: index.html (title + ${assets.length} súborov ?v=${V}), sw.js (CACHE, CORE ${core.length})`);
