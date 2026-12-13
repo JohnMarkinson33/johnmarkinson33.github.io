@@ -1,0 +1,28 @@
+Authentication-Results: mx.example.test;
+       dkim=pass header.i=@tatrabanka.sk header.s=mta;
+       spf=pass smtp.mailfrom=b-mail@tatrabanka.sk;
+       dmarc=pass header.from=tatrabanka.sk
+From: b-mail@tatrabanka.sk
+To: test@example.test
+Date: Tue, 20 Jan 2026 06:10:00 +0100 (CET)
+Message-ID: <test-0004@example.test>
+Subject: Uhrada dlznej sumy na kreditnej karte (ID=1000000004)
+MIME-Version: 1.0
+Content-Type: text/plain;charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Vazeny klient,
+
+dna 20.1.2026 00:00  bol zvyseny zostatok na kartovom ucte o sumu vo vyske 1000.00 EUR 
+Meno karty: 4000**0001
+Popis transakcie: Vasa platba - dakujeme
+Disponibilny zostatok: 3000.00 EUR 
+S pozdravom
+
+TATRA BANKA, a.s.
+
+http://www.tatrabanka.sk
+
+Poznamka: Vase pripomienky alebo otazky tykajuce sa tejto spravy alebo inej nasej sluzby nam poslite, prosim, pouzitim kontaktneho formulara na nasej Web stranke.
+
+Odporucame Vam mazat si po precitani prichadzajuce bmail notifikacie. Historiu uctu najdete v ucelenom tvare v pohyboch cez internet banking a nemusite ju pracne skladat zo starych bmailov.

@@ -1,0 +1,29 @@
+Authentication-Results: mx.example.test;
+       dkim=pass header.i=@tatrabanka.sk header.s=mta;
+       spf=pass smtp.mailfrom=b-mail@tatrabanka.sk;
+       dmarc=pass header.from=tatrabanka.sk
+From: b-mail@tatrabanka.sk
+To: test@example.test
+Date: Wed, 21 Jan 2026 12:00:40 +0100 (CET)
+Message-ID: <test-0005@example.test>
+Subject: debet na kreditnej karte (ID=1000000005)
+MIME-Version: 1.0
+Content-Type: text/plain;charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Vazeny klient,
+
+dna 21.1.2026 12:00 bol znizeny zostatok uveroveho ramca Vasej kreditnej karty o sumu transakcie vo vyske 11.11 EUR 
+
+Cislo karty: 4000**0001
+Popis transakcie: OBCHOD DELTA.SK, MESTO A SK, dom nakup - autorizovana
+Disponibilny zostatok: 2988.89 EUR 
+S pozdravom
+
+TATRA BANKA, a.s.
+
+http://www.tatrabanka.sk
+
+Poznamka: Vase pripomienky alebo otazky tykajuce sa tejto spravy alebo inej nasej sluzby nam poslite, prosim, pouzitim kontaktneho formulara na nasej Web stranke.
+
+Odporucame Vam mazat si po precitani prichadzajuce bmail notifikacie. Historiu uctu najdete v ucelenom tvare v pohyboch cez internet banking a nemusite ju pracne skladat zo starych bmailov.

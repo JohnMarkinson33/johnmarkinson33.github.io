@@ -1,0 +1,29 @@
+Authentication-Results: mx.example.test;
+       dkim=pass header.i=@tatrabanka.sk header.s=mta;
+       spf=pass smtp.mailfrom=b-mail@tatrabanka.sk;
+       dmarc=pass header.from=tatrabanka.sk
+From: b-mail@tatrabanka.sk
+To: test@example.test
+Date: Mon, 5 Jan 2026 07:00:00 +0100 (CET)
+Message-ID: <test-0007@example.test>
+Subject: =?utf-8?Q?Inform=C3=A1cia_o_mesa=C4=8Dnej_uz=C3=A1vierke_kreditnej_karty?=
+MIME-Version: 1.0
+Content-Type: text/plain;charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Prebehla mesacna uzavierka kreditnej karty (ID=12345678)
+
+Vazeny klient,
+
+dovolujeme si Vas upozornit, ze prebehla mesacna uzavierka Vasej kreditnej karty 4000**0001 s dlznou sumou 900.00 EUR. Prosime Vas o zrealizovanie uhrady aspon vo vyske minimalnej splatky 45.00 EUR do dna splatnosti 25.1.2026 na ucet c: 0000000043.
+Mesacny vypis Vam bude zaslany Vami zvolenym sposobom v najblizsich dnoch.
+
+S pozdravom
+
+TATRA BANKA, a.s.
+
+http://www.tatrabanka.sk
+
+Poznamka: Vase pripomienky alebo otazky tykajuce sa tejto spravy alebo inej nasej sluzby nam poslite, prosim, pouzitim kontaktneho formulara na nasej Web stranke.
+
+Odporucame Vam mazat si po precitani prichadzajuce bmail notifikacie. Historiu uctu najdete v ucelenom tvare v pohyboch cez internet banking a nemusite ju pracne skladat zo starych bmailov.

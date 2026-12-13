@@ -1,0 +1,29 @@
+Authentication-Results: mx.example.test;
+       dkim=pass header.i=@tatrabanka.sk header.s=mta;
+       spf=pass smtp.mailfrom=b-mail@tatrabanka.sk;
+       dmarc=pass header.from=tatrabanka.sk
+From: b-mail@tatrabanka.sk
+To: test@example.test
+Date: Mon, 12 Jan 2026 14:00:30 +0100 (CET)
+Message-ID: <test-0006@example.test>
+Subject: kredit na kreditnej karte (ID=1000000006)
+MIME-Version: 1.0
+Content-Type: text/plain;charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Vazeny klient,
+
+dna 12.1.2026 14:00 bol zvyseny zostatok uveroveho ramca Vasej kreditnej karty o sumu transakcie vo vyske 3.33 EUR 
+
+Cislo karty: 4000**0001
+Popis transakcie: PLATBA *OBCHOD EPSILON, 00000000000 DE, int nakup reverz
+Disponibilny zostatok: 500.00 EUR 
+S pozdravom
+
+TATRA BANKA, a.s.
+
+http://www.tatrabanka.sk
+
+Poznamka: Vase pripomienky alebo otazky tykajuce sa tejto spravy alebo inej nasej sluzby nam poslite, prosim, pouzitim kontaktneho formulara na nasej Web stranke.
+
+Odporucame Vam mazat si po precitani prichadzajuce bmail notifikacie. Historiu uctu najdete v ucelenom tvare v pohyboch cez internet banking a nemusite ju pracne skladat zo starych bmailov.

@@ -580,3 +580,25 @@ dlh sa preberá obrazovka po obrazovke.
 - **Ako otestovať na desktope:** v Chrome otvoriť nasadenú appku, DevTools → Network:
   všetky `js/*` a `css/*` majú `?v=186` a stav 200; Application → Service workers aktívny,
   Cache Storage obsahuje len `fintb-v186`. Potom Network → Offline → reload: appka beží celá.
+
+**v187 (b-mail, krok 1 — parser):** začiatok Fázy B z `plans/zber_dat.md`.
+- **Prečo:** zber dát bez ručného nahrávania výpisov. Prvý krok je parser e-mailových
+  notifikácií Tatra banky s testami. Appka ho zatiaľ nikde nevolá. Plán v4: maily bude
+  appka čítať zo samostatného Gmailu cez Gmail API (variant A), worker ostáva ako alternatíva.
+- **Čo sa zmenilo:**
+  - nový `js/inbox.js` (`_ibParse` a pomocné `_ib*`), načítaný za `bank-sync.js`; žiadny
+    kód sa nespúšťa pri načítaní; uzávierka kreditky vracia aj účet na splátku (`payAccount`),
+    podľa ktorého sa neskôr spozná účtová noha úhrady (je to bežný debet),
+  - `tests/inbox.mjs` + 7 úplne syntetických vzoriek v `tests/fixtures/bmail/` (z reálnych
+    mailov ostal len pevný text banky; pokrýva pasce 1–11 z plánu §4.4 — pasca 12 neplatí, LF aj CRLF, base64 a quoted-printable telo); súčasť `npm test`,
+  - `fintb_worker/worker.js`: `APP_KEY` už len v hlavičke `x-app-key` (zrušené `?k=`),
+    porovnanie v konštantnom čase, 401 bez údajov o uloženom kľúči. Pre zvolený variant A
+    (Gmail API) worker netreba; do Cloudflare nasadiť pri najbližšej práci na workeri.
+  - `tools/maily/` (reálne vzorky) v `.gitignore`.
+- **Review:** nezávislé review našlo reálne sumy, dátumy a obchodníkov vo fixtures →
+  nahradené vymyslenými a overené skriptom proti reálnym mailom; opravený test, ktorý
+  na CRLF checkoute padal, a test pätičky, ktorý prechádzal vždy.
+- **Overenie:** smoke 126/0, inbox 44/0 (LF aj CRLF), golden identický. Parser dáva správny výsledok
+  aj na všetkých 7 reálnych mailoch (overené lokálne, mimo repa).
+- **Ako otestovať na desktope:** DevTools → Console v nasadenej appke:
+  `typeof _ibParse` → `"function"`; inak sa správanie appky nemení.

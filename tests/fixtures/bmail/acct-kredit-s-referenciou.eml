@@ -1,0 +1,34 @@
+Authentication-Results: mx.example.test;
+       dkim=pass header.i=@tatrabanka.sk header.s=mta;
+       spf=pass smtp.mailfrom=b-mail@tatrabanka.sk;
+       dmarc=pass header.from=tatrabanka.sk
+From: b-mail@tatrabanka.sk
+To: test@example.test
+Date: Thu, 15 Jan 2026 09:00:05 +0100 (CET)
+Message-ID: <test-0001@example.test>
+Subject: Kredit na ucte (ID=150126/100001-1)
+MIME-Version: 1.0
+Content-Type: text/plain;charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Vazeny klient,
+
+15.1.2026 09:00 bol zostatok Vasho uctu SK3112000000198742637541 zvyseny o 1 234,56 EUR.
+uctovny zostatok:                             3 456,78 EUR
+aktualny zostatok:                            3 456,78 EUR
+disponibilny zostatok:                        3 456,78 EUR
+
+Popis transakcie: Platba 9999/000000-0000000027
+Referencia platitela: /VS1234/SS5678/KS9012
+Informacia pre prijemcu: Test platba A
+Ucet protistrany: Firma Alfa, a.s.
+
+S pozdravom
+
+TATRA BANKA, a.s.
+
+http://www.tatrabanka.sk
+
+Poznamka: Vase pripomienky alebo otazky tykajuce sa tejto spravy alebo inej nasej sluzby nam poslite, prosim, pouzitim kontaktneho formulara na nasej Web stranke.
+
+Odporucame Vam mazat si po precitani prichadzajuce bmail notifikacie. Historiu uctu najdete v ucelenom tvare v pohyboch cez internet banking a nemusite ju pracne skladat zo starych bmailov.

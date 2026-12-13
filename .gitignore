@@ -20,3 +20,6 @@ tests/package-lock.json
 # Claude Code — lokálne (príkazy v .claude/commands sa commitujú)
 .claude/worktrees/
 .claude/settings.local.json
+
+# reálne b-mail vzorky (osobné dáta) — nikdy necommitovať, do testov len anonymizované kópie
+tools/maily/

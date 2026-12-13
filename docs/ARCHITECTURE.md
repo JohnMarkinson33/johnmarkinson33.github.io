@@ -39,7 +39,7 @@ obsahujú aj nesúvisiacu funkciu (označené ⚠). Upratanie do vrstiev je fáz
 |---|---|
 | PWA (v `<head>`) | `pwa.js` |
 | Úložisko a stav | `store.js` (`Store`, `saveD`, `MODULES_DEFAULT`, ⚠ aj `_inAnScope`) · `state.js` (stav, kategórie, stĺpce) · `format.js` (`fabs`, `fe`) |
-| Sync a exporty | `bank-sync.js` (archivované) · `reconcile.js` (rekonciliácia, stávková kniha) · `pdf-report.js` · `xlsx-export.js` (⚠ aj `loadAll`, `sTx`/`dTx`) · `backup.js` · `gdrive.js` |
+| Sync a exporty | `bank-sync.js` (archivované) · `inbox.js` (b-mail parser, `_ib*`) · `reconcile.js` (rekonciliácia, stávková kniha) · `pdf-report.js` · `xlsx-export.js` (⚠ aj `loadAll`, `sTx`/`dTx`) · `backup.js` · `gdrive.js` |
 | Import | `parsers.js` · `merge.js` (presuny, upsert, `localDateKey`) · `file-import.js` |
 | Analytické jadro | `analytics-core.js` (`anTx`, `getTxCatAmounts`, `txSpendParts`) · `subcat.js` (podkategórie, vlastný účet, ⚠ aj `eDate`, `txMyAmount`, `isCCRepayment`, `getDebtLinks`) · `period.js` (kľúče období, interaktívne grafy) |
 | Navigácia | `nav.js` (`go`, moduly, podzáložky, ⚠ aj `homePage`, `renderHomeStrip`, `renderTrends`) · `ui-global.js` (globálne listenery, inštalácia, error overlay) · `theme-badges.js` |

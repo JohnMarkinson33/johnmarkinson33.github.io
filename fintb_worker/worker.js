@@ -22,7 +22,14 @@ const ALLOWED_ORIGINS = ['https://johnmarkinson33.github.io', 'https://localhost
 const json = (d, status = 200, extra = {}) => new Response(JSON.stringify(d, null, 2), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...extra } });
 const html = (b, status = 200) => new Response(`<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0d1117;color:#cdd9e5;display:grid;place-items:center;min-height:90vh"><div style="max-width:480px;text-align:center">${b}</div>`, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
 function corsHeaders(req){ const o=req.headers.get('Origin')||''; const ok=ALLOWED_ORIGINS.includes(o); return {'Access-Control-Allow-Origin':ok?o:ALLOWED_ORIGINS[0],'Access-Control-Allow-Headers':'x-app-key,content-type','Access-Control-Allow-Methods':'GET,OPTIONS'}; }
-const checkKey=(req,env,url)=>{ const k=(req.headers.get('x-app-key')||url.searchParams.get('k')||'').trim(); return env.APP_KEY && k===String(env.APP_KEY).trim(); };
+// Kľúč len v hlavičke (nie v URL — tá končí v logoch a histórii). Porovnanie v konštantnom
+// čase, aby čas odpovede neprezrádzal, koľko znakov sedí.
+const checkKey=(req,env)=>{
+  const k=(req.headers.get('x-app-key')||'').trim(), s=String(env.APP_KEY||'').trim();
+  if(!s || k.length!==s.length) return false;
+  let d=0; for(let i=0;i<s.length;i++) d|=k.charCodeAt(i)^s.charCodeAt(i);
+  return d===0;
+};
 
 // ── JWT (presne podľa EB quick-startu: iss/aud fixné, kid = app id) ──────────
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -100,7 +107,7 @@ export default {
           <p>banka: <b>${ASPSP.name}</b> (${ASPSP.country})</p>
           <p style="font-size:12px;color:#8b949e">EB_APP_ID: <b style="color:${env.EB_APP_ID?'#5bc17c':'#e05c5c'}">${env.EB_APP_ID?'✓ ('+String(env.EB_APP_ID).length+' znakov)':'✗ chýba'}</b> · EB_PRIVATE_KEY: <b style="color:${pemState==='✓'?'#5bc17c':'#e05c5c'}">${pemState}</b> · APP_KEY: <b style="color:${env.APP_KEY?'#5bc17c':'#e05c5c'}">${env.APP_KEY?'✓':'✗'}</b></p>
           <p><a href="/connect" style="color:#5ea8d8">▶ Pripojiť banku (/connect)</a></p>
-          <p style="font-size:13px;color:#8b949e">/status, /accounts, /sync, /banks vyžadujú <code>?k=APP_KEY</code>.</p>`);
+          <p style="font-size:13px;color:#8b949e">/status, /accounts, /sync, /banks vyžadujú hlavičku <code>x-app-key</code>.</p>`);
       }
 
       if (path === '/connect') {
@@ -144,10 +151,9 @@ export default {
         return html('<h2 style="color:#5bc17c">✓ Banka pripojená</h2><p>Toto okno môžeš zavrieť.</p>');
       }
 
-      if (!checkKey(req, env, url)) {
-        const k=(req.headers.get('x-app-key')||url.searchParams.get('k')||'');
-        return json({ error:'unauthorized', hint:'pridaj ?k=APP_KEY alebo hlavičku x-app-key',
-          debug:{ app_key_nastaveny: !!env.APP_KEY, dlzka_ulozeneho: String(env.APP_KEY||'').length, dlzka_zadaneho: k.length } }, 401, cors);
+      if (!checkKey(req, env)) {
+        // Žiadne detaily o uloženom kľúči (dĺžka a pod. uľahčujú útok).
+        return json({ error:'unauthorized', hint:'chýba alebo nesedí hlavička x-app-key' }, 401, cors);
       }
 
       if (path === '/banks') { // pomôcka: presné názvy bánk pre EB_ASPSP_NAME
@@ -181,7 +187,7 @@ export default {
         let accountId = url.searchParams.get('account');
         const iban = url.searchParams.get('iban');
         if (!accountId) {
-          if (!iban) return json({ error:'missing_account', hint:'/sync?k=…&iban=SK… alebo &account=UID' }, 400, cors);
+          if (!iban) return json({ error:'missing_account', hint:'/sync?iban=SK… alebo ?account=UID' }, 400, cors);
           const hit = ses.accounts.find(a => (a.accountReference.iban||'').replace(/\s/g,'') === iban.replace(/\s/g,''));
           if (!hit) return json({ error:'iban_not_found', available: ses.accounts.map(a=>a.accountReference.iban) }, 404, cors);
           accountId = hit.accountId;
