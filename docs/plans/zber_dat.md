@@ -539,7 +539,8 @@ A dve veci okolo:
 1. ✅ Parser `_ibParse` + testy na syntetických vzorkách (v187). Sprísnenie `checkKey` vo workeri (pre B/C).
 2. Mato: samostatný Gmail + b-maily naň + Gmail API a testovací používateľ v Cloud konzole (§6.1).
 3. `_ibGmailAuth` + `_ibGmailFetch` (list + raw) + kontrola DKIM, test na zmockovanom `fetch`.
-4. L0 stránka `inbox.html`, tieňový beh cez celý cyklus kreditky.
+4. ✅ L0 stránka `inbox.html` (v188); prvý živý test 13. 12. 2026 sedí s aplikáciou banky.
+   Tieňový beh pokračuje cez celý cyklus kreditky (poplatky, 50 % vrátka, splátka, uzávierka).
 5. Kontrola reťaze + `bmGap` + návrh vinníka.
 6. L1 sekcia v appke, dátum D, ostrý režim.
 
